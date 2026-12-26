@@ -8,9 +8,9 @@ import {
     queryFirst,
     queryOne,
 } from "@odoo/hoot-dom";
-import { Deferred, animationFrame, mockTimeZone, runAllTimers } from "@odoo/hoot-mock";
+import { Deferred, advanceTime, animationFrame, mockTimeZone, runAllTimers } from "@odoo/hoot-mock";
 
-import { onWillDestroy, onWillStart, reactive, useState } from "@odoo/owl";
+import { onWillDestroy, onWillStart, reactive, useState, xml } from "@odoo/owl";
 import { getPickerCell } from "@web/../tests/core/datetime/datetime_test_helpers";
 import {
     clickFieldDropdown,
@@ -18,6 +18,7 @@ import {
     clickSave,
     contains,
     defineModels,
+    defineParams,
     fields,
     getService,
     makeServerError,
@@ -33,6 +34,7 @@ import {
     serverState,
 } from "@web/../tests/web_test_helpers";
 import { browser } from "@web/core/browser/browser";
+import { x2ManyCommands } from "@web/core/orm_service";
 import { registry } from "@web/core/registry";
 import { pick } from "@web/core/utils/objects";
 import { Record } from "@web/model/relational_model/record";
@@ -225,6 +227,12 @@ class Users extends models.Model {
 
 defineModels([Partner, PartnerType, Product, Turtle, Users]);
 
+defineParams({
+    lang_parameters: {
+        time_format: "%I:%M:%S %p",
+    },
+});
+
 test("New record with a o2m also with 2 new records, ordered, and resequenced", async () => {
     // Needed to have two new records in a single stroke
     Partner._onChanges = {
@@ -361,7 +369,7 @@ test("one2many in a list x2many editable use the right context", async () => {
     });
 
     await contains(".o_field_x2many_list .o_field_x2many_list_row_add a").click();
-    await contains("[name='trululu'] input").edit("new partner");
+    await contains("[name='trululu'] input").edit("new partner", { confirm: false });
     await selectFieldDropdownItem("trululu", 'Create "new partner"');
 
     expect.verifySteps(["name_create list"]);
@@ -391,7 +399,7 @@ test("one2many in a list x2many non-editable use the right context", async () =>
     });
 
     await contains(".o_field_x2many_list .o_field_x2many_list_row_add a").click();
-    await contains("[name='trululu'] input").edit("new partner");
+    await contains("[name='trululu'] input").edit("new partner", { confirm: false });
     await selectFieldDropdownItem("trululu", 'Create "new partner"');
 
     expect.verifySteps(["name_create form"]);
@@ -2121,6 +2129,52 @@ test("discard with nested o2m form view dialog", async () => {
     await contains("#dialog_0 .o_form_button_cancel").click();
     await contains(".o_data_row .o_data_cell").click();
     expect(".modal .o_data_row [name='name']").toHaveText("aaa");
+});
+
+test("discard new o2m record opened in dialog with extra x2many, then discard main form", async () => {
+    Partner._records[0].turtles = [];
+    Partner._onChanges = {
+        foo: (obj) => {
+            obj.turtles = [[0, 0, { name: "new turtle" }]];
+        },
+    };
+    Turtle._views = {
+        form: `
+            <form>
+                <field name="name"/>
+                <field name="partner_ids" widget="many2many_tags"/>
+            </form>`,
+    };
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="turtles" mode="kanban">
+                    <kanban>
+                        <templates>
+                            <t t-name="card">
+                                <field name="name"/>
+                            </t>
+                        </templates>
+                    </kanban>
+                </field>
+            </form>`,
+    });
+
+    await contains("[name=foo] input").edit("trigger onchange");
+    expect("article.o_kanban_record").toHaveText("new turtle");
+
+    await contains("article.o_kanban_record").click();
+    await contains(".modal .o_form_button_cancel").click();
+    expect(".modal").toHaveCount(0);
+
+    await contains(".o_form_button_cancel").click();
+    expect("[name=foo] input").toHaveValue("yop");
+    expect("article.o_kanban_record").toHaveCount(0);
 });
 
 test("discard a form dialog view and then reopen it with a domain based on a text field", async () => {
@@ -4584,8 +4638,9 @@ test("editable o2m with onchange and required field: delete an invalid line", as
     expect.verifySteps(["get_views", "web_read"]);
     await contains(".o_data_cell").click();
     await contains(".o_field_widget[name=product_id] input").clear();
+    await runAllTimers();
     // no onchange should be done as line is invalid
-    expect.verifySteps([]);
+    expect.verifySteps(["web_name_search"]);
     await contains(".o_list_record_remove").click();
     // onchange should have been done
     expect.verifySteps(["onchange"]);
@@ -6384,6 +6439,62 @@ test("one2many with x2many in form view (but not in list view)", async () => {
 });
 
 test.tags("desktop");
+test("one2many with properties in form view but not in list view", async () => {
+    Partner._fields.definitions = fields.PropertiesDefinition();
+    Partner._records[0].definitions = [
+        {
+            name: "property_3",
+            string: "My Char 3",
+            type: "char",
+        },
+    ];
+    Turtle._fields.properties = fields.Properties({
+        string: "Properties",
+        searchable: false,
+        definition_record: "turtle_trululu",
+        definition_record_field: "definitions",
+    });
+    Turtle._records[1].turtle_trululu = 1;
+    Turtle._records[1].properties = {
+        property_3: "some property value",
+    };
+    Turtle._views.form = `
+        <form>
+            <field name="turtle_foo"/>
+            <field name="properties"/>
+            <field name="turtle_trululu"/>
+        </form>`;
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <group>
+                    <field name="turtles">
+                        <list>
+                            <field name="turtle_foo"/>
+                        </list>
+                    </field>
+                </group>
+            </form>`,
+        resId: 1,
+    });
+
+    // Open a record and close once.
+    await contains(".o_data_row td").click();
+    expect(".modal .o_field_widget[name=properties] input").toHaveValue("some property value");
+    await contains(".modal .modal-header .btn-close").click();
+    expect(".modal").toHaveCount(0);
+
+    // Open the same record and close again. This differs from the first time because the record has
+    // already been extended (extendRecord), and fake property fields have already been created.
+    await contains(".o_data_row td").click();
+    expect(".modal .o_field_widget[name=properties] input").toHaveValue("some property value");
+    await contains(".modal .modal-header .btn-close").click();
+    expect(".modal").toHaveCount(0);
+});
+
+test.tags("desktop");
 test("many2many list in a one2many opened by a many2one", async () => {
     expect.assertions(1);
 
@@ -7938,6 +8049,59 @@ test("one2many field: change value before pending onchange returns", async () =>
     expect(".dropdown-menu li:not(.o_m2o_dropdown_option)").toHaveCount(1);
 });
 
+test("deleting lines on a slow connection does not send a virtual delete", async () => {
+    Partner._onChanges = {
+        p: function () {},
+    };
+    let slowOnchange = null;
+    onRpc("partner", "onchange", ({ args }) => {
+        const commands = args[1].p || [];
+        expect(commands.some(([cmd, id]) => cmd === 2 && typeof id === "string")).toBe(false, {
+            message: "a virtual id must never be sent in a DELETE command",
+        });
+        if (slowOnchange) {
+            expect.step("onchange");
+        }
+        return slowOnchange;
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="p">
+                    <list editable="bottom">
+                        <field name="foo"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+
+    await contains(".o_field_x2many_list_row_add a").click();
+    await contains("div[name='foo'] input").edit("First line", { confirm: "blur" });
+    await contains(".o_field_x2many_list_row_add a").click();
+    await contains("div[name='foo'] input").edit("Second line", { confirm: "blur" });
+    expect(".o_data_row").toHaveCount(2);
+
+    // Throttle the connection: the onchange of the first deletion stays pending.
+    slowOnchange = new Deferred();
+    await contains(".o_data_row:eq(0) .o_list_record_remove").click();
+    await animationFrame();
+    // The first line is removed locally even though its onchange is still pending.
+    expect(".o_data_row").toHaveCount(1);
+
+    // Delete the second line twice, waiting out the remove button's 500ms debounce.
+    await contains(".o_data_row:eq(0) .o_list_record_remove").click();
+    await advanceTime(500);
+    await contains(".o_data_row:eq(0) .o_list_record_remove").click();
+
+    slowOnchange.resolve();
+    await animationFrame();
+    await animationFrame();
+    expect(".o_data_row").toHaveCount(0);
+    expect.verifySteps(["onchange", "onchange"]);
+});
+
 test.tags("desktop");
 test("focus is correctly reset after an onchange in an x2many", async () => {
     Partner._onChanges = {
@@ -8688,6 +8852,46 @@ test("one2many with several pages, onchange return command update on unknown rec
 
     await contains(".o_field_widget[name=foo] input").edit("blip", { confirm: false });
     await clickSave();
+});
+
+test.tags("desktop");
+test("one2many with several pages sorted on a column, onchange updates a record of another page", async () => {
+    Turtle._records.push({ id: 4, turtle_foo: "zoe" });
+    Partner._records[0].turtles = [1, 2, 3, 4];
+    Partner._onChanges = {
+        foo: function (obj) {
+            obj.turtles = [[1, 4, { turtle_foo: "zoe updated" }]];
+        },
+    };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].turtles).toEqual([[1, 4, { turtle_foo: "zoe updated" }]]);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="turtles">
+                    <list editable="bottom" limit="2">
+                        <field name="turtle_description" column_invisible="1"/>
+                        <field name="turtle_foo" invisible="turtle_description"/>
+                    </list>
+                </field>
+            </form>`,
+        resId: 1,
+    });
+
+    // sorting loads the records that were never displayed with the sorted column only
+    await contains("table thead [data-name='turtle_foo'].o_column_sortable").click();
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual(["blip", "kawa"]);
+
+    await contains(".o_field_widget[name=foo] input").edit("new foo");
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual(["blip", "kawa"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
 });
 
 test("new record, with one2many with more default values than limit", async () => {
@@ -12332,6 +12536,70 @@ test("new record, receive more create commands than limit", async () => {
     expect(".o_x2m_control_panel .o_pager").toHaveCount(0);
 });
 
+test("existing record: receive more create commands than limit", async () => {
+    Partner._records = [
+        { id: 1, name: "Initial Record 1", p: [1, 2, 3, 4] },
+        { id: 2, name: "Initial Record 2" },
+        { id: 3, name: "Initial Record 3" },
+        { id: 4, name: "Initial Record 4" },
+    ];
+    Partner._onChanges = {
+        int_field: function (obj) {
+            if (obj.int_field === 16) {
+                obj.p = [
+                    [0, 0, { display_name: "Record 1" }],
+                    [0, 0, { display_name: "Record 2" }],
+                    [0, 0, { display_name: "Record 3" }],
+                    [0, 0, { display_name: "Record 4" }],
+                ];
+            }
+        },
+    };
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="int_field"/>
+                <group>
+                    <field name="p">
+                        <list limit="2">
+                            <field name="display_name"/>
+                        </list>
+                    </field>
+                </group>
+            </form>`,
+    });
+
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual([
+        "Initial Record 1",
+        "Initial Record 2",
+    ]);
+
+    await contains("[name=int_field] input").edit("16", { confirm: "blur" });
+
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual([
+        "Initial Record 1",
+        "Initial Record 2",
+        "Record 1",
+        "Record 2",
+        "Record 3",
+        "Record 4",
+    ]);
+
+    await contains(".o_data_row :text('Record 3') ~ .o_list_record_remove").click();
+
+    expect(queryAllTexts(".o_data_cell.o_list_char")).toEqual([
+        "Initial Record 1",
+        "Initial Record 2",
+        "Record 1",
+        "Record 2",
+        "Record 4",
+        "Initial Record 3",
+    ]);
+});
+
 test("active actions are passed to o2m field", async () => {
     Partner._records[0].turtles = [1, 2, 3];
 
@@ -13655,4 +13923,210 @@ test("one2many list with monetary aggregates and different currencies", async ()
     await contains("tfoot span sup").hover();
     expect(".o_multi_currency_popover").toHaveCount(1);
     expect(".o_multi_currency_popover").toHaveText("500.00 € at $ 0.50");
+});
+
+test.tags("desktop");
+test("duplicate records of a one2many (serializes date and datetime values)", async () => {
+    // No standard field widget of web uses StaticList.duplicateRecords, so we define one here, in
+    // the spirit of the section and note widget of account (which allows to duplicate a section).
+    class DuplicateX2ManyField extends X2ManyField {
+        static template = xml`
+            <div>
+                <button class="o_duplicate_all" t-on-click="() => this.list.duplicateRecords(this.list.records)">
+                    Duplicate all
+                </button>
+                <t t-call="web.X2ManyField"/>
+            </div>`;
+    }
+    registry.category("fields").add("duplicate_all", {
+        ...x2ManyField,
+        component: DuplicateX2ManyField,
+    });
+
+    mockTimeZone(+2);
+    Turtle._fields.turtle_date = fields.Date();
+    Turtle._fields.turtle_datetime = fields.Datetime();
+    Turtle._records = [
+        { id: 1, name: "leonardo" },
+        {
+            id: 2,
+            name: "donatello",
+            turtle_date: "2017-01-25",
+            turtle_datetime: "2016-12-12 10:55:05",
+        },
+    ];
+    Partner._records[0].turtles = [1, 2];
+
+    onRpc("onchange_batch", ({ args }) => {
+        const [valuesList] = args;
+        // date and datetime values must have been serialized by copyRecordData, otherwise the
+        // server can't read them (they are Luxon objects client side)
+        expect(valuesList.map((values) => values.turtle_date)).toEqual([false, "2017-01-25"]);
+        expect(valuesList.map((values) => values.turtle_datetime)).toEqual([
+            false,
+            "2016-12-12 10:55:05",
+        ]);
+        expect.step("onchange_batch");
+    });
+    onRpc("web_save", ({ args }) => {
+        const createCommands = args[1].turtles.filter((c) => c[0] === x2ManyCommands.CREATE);
+        expect(createCommands.map((c) => c[2].name)).toEqual(["leonardo", "donatello"]);
+        expect(createCommands.map((c) => c[2].turtle_date)).toEqual([false, "2017-01-25"]);
+        expect(createCommands.map((c) => c[2].turtle_datetime)).toEqual([
+            false,
+            "2016-12-12 10:55:05",
+        ]);
+        expect.step("web_save");
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles" widget="duplicate_all">
+                    <list editable="bottom">
+                        <field name="name"/>
+                        <field name="turtle_date"/>
+                        <field name="turtle_datetime"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["leonardo", "donatello"]);
+    expect(queryAllTexts(".o_data_row [name=turtle_date]")).toEqual(["", "Jan 25, 2017"]);
+    expect(queryAllTexts(".o_data_row [name=turtle_datetime]")).toEqual([
+        "",
+        "Dec 12, 2016, 12:55 PM",
+    ]);
+
+    await contains(".o_duplicate_all").click();
+    expect.verifySteps(["onchange_batch"]);
+
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual([
+        "leonardo",
+        "donatello",
+        "leonardo",
+        "donatello",
+    ]);
+    expect(queryAllTexts(".o_data_row [name=turtle_date]")).toEqual([
+        "",
+        "Jan 25, 2017",
+        "",
+        "Jan 25, 2017",
+    ]);
+    expect(queryAllTexts(".o_data_row [name=turtle_datetime]")).toEqual([
+        "",
+        "Dec 12, 2016, 12:55 PM",
+        "",
+        "Dec 12, 2016, 12:55 PM",
+    ]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+});
+
+test("add a line with a context depending on a pending onchange of the parent", async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = 14;
+        },
+    };
+    const def = Promise.withResolvers();
+    onRpc("partner", "onchange", async ({ args }) => {
+        if (args[2].includes("foo")) {
+            await def.promise;
+        }
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="turtles" context="{'default_turtle_int': int_field, 'default_turtle_foo': 'hard'}">
+                    <list editable="bottom">
+                        <control>
+                            <create string="Add soft" context="{'default_turtle_foo': 'soft'}"/>
+                        </control>
+                        <field name="turtle_int"/>
+                        <field name="turtle_foo"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    await contains("[name=foo] input").edit("trigger onchange");
+    await contains(".o_field_x2many_list_row_add a").click();
+    expect(".o_data_row.o_selected_row").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect("[name=int_field] input").toHaveValue("14");
+    expect(".o_selected_row [name=turtle_int] input").toHaveValue("14");
+    expect(".o_selected_row [name=turtle_foo] input").toHaveValue("soft");
+});
+
+test("add a line in a dialog with a context depending on a pending onchange of the parent", async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = 14;
+        },
+    };
+    const def = Promise.withResolvers();
+    onRpc("partner", "onchange", async ({ args }) => {
+        if (args[2].includes("foo")) {
+            await def.promise;
+        }
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="turtles" context="{'default_turtle_int': int_field}">
+                    <list><field name="turtle_int"/></list>
+                    <form><field name="turtle_int"/></form>
+                </field>
+            </form>`,
+    });
+    await contains("[name=foo] input").edit("trigger onchange");
+    await contains(".o_field_x2many_list_row_add a").click();
+    expect(".o_dialog").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_dialog [name=turtle_int] input").toHaveValue("14");
+});
+
+test("add a line in a one2many displayed twice with different contexts", async () => {
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles" context="{'default_turtle_int': 1}">
+                    <list editable="bottom"><field name="turtle_int"/></list>
+                </field>
+                <field name="turtles" context="{'default_turtle_int': 2}">
+                    <list editable="bottom"><field name="turtle_int"/></list>
+                </field>
+            </form>`,
+    });
+    await contains(".o_field_x2many_list_row_add a:eq(0)").click();
+    expect(
+        ".o_field_widget[name=turtles]:eq(0) .o_selected_row [name=turtle_int] input"
+    ).toHaveValue("1");
+
+    await contains(".o_field_x2many_list_row_add a:eq(1)").click();
+    expect(
+        ".o_field_widget[name=turtles]:eq(1) .o_selected_row [name=turtle_int] input"
+    ).toHaveValue("2");
 });

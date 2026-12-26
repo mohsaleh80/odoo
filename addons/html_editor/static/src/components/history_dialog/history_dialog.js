@@ -74,7 +74,8 @@ export class HistoryDialog extends Component {
                 revision_id: revisionId,
                 create_date: DateTime.fromFormat(
                     record[0]["create_date"],
-                    "yyyy-MM-dd HH:mm:ss"
+                    "yyyy-MM-dd HH:mm:ss",
+                    { zone: "utc" }
                 ).toISO(),
                 create_uid: record[0]["create_uid"][0],
                 create_user_name: record[0]["create_uid"][1],
@@ -92,6 +93,9 @@ export class HistoryDialog extends Component {
 
     resize() {
         const dialogContainer = document.querySelector(".html-history-dialog-container");
+        if (!dialogContainer) {
+            return;
+        }
         const computedStyle = getComputedStyle(dialogContainer);
         this.state.cssMaxHeight = parseInt(computedStyle.height.replace("px", "")) - 160;
     }
@@ -170,7 +174,7 @@ export class HistoryDialog extends Component {
                     [this.props.recordId],
                     [this.props.versionedFieldName]
                 );
-                if (!curentContent || !curentContent.length) {
+                if (!curentContent?.[0]?.[this.props.versionedFieldName]) {
                     return this.props.noContentHelper;
                 }
                 return this._removeExternalBlockHtml(

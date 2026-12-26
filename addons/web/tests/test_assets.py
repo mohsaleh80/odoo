@@ -191,3 +191,43 @@ class TestWebAssetsCursors(HttpCase):
             ],
             'Only one readwrite cursor should be used to generate assets without replica',
         )
+
+    def test_web_binary_streams_generated_asset_from_rw_cursor(self):
+        """
+        When a readonly asset request has to generate a fresh bundle, the response should
+        not reread that freshly created attachment from the readonly cursor.
+        """
+        generated_attachment_ids = set()
+        original_save_attachment = odoo.addons.base.models.assetsbundle.AssetsBundle.save_attachment
+        original_get_stream_from = odoo.addons.base.models.ir_binary.IrBinary._get_stream_from
+
+        def save_attachment(bundle, extension, content):
+            attachment = original_save_attachment(bundle, extension, content)
+            generated_attachment_ids.update(attachment.ids)
+            return attachment
+
+        def get_stream_from(binary, record, *args, **kwargs):
+            if (
+                binary.env.cr.readonly
+                and record._name == 'ir.attachment'
+                and record.id in generated_attachment_ids
+            ):
+                raise AssertionError("Freshly generated assets should not be streamed from a readonly cursor")
+            return original_get_stream_from(binary, record, *args, **kwargs)
+
+        with patch('odoo.addons.base.models.assetsbundle.AssetsBundle.save_attachment', autospec=True, side_effect=save_attachment):
+            with patch('odoo.addons.base.models.ir_binary.IrBinary._get_stream_from', autospec=True, side_effect=get_stream_from):
+                response = self.url_open(f'/web/assets/{self.bundle_version}/{self.bundle_name}.min.css', allow_redirects=False)
+                self.assertEqual(response.status_code, 200)
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestWebAssetsSession(HttpCase):
+
+    def test_assets_do_not_set_session_cookie(self):
+        """A visitor without cookie must get the bundle without a session cookie,
+        otherwise a CDN in front of Odoo cannot cache it."""
+        version = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend').get_version('css')
+        response = self.url_open(f'/web/assets/{version}/web.assets_frontend.min.css')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('session_id', response.cookies)

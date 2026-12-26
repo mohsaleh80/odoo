@@ -26,6 +26,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 import { Component, onMounted, useExternalListener, useRef } from "@odoo/owl";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { usePositionHook } from "@html_editor/position_hook";
+import { closestElement } from "@html_editor/utils/dom_traversal";
 
 const rad = Math.PI / 180;
 const MIN_IMAGE_SIZE = 20;
@@ -37,7 +38,7 @@ export class ImageTransformation extends Component {
         editable: { validate: (p) => p.nodeType === Node.ELEMENT_NODE },
         image: { validate: (p) => p.tagName === "IMG" },
         destroy: { type: Function },
-        onChange: { type: Function },
+        onChange: { type: Function, optional: true },
         onApply: { type: Function, optional: true },
         onComponentMounted: { type: Function, optional: true },
     };
@@ -52,17 +53,21 @@ export class ImageTransformation extends Component {
         this.transfoContainer = useRef("transfoContainer");
         this.transfoControls = useRef("transfoControls");
         this.transfoCenter = useRef("transfoCenter");
+        this.transfoDragger = null;
         this.computeImageTransformations();
         onMounted(() => {
+            this.transfoDragger = this.document.createElement("div");
+            this.transfoDragger.className = "transfo-dragger";
+            this.transfoContainer.el.prepend(this.transfoDragger);
             this.positionTransfoContainer();
             this.props.onComponentMounted();
         });
-        useExternalListener(window, "mousemove", this.mouseMove);
-        useExternalListener(window, "mouseup", this.mouseUp);
+        useExternalListener(window, "pointermove", this.pointerMove);
+        useExternalListener(window, "pointerup", this.pointerUp);
         if (this.document.defaultView.frameElement) {
             const iframeWindow = this.document.defaultView;
-            useExternalListener(iframeWindow, "mousemove", this.mouseMove);
-            useExternalListener(iframeWindow, "mouseup", this.mouseUp);
+            useExternalListener(iframeWindow, "pointermove", this.pointerMove);
+            useExternalListener(iframeWindow, "pointerup", this.pointerUp);
         }
         // When a character key is pressed and the image gets deleted,
         // close the image transform via selectionchange.
@@ -87,15 +92,16 @@ export class ImageTransformation extends Component {
         this.props.destroy();
     }
 
-    mouseMove(ev) {
+    pointerMove(ev) {
         if (!this.transfo.active) {
             return;
         }
         ev.preventDefault();
+        const { pageX, pageY } = this.normalizeCoordinates(ev);
         const settings = this.transfo.settings;
         const center = this.transfo.active.center;
-        const cdx = center.left - ev.pageX;
-        const cdy = center.top - ev.pageY;
+        const cdx = center.left - pageX;
+        const cdy = center.top - pageY;
         if (this.transfo.active.type == "rotator") {
             let ang;
             const dang = Math.atan(settings.width / settings.height) / rad;
@@ -105,11 +111,11 @@ export class ImageTransformation extends Component {
             } else {
                 ang = 0;
             }
-            if (ev.pageY >= center.top && ev.pageX >= center.left) {
+            if (pageY >= center.top && pageX >= center.left) {
                 ang += 180;
-            } else if (ev.pageY >= center.top && ev.pageX < center.left) {
+            } else if (pageY >= center.top && pageX < center.left) {
                 ang += 180;
-            } else if (ev.pageY < center.top && ev.pageX < center.left) {
+            } else if (pageY < center.top && pageX < center.left) {
                 ang += 360;
             }
 
@@ -133,10 +139,10 @@ export class ImageTransformation extends Component {
             settings.translatey += -x * Math.sin(angle) + y * Math.cos(-angle);
         } else if (this.transfo.active.type == "position") {
             const angle = settings.angle * rad;
-            const x = ev.pageX - this.transfo.active.pageX;
-            const y = ev.pageY - this.transfo.active.pageY;
-            this.transfo.active.pageX = ev.pageX;
-            this.transfo.active.pageY = ev.pageY;
+            const x = pageX - this.transfo.active.pageX;
+            const y = pageY - this.transfo.active.pageY;
+            this.transfo.active.pageX = pageX;
+            this.transfo.active.pageY = pageY;
             const dx = x * Math.cos(angle) - y * Math.sin(-angle);
             const dy = -x * Math.sin(angle) + y * Math.cos(-angle);
 
@@ -145,8 +151,8 @@ export class ImageTransformation extends Component {
         } else if (this.transfo.active.type.length === 2) {
             const width = this.transfo.active.width;
             const height = this.transfo.active.height;
-            const deltaX = ev.pageX - this.transfo.active.pageX;
-            const deltaY = ev.pageY - this.transfo.active.pageY;
+            const deltaX = pageX - this.transfo.active.pageX;
+            const deltaY = pageY - this.transfo.active.pageY;
 
             let newWidth = width;
             let newHeight = height;
@@ -187,9 +193,8 @@ export class ImageTransformation extends Component {
                 }
             }
             this.image.style.width = newWidth + "px";
-            this.image.style.height = newHeight + "px";
+            this.image.style.height = "auto";
             settings.width = newWidth;
-            settings.height = newHeight;
         }
 
         settings.angle = Math.round(settings.angle);
@@ -208,14 +213,40 @@ export class ImageTransformation extends Component {
         this.positionTransfoContainer();
     }
 
-    mouseUp() {
-        this.isCurrentlyTransforming = false;
-        this.transfo.active = null;
-        this.props.onApply?.();
-        this.props.onChange();
+    convertPixelWidthToPercentage() {
+        const currentPixelWidth = this.image.offsetWidth;
+        const container = closestElement(
+            this.image.parentElement,
+            (node) => node.offsetWidth > currentPixelWidth
+        );
+        const containerStyles = window.getComputedStyle(container);
+        const widthPercent =
+            (currentPixelWidth /
+                (container.offsetWidth -
+                    parseFloat(containerStyles.paddingLeft) -
+                    parseFloat(containerStyles.paddingRight) -
+                    parseFloat(containerStyles.borderLeftWidth) -
+                    parseFloat(containerStyles.borderRightWidth))) *
+            100;
+        this.image.style.width = Math.min(100, widthPercent).toFixed(2) + "%";
     }
 
-    mouseDown(ev) {
+    pointerUp() {
+        if (!this.transfo.active) {
+            return;
+        }
+        this.isCurrentlyTransforming = false;
+        // Width should be converted to percentage only
+        // when image dimension is changed. See `mouseMove`.
+        if (this.transfo.active.type.length === 2) {
+            this.convertPixelWidthToPercentage();
+        }
+        this.transfo.active = null;
+        this.props.onApply?.();
+        this.props.onChange?.();
+    }
+
+    pointerDown(ev) {
         if (this.transfo.active) {
             return;
         }
@@ -243,10 +274,11 @@ export class ImageTransformation extends Component {
             type = "mr";
         }
 
+        const { pageX, pageY } = this.normalizeCoordinates(ev);
         this.transfo.active = {
             type: type,
-            pageX: ev.pageX,
-            pageY: ev.pageY,
+            pageX: pageX,
+            pageY: pageY,
             width: parseFloat(getComputedStyle(this.image).width),
             height: parseFloat(getComputedStyle(this.image).height),
             center: this.getOffset(this.transfoCenter.el),
@@ -293,7 +325,22 @@ export class ImageTransformation extends Component {
         this.transfo.settings.rotationStep = 5;
     }
 
+    getScrollContainer() {
+        let el = this.props.editable;
+        const doc = el.ownerDocument;
+        while (el && el !== doc.body && el !== doc.documentElement) {
+            const style = getComputedStyle(el);
+            if (el.scrollHeight > el.clientHeight && ["auto", "scroll"].includes(style.overflowY)) {
+                return el;
+            }
+            el = el.parentElement;
+        }
+        return doc.documentElement;
+    }
+
     positionTransfoContainer() {
+        const scrollContainer = this.getScrollContainer();
+
         const settings = this.transfo.settings;
         const width = parseFloat(getComputedStyle(this.image).width);
         const height = parseFloat(getComputedStyle(this.image).height);
@@ -301,16 +348,31 @@ export class ImageTransformation extends Component {
         settings.translateyp = Math.round((settings.translatey / height) * 1000) / 10;
 
         this.setImageTransformation(this.image);
+        const container = this.transfoContainer.el;
 
-        this.transfoContainer.el.style.position = "absolute";
-        this.transfoContainer.el.style.width = width + "px";
-        this.transfoContainer.el.style.height = height + "px";
-        this.transfoContainer.el.style.top = settings.pos.top + "px";
-        this.transfoContainer.el.style.left = settings.pos.left + "px";
+        container.style.position = "absolute";
+        container.style.width = width + "px";
+        container.style.height = height + "px";
+        container.style.top = settings.pos.top + "px";
+        container.style.left = settings.pos.left + "px";
+        container.style.pointerEvents = "none";
+        this.setImageTransformation(container);
+
+        const win = this.props.editable.ownerDocument.defaultView;
+        const frameElement = win.frameElement;
+        const frameTop = frameElement ? frameElement.getBoundingClientRect().top : 0;
+        const scrollRect = scrollContainer.getBoundingClientRect();
+        const scrollAbsTop = scrollRect.top + win.pageYOffset + frameTop;
+        const rect = container.getBoundingClientRect();
+        const realTop = rect.top + win.pageYOffset + frameTop;
+
+        const clipTop = Math.max(0, scrollAbsTop - realTop);
+        const dragger = this.transfoDragger;
+        dragger.style.width = width + "px";
+        dragger.style.height = height + "px";
+        dragger.style.clipPath = clipTop > 0 ? `inset(${clipTop}px 0px 0px 0px)` : "none";
 
         const controls = this.transfoControls.el;
-
-        this.setImageTransformation(controls);
         controls.style.width = width + "px";
         controls.style.height = height + "px";
         controls.style.cursor = "move";
@@ -340,6 +402,20 @@ export class ImageTransformation extends Component {
         element.style.transform = transform;
     }
 
+    normalizeCoordinates(ev) {
+        const evView = ev.view;
+        const iframeWindow = this.document.defaultView;
+        const frameElement = iframeWindow.frameElement;
+        if (evView === iframeWindow && frameElement) {
+            const frameRect = frameElement.getBoundingClientRect();
+            return {
+                pageX: ev.clientX + frameRect.left + frameElement.clientLeft + window.pageXOffset,
+                pageY: ev.clientY + frameRect.top + frameElement.clientTop + window.pageYOffset,
+            };
+        }
+        return { pageX: ev.pageX, pageY: ev.pageY };
+    }
+
     getOffset(target) {
         if (!target.getClientRects().length) {
             return { top: 0, left: 0 };
@@ -349,8 +425,8 @@ export class ImageTransformation extends Component {
             const offset = { top: 0, left: 0 };
             if (frameElement) {
                 const frameRect = frameElement.getBoundingClientRect();
-                offset.left += frameRect.left;
-                offset.top += frameRect.top;
+                offset.left += frameRect.left + frameElement.clientLeft;
+                offset.top += frameRect.top + frameElement.clientTop;
             }
             return {
                 top: rect.top + window.pageYOffset + offset.top,

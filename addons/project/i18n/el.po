@@ -8,17 +8,17 @@
 # Stefanos Nikou <stefanos.nikou@gmail.com>, 2018
 # George Tarasidis <george_tarasidis@yahoo.com>, 2018
 # Alex Yo <omikr0n@hotmail.com>, 2018
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
-# Panagiotis karampaglis <panosdotk@gmail.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
-# Dionysis Zacharioudakis <d.zacharioudakis@dileanity.com>, 2025.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# Panagiotis karampaglis <panosdotk@gmail.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# Dionysis Zacharioudakis <d.zacharioudakis@dileanity.com>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 12.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-07 18:35+0000\n"
-"PO-Revision-Date: 2025-11-21 14:14+0000\n"
-"Last-Translator: Dionysis Zacharioudakis <d.zacharioudakis@dileanity.com>\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-08-07 21:36+0000\n"
+"Last-Translator: Panagiotis karampaglis <panosdotk@gmail.com>\n"
 "Language-Team: Greek <https://translate.odoo.com/projects/odoo-19/project/el/"
 ">\n"
 "Language: el\n"
@@ -26,12 +26,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.12.2\n"
-
-#. module: project
-#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__portal
-msgid " All internal users and invited portal users"
-msgstr " Όλοι οι εσωτερικοί χρήστες και οι προσκεκλημένοι χρήστες του portal"
+"X-Generator: Weblate 2026.6.1\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__rating_count
@@ -295,16 +290,16 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/>"
-"\n"
+"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/"
+">\n"
 "    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"/>\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
 "style=\"width:100%; margin:0px auto;\">\n"
 "    <tbody>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            <t t-if=\"partner.name\">\n"
-"                Γεια σας <t t-out=\"partner.name or ''\">Brandon "
-"Freeman</t>,<br/><br/>\n"
+"                Γεια σας <t t-out=\"partner.name or ''\">Brandon Freeman</t>,"
+"<br/><br/>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                Γεια σας,<br/><br/>\n"
@@ -313,46 +308,47 @@ msgstr ""
 "σχετικά με τις εργασίες <strong t-out=\"object.name or ''\">Προγραμματισμού "
 "και προϋπολογισμού </strong> task\n"
 "            <t t-if=\"object._rating_get_operator().name\">\n"
-"                που ανατέθηκαν στον <strong t-out="
-"\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>.<br/>\n"
+"                που ανατέθηκαν στον <strong t-"
+"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>.<br/"
+">\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                .<br/>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"text-align: center;\">\n"
-"            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width="
-"\"590\" style="
-"\"width:100%; margin: 32px 0px 32px 0px; display: inline-table;\">\n"
+"            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
+"width=\"590\" style=\"width:100%; margin: 32px 0px 32px 0px; display: inline-"
+"table;\">\n"
 "                <tr><td style=\"font-size: 13px;text-align:center;\">\n"
-"                    <strong>Πείτε μας πως αισθάνεστε για τις υπηρεσίες μας "
-"</strong><br/>\n"
+"                    <strong>Πείτε μας πως αισθάνεστε για τις υπηρεσίες μας </"
+"strong><br/>\n"
 "                    <span style=\"font-size: 12px; opacity: 0.5; color: "
 "#454748;\">(επιλέξτε ένα από αυτά τα χαμογελαστά εικονίδια)</span>\n"
 "                </td></tr>\n"
 "                <tr><td style=\"font-size: 13px;\">\n"
-"                    <table style="
-"\"width:100%;text-align:center;margin-top:2rem;\">\n"
+"                    <table style=\"width:100%;text-align:center;margin-"
+"top:2rem;\">\n"
 "                        <tr>\n"
 "                            <td>\n"
-"                                <a t-attf-href=\"/rate/{{ access_token }}/5\""
-" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
-"                                    <img alt=\"Happy\" src="
-"\"/rating/static/src/img/rating_5.png\" title=\"Happy\"/>\n"
+"                                <a t-attf-href=\"/rate/{{ access_token }}/"
+"5\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
+"                                    <img alt=\"Happy\" src=\"/rating/static/"
+"src/img/rating_5.png\" title=\"Happy\"/>\n"
 "                                </a>\n"
 "                            </td>\n"
 "                            <td>\n"
-"                                <a t-attf-href=\"/rate/{{ access_token }}/3\""
-" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
-"                                    <img alt=\"Neutral\" src="
-"\"/rating/static/src/img/rating_3.png\" title=\"Neutral\"/>\n"
+"                                <a t-attf-href=\"/rate/{{ access_token }}/"
+"3\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
+"                                    <img alt=\"Neutral\" src=\"/rating/"
+"static/src/img/rating_3.png\" title=\"Neutral\"/>\n"
 "                                </a>\n"
 "                            </td>\n"
 "                            <td>\n"
-"                                <a t-attf-href=\"/rate/{{ access_token }}/1\""
-" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
-"                                    <img alt=\"Unhappy\" src="
-"\"/rating/static/src/img/rating_1.png\" title=\"Unhappy\"/>\n"
+"                                <a t-attf-href=\"/rate/{{ access_token }}/"
+"1\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
+"                                    <img alt=\"Unhappy\" src=\"/rating/"
+"static/src/img/rating_1.png\" title=\"Unhappy\"/>\n"
 "                                </a>\n"
 "                            </td>\n"
 "                        </tr>\n"
@@ -364,40 +360,38 @@ msgstr ""
 "            Εκτιμούμαι το Εκτιμούμε τα σχόλιά σας. Μας βοηθούν να "
 "βελτιωνόμαστε συνεχώς.\n"
 "            <t t-if=\"object.stage_id.rating_status == 'stage'\">\n"
-"                <br/><span style="
-"\"margin: 0; font-size: 12px; opacity: 0.5; color: #454748;\">Το "
-"ερωτηματολόγιο ικανοποίησης έχει σταλεί επειδή η εργασία σας έχει "
-"μετακινηθεί στο <b t-out=\"object.stage_id.name or ''\">στάδιο</b> σε "
-"εξέλιξη</span>\n"
+"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"color: #454748;\">Το ερωτηματολόγιο ικανοποίησης έχει σταλεί επειδή η "
+"εργασία σας έχει μετακινηθεί στο <b t-out=\"object.stage_id.name or "
+"''\">στάδιο</b> σε εξέλιξη</span>\n"
 "            </t>\n"
 "            <t t-if=\"object.stage_id.rating_status == 'periodic'\">\n"
-"                <br/><span style="
-"\"margin: 0; font-size: 12px; opacity: 0.5; color: #454748;\">Το "
-"ερωτηματολόγιο ικανοποίησης στέλνεται <b t-out="
-"\"object.stage_id.rating_status_period or ''\">εβδομαδιαία</b> όσο η εργασία "
-"παραμένει <b t-out=\"object.stage_id.name or ''\">στο στάδιο</b> σε "
+"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"color: #454748;\">Το ερωτηματολόγιο ικανοποίησης στέλνεται <b t-"
+"out=\"object.stage_id.rating_status_period or ''\">εβδομαδιαία</b> όσο η "
+"εργασία παραμένει <b t-out=\"object.stage_id.name or ''\">στο στάδιο</b> σε "
 "εξέλιξη.</span>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "        <tr><td><br/>Με εκτίμηση,</td></tr>\n"
 "        <tr><td>\n"
-"           <t t-out=\"object.project_id.company_id.name or ''\""
-">YourCompany</t>\n"
+"           <t t-out=\"object.project_id.company_id.name or ''\">YourCompany</"
+"t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"opacity: 0.5;\">\n"
 "            <t t-out=\"object.project_id.company_id.phone or ''\">1 "
 "650-123-4567</t>\n"
 "            <t t-if=\"object.project_id.company_id.email\">\n"
-"                | <a t-attf-href="
-"\"mailto:{{ object.project_id.company_id.email }}\" style=\"text-"
-"decoration:none; color: #454748;\" t-out=\""
-"object.project_id.company_id.email or ''\">info@yourcompany.com</a>\n"
+"                | <a t-attf-href=\"mailto:"
+"{{ object.project_id.company_id.email }}\" style=\"text-decoration:none; "
+"color: #454748;\" t-out=\"object.project_id.company_id.email or "
+"''\">info@yourcompany.com</a>\n"
 "            </t>\n"
 "            <t t-if=\"object.project_id.company_id.website\">\n"
-"                | <a t-attf-href="
-"\"{{ object.project_id.company_id.website }}\" style=\"text-decoration:none; "
-"color: #454748;\" t-out=\"object.project_id.company_id.website or ''\""
-">http://www.example.com</a>\n"
+"                | <a t-attf-href=\"{{ object.project_id.company_id.website }}"
+"\" style=\"text-decoration:none; color: #454748;\" t-"
+"out=\"object.project_id.company_id.website or ''\">http://www.example.com</"
+"a>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "    </tbody>\n"
@@ -429,19 +423,19 @@ msgstr ""
 "<div>\n"
 "    Αγαπητέ<t t-out=\"object.partner_id.name or 'customer'\">Brandon "
 "Freeman</t>,<br/>\n"
-"    Με χαρά σας ενημερώνω ότι ολοκληρώσαμε το έργο \"<strong t-out=\""
-"object.name or ''\">Renovations</strong>\".\n"
+"    Με χαρά σας ενημερώνω ότι ολοκληρώσαμε το έργο \"<strong t-"
+"out=\"object.name or ''\">Renovations</strong>\".\n"
 "    <t t-if=\"user.signature\" data-o-mail-quote-container=\"1\">\n"
 "        <br/>\n"
-"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-out="
-"\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></div>\n"
+"        <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></"
+"div>\n"
 "    </t>\n"
 "</div>\n"
-"<br/><span style="
-"\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; color: #454748;\" "
-"groups=\"project.group_project_stages\">Λαμβάνετε αυτό το email καθώς το "
-"έργο μετακινήθηκε στο στάδιο <b t-out=\"object.stage_id.name or ''\""
-">Ολοκληρωμένα</b></span>\n"
+"<br/><span style=\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; "
+"color: #454748;\" groups=\"project.group_project_stages\">Λαμβάνετε αυτό το "
+"email καθώς το έργο μετακινήθηκε στο στάδιο <b t-out=\"object.stage_id.name "
+"or ''\">Ολοκληρωμένα</b></span>\n"
 "            "
 
 #. module: project
@@ -480,14 +474,13 @@ msgid ""
 "                            <i class=\"fa fa-fw o_button_icon fa-frown-o "
 "text-danger\" invisible=\"rating_avg &gt;= 2.33\" title=\"Unhappy\"/>"
 msgstr ""
-"<i class=\"fa fa-fw o_button_icon fa-smile-o text-success\" invisible="
-"\"rating_avg &lt; 3.66\" title=\"Happy\"/>\n"
-"                            <i class="
-"\"fa fa-fw o_button_icon fa-meh-o text-warning\" invisible="
-"\"rating_avg &lt; 2.33 or rating_avg &gt;= 3.66\" title=\"Neutral\"/>\n"
-"                            <i class="
-"\"fa fa-fw o_button_icon fa-frown-o text-danger\" invisible="
-"\"rating_avg &gt;= 2.33\" title=\"Unhappy\"/>"
+"<i class=\"fa fa-fw o_button_icon fa-smile-o text-success\" "
+"invisible=\"rating_avg &lt; 3.66\" title=\"Happy\"/>\n"
+"                            <i class=\"fa fa-fw o_button_icon fa-meh-o text-"
+"warning\" invisible=\"rating_avg &lt; 2.33 or rating_avg &gt;= 3.66\" "
+"title=\"Neutral\"/>\n"
+"                            <i class=\"fa fa-fw o_button_icon fa-frown-o "
+"text-danger\" invisible=\"rating_avg &gt;= 2.33\" title=\"Unhappy\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -546,8 +539,8 @@ msgid ""
 "<span class=\"fa fa-envelope-o me-2\" aria-label=\"Domain Alias\" "
 "title=\"Domain Alias\"/>"
 msgstr ""
-"<span class=\"fa fa-envelope-o me-2\" aria-label=\"Domain Alias\" title="
-"\"Domain Alias\"/>"
+"<span class=\"fa fa-envelope-o me-2\" aria-label=\"Domain Alias\" "
+"title=\"Domain Alias\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_kanban
@@ -606,16 +599,16 @@ msgid ""
 "                                        </span>"
 msgstr ""
 "<span colspan=\"2\" class=\"text-muted o_row ps-1\">\n"
-"                                            <i class="
-"\"fa fa-lightbulb-o pe-2\"/>\n"
-"                                            <span name="
-"\"rating_status_helper\">\n"
-"                                                <span invisible="
-"\"rating_status == 'periodic'\">Μία αίτηση αξιολόγησης θα σταλεί μόλις η "
-"εργασία φτάσει σε αυτό το στάδιο.</span>\n"
-"                                                <span invisible="
-"\"rating_status == 'stage'\">Αιστήσεις Αξιολόγησεις θα στέλνονται όσο η "
-"εργασία παραμένει σε αυτό το στάδιο.</span>\n"
+"                                            <i class=\"fa fa-lightbulb-o "
+"pe-2\"/>\n"
+"                                            <span "
+"name=\"rating_status_helper\">\n"
+"                                                <span "
+"invisible=\"rating_status == 'periodic'\">Μία αίτηση αξιολόγησης θα σταλεί "
+"μόλις η εργασία φτάσει σε αυτό το στάδιο.</span>\n"
+"                                                <span "
+"invisible=\"rating_status == 'stage'\">Αιστήσεις Αξιολόγησεις θα στέλνονται "
+"όσο η εργασία παραμένει σε αυτό το στάδιο.</span>\n"
 "                                            </span>\n"
 "                                        </span>"
 
@@ -697,7 +690,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/project/models/project_task.py:0
 msgid "A new task has been created and is not part of any project."
-msgstr "Μια νέα εργασία έχει δημιουργηθεί και δεν αποτελεί μέρος κανενός έργου."
+msgstr ""
+"Μια νέα εργασία έχει δημιουργηθεί και δεν αποτελεί μέρος κανενός έργου."
 
 #. module: project
 #. odoo-python
@@ -887,7 +881,9 @@ msgstr "Διαχειριστής"
 
 #. module: project
 #: model:res.groups,comment:project.group_project_manager
-msgid "Administrator can manage the employees' schedule"
+msgid ""
+"Administrator: Can manage projects and stages, with access to reporting and "
+"configuration."
 msgstr ""
 
 #. module: project
@@ -959,6 +955,11 @@ msgstr "Όλες Οι Εργασίες"
 #. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__employees
 msgid "All internal users"
+msgstr ""
+
+#. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__portal
+msgid "All internal users and invited portal users"
 msgstr ""
 
 #. module: project
@@ -2285,6 +2286,7 @@ msgid "Future"
 msgstr "Μελλοντικά"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Future Activities"
@@ -2750,6 +2752,7 @@ msgid "Last Updated on"
 msgstr "Τελευταία Ενημέρωση στις"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Late Activities"
@@ -2983,6 +2986,7 @@ msgid "Months"
 msgstr "Μήνες"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "My Activities"
@@ -4377,6 +4381,7 @@ msgid "Show Sub-Tasks"
 msgstr ""
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Show all records whose next activity date is past"
@@ -5259,6 +5264,7 @@ msgid "Today"
 msgstr "Σήμερα"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Today Activities"
@@ -5508,7 +5514,7 @@ msgstr "Ρυθμίσεις Χρήστη"
 
 #. module: project
 #: model:res.groups,comment:project.group_project_user
-msgid "User can user the your employees' schedule"
+msgid "User: Can manage tasks in projects shared with them."
 msgstr ""
 
 #. module: project
@@ -5780,6 +5786,13 @@ msgid "Your managers decide which feedback is accepted"
 msgstr ""
 
 #. module: project
+#. odoo-javascript
+#: code:addons/project/static/src/views/analytic_account_form/analytic_account_form_controller.js:0
+#: code:addons/project/static/src/views/analytic_account_list/analytic_account_list_controller.js:0
+msgid "\\t- ${"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
 msgid "alias"
 msgstr "Ψευδώνυμο"
@@ -5907,12 +5920,6 @@ msgid "project."
 msgstr ""
 
 #. module: project
-#. odoo-python
-#: code:addons/project/controllers/portal.py:0
-msgid "project_id"
-msgstr ""
-
-#. module: project
 #: model_terms:ir.ui.view,arch_db:project.milestone_deadline
 msgid "ready to be marked as reached"
 msgstr ""
@@ -6013,6 +6020,10 @@ msgstr ""
 #: code:addons/project/models/project_task.py:0
 msgid "🔒 Private"
 msgstr ""
+
+#~ msgid " All internal users and invited portal users"
+#~ msgstr ""
+#~ " Όλοι οι εσωτερικοί χρήστες και οι προσκεκλημένοι χρήστες του portal"
 
 #~ msgid "<strong>Message and communication history</strong>"
 #~ msgstr "<strong>Ιστορικό μηνυμάτων και επικοινωνίας</strong>"

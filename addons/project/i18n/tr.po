@@ -26,17 +26,17 @@
 # Ertuğrul Güreş <ertugrulg@projetgrup.com>, 2023
 # Tugay Hatıl <tugayh@projetgrup.com>, 2023
 # Ediz Duman <neps1192@gmail.com>, 2023
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
 # DeepL <noreply-mt-deepl@weblate.org>, 2025.
-# Odoo Turkish Import <dyki+tr@odoo.com>, 2025.
+# Odoo Turkish Import <dyki+tr@odoo.com>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-07 18:35+0000\n"
-"PO-Revision-Date: 2025-11-20 13:21+0000\n"
-"Last-Translator: Odoo Turkish Import <dyki+tr@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-08-07 06:47+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-19/project/"
 "tr/>\n"
 "Language: tr\n"
@@ -44,12 +44,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Weblate 5.12.2\n"
-
-#. module: project
-#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__portal
-msgid " All internal users and invited portal users"
-msgstr " Tüm iç kullanıcılar ve davetli portal kullanıcıları"
+"X-Generator: Weblate 2026.6.1\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__rating_count
@@ -309,16 +304,16 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/>"
-"\n"
+"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\"/"
+">\n"
 "   <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"/>\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
 "style=\"width:100%; margin:0px auto;\">\n"
 "   <tbody>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            <t t-if=\"partner.name\">\n"
-"                Merhaba <t t-out=\"partner.name or ''\">Brandon Freeman</t>,<"
-"br/><br/>\n"
+"                Merhaba <t t-out=\"partner.name or ''\">Brandon Freeman</t>,"
+"<br/><br/>\n"
 "           </t>\n"
 "            <t t-else=\"\">\n"
 "                Merhaba,<br/><br/>\n"
@@ -335,9 +330,9 @@ msgstr ""
 "            </t>\n"
 "       </td></tr>\n"
 "       <tr><td style=\"text-align: center;\">\n"
-"           <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width="
-"\"590\" style="
-"\"width:100%; margin: 32px 0px 32px 0px; display: inline-table;\">\n"
+"           <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
+"width=\"590\" style=\"width:100%; margin: 32px 0px 32px 0px; display: inline-"
+"table;\">\n"
 "                <tr><td style=\"font-size: 13px;text-align:center;\">\n"
 "                    <strong>Hizmetlerimiz hakkında ne düşündüğünüzü bize "
 "söyleyin</strong><br/>\n"
@@ -345,28 +340,28 @@ msgstr ""
 "#454748;\">(bu gülen suratlardan birine tıklayın)</span>\n"
 "                </td></tr>\n"
 "                <tr><td style=\"font-size: 13px;\">\n"
-"                    <table style="
-"\"width:100%;text-align:center;margin-top:2rem;\">\n"
+"                    <table style=\"width:100%;text-align:center;margin-"
+"top:2rem;\">\n"
 "                       <tr>\n"
 "                            <td>\n"
 "                               <a t-attf-href=\"/rate/{{ access_token }}/5\" "
 "t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
-"                                    <img alt=\"Happy\" src="
-"\"/rating/static/src/img/rating_5.png\" title=\"Happy\"/>\n"
+"                                    <img alt=\"Happy\" src=\"/rating/static/"
+"src/img/rating_5.png\" title=\"Happy\"/>\n"
 "                               </a>\n"
 "                            </td>\n"
 "                           <td>\n"
-"                                <a t-attf-href=\"/rate/{{ access_token }}/3\""
-" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
-"                                   <img alt=\"Neutral\" src="
-"\"/rating/static/src/img/rating_3.png\" title=\"Neutral\"/>\n"
+"                                <a t-attf-href=\"/rate/{{ access_token }}/"
+"3\" t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
+"                                   <img alt=\"Neutral\" src=\"/rating/static/"
+"src/img/rating_3.png\" title=\"Neutral\"/>\n"
 "                                </a>\n"
 "                           </td>\n"
 "                            <td>\n"
 "                               <a t-attf-href=\"/rate/{{ access_token }}/1\" "
 "t-att-class=\"'pe-none' if object._rating_get_operator() else ''\">\n"
-"                                    <img alt=\"Unhappy\" src="
-"\"/rating/static/src/img/rating_1.png\" title=\"Unhappy\"/>\n"
+"                                    <img alt=\"Unhappy\" src=\"/rating/"
+"static/src/img/rating_1.png\" title=\"Unhappy\"/>\n"
 "                               </a>\n"
 "                            </td>\n"
 "                       </tr>\n"
@@ -378,38 +373,38 @@ msgstr ""
 "            Geri bildirimleriniz için teşekkür ederiz. Sürekli olarak "
 "gelişmemize yardımcı olur.\n"
 "           <t t-if=\"object.stage_id.rating_status == 'stage'\">\n"
-"                <br/><span style="
-"\"margin: 0; font-size: 12px; opacity: 0.5; color: #454748;\">Bu memnuniyet "
-"anketi, göreviniz <b t-out=\"object.stage_id.name or ''\">Devam ediyor</b> "
-"aşamasına taşındığı için gönderilmiştir.</span>\n"
+"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"color: #454748;\">Bu memnuniyet anketi, göreviniz <b t-"
+"out=\"object.stage_id.name or ''\">Devam ediyor</b> aşamasına taşındığı için "
+"gönderilmiştir.</span>\n"
 "            </t>\n"
 "           <t t-if=\"object.stage_id.rating_status == 'periodic'\">\n"
-"                <br/><span style="
-"\"margin: 0; font-size: 12px; opacity: 0.5; color: #454748;\">Bu memnuniyet "
-"anketi, görev <b t-out=\"object.stage_id.name or ''\">Devam ediyor</b> "
-"aşamasında olduğu sürece haftalık olarak <b t-out="
-"\"object.stage_id.rating_status_period or ''\"></b> gönderilir.</span>\n"
+"                <br/><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
+"color: #454748;\">Bu memnuniyet anketi, görev <b t-"
+"out=\"object.stage_id.name or ''\">Devam ediyor</b> aşamasında olduğu sürece "
+"haftalık olarak <b t-out=\"object.stage_id.rating_status_period or ''\"></b> "
+"gönderilir.</span>\n"
 "            </t>\n"
 "       </td></tr>\n"
 "       <tr><td><br/>Saygılarımla,</td></tr>\n"
 "       <tr><td>\n"
-"          <t t-out=\"object.project_id.company_id.name or ''\""
-">YourCompany</t>\n"
+"          <t t-out=\"object.project_id.company_id.name or ''\">YourCompany</"
+"t>\n"
 "        </td></tr>\n"
 "        <tr> <td style=\"opacity: 0.5;\">\n"
 "            <t t-out=\"object.project_id.company_id.phone or ''\"> 1 "
 "650-123-4567</t>\n"
 "            <t t-if=\"object.project_id.company_id.email\">\n"
-"                | <a t-attf-href="
-"\"mailto:{{ object.project_id.company_id.email }}\" style=\"text-"
-"decoration:none; color: #454748;\" t-out=\""
-"object.project_id.company_id.email or ''\">info@yourcompany.com</a>\n"
+"                | <a t-attf-href=\"mailto:"
+"{{ object.project_id.company_id.email }}\" style=\"text-decoration:none; "
+"color: #454748;\" t-out=\"object.project_id.company_id.email or "
+"''\">info@yourcompany.com</a>\n"
 "            </t>\n"
 "           <t t-if=\"object.project_id.company_id.website\">\n"
-"                | <a t-attf-href="
-"\"{{ object.project_id.company_id.website }}\" style=\"text-decoration:none; "
-"color: #454748;\" t-out=\"object.project_id.company_id.website or ''\""
-">http://www.example.com</a>\n"
+"                | <a t-attf-href=\"{{ object.project_id.company_id.website }}"
+"\" style=\"text-decoration:none; color: #454748;\" t-"
+"out=\"object.project_id.company_id.website or ''\">http://www.example.com</"
+"a>\n"
 "            </t>\n"
 "       </td></tr>\n"
 "   </tbody>\n"
@@ -439,21 +434,21 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    Sayın <t t-out=\"object.partner_id.name or 'customer'\">Brandon "
-"Freeman</t>,<br/>\n"
+"    Sayın <t t-out=\"object.partner_id.name or 'customer'\">Brandon Freeman</"
+"t>,<br/>\n"
 "    \"<strong t-out=\"object.name or ''\">Renovasyonlar</strong>\" Proje "
 "Yönetimi'ni başarıyla tamamladığımızı bildirmekten memnuniyet duyuyorum.\n"
 "   <t t-if=\"user.signature\" data-o-mail-quote-container=\"1\">\n"
 "        <br/>\n"
-"       <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-out="
-"\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></div>\n"
+"       <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></"
+"div>\n"
 "   </t>\n"
 "</div>\n"
-"<br/><span style="
-"\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; color: #454748;\" "
-"groups=\"project.group_project_stages\">Bu e-postayı alıyorsunuz çünkü "
-"projeniz <b t-out=\"object.stage_id.name or ''\">Done aşamasına "
-"taşındı.</b></span>\n"
+"<br/><span style=\"margin: 0px 0px 0px 0px; font-size: 12px; opacity: 0.5; "
+"color: #454748;\" groups=\"project.group_project_stages\">Bu e-postayı "
+"alıyorsunuz çünkü projeniz <b t-out=\"object.stage_id.name or ''\">Done "
+"aşamasına taşındı.</b></span>\n"
 "            "
 
 #. module: project
@@ -480,8 +475,8 @@ msgid ""
 "        "
 msgstr ""
 "<div>\n"
-"    Sayın <t t-out=\"object.partner_id.name or 'customer'\">Brandon "
-"Freeman</t>,<br/><br/>\n"
+"    Sayın <t t-out=\"object.partner_id.name or 'customer'\">Brandon Freeman</"
+"t>,<br/><br/>\n"
 "    Bizimle iletişime geçtiğiniz için teşekkür ederiz. Ürünlerimize/"
 "hizmetlerimize gösterdiğiniz ilgi için teşekkür ederiz.<br/>\n"
 "    Ekibimiz şu anda sorunuzu inceliyor ve e-postanıza mümkün olan en kısa "
@@ -492,8 +487,9 @@ msgstr ""
 "    Saygılarımla,\n"
 "   <t t-if=\"user.signature\" data-o-mail-quote-container=\"1\">\n"
 "        <br/>\n"
-"       <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-out="
-"\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></div>\n"
+"       <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></"
+"div>\n"
 "   </t>\n"
 "</div>\n"
 "        "
@@ -509,14 +505,13 @@ msgid ""
 "                            <i class=\"fa fa-fw o_button_icon fa-frown-o "
 "text-danger\" invisible=\"rating_avg &gt;= 2.33\" title=\"Unhappy\"/>"
 msgstr ""
-"<i class=\"fa fa-fw o_button_icon fa-smile-o text-success\" invisible="
-"\"rating_avg &lt; 3.66\" title=\"Happy\"/>\n"
-"                            <i class="
-"\"fa fa-fw o_button_icon fa-meh-o text-warning\" invisible="
-"\"rating_avg &lt; 2.33 or rating_avg &gt;= 3.66\" title=\"Neutral\"/>\n"
-"                            <i class="
-"\"fa fa-fw o_button_icon fa-frown-o text-danger\" invisible="
-"\"rating_avg &gt;= 2.33\" title=\"Unhappy\"/>"
+"<i class=\"fa fa-fw o_button_icon fa-smile-o text-success\" "
+"invisible=\"rating_avg &lt; 3.66\" title=\"Happy\"/>\n"
+"                            <i class=\"fa fa-fw o_button_icon fa-meh-o text-"
+"warning\" invisible=\"rating_avg &lt; 2.33 or rating_avg &gt;= 3.66\" "
+"title=\"Neutral\"/>\n"
+"                            <i class=\"fa fa-fw o_button_icon fa-frown-o "
+"text-danger\" invisible=\"rating_avg &gt;= 2.33\" title=\"Unhappy\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -628,16 +623,16 @@ msgid ""
 "                                        </span>"
 msgstr ""
 "<span colspan=\"2\" class=\"text-muted o_row ps-1\">\n"
-"                                            <i class="
-"\"fa fa-lightbulb-o pe-2\"/>\n"
-"                                           <span name="
-"\"rating_status_helper\">\n"
-"                                                <span invisible="
-"\"rating_status == 'periodic'\">Bir görev bu aşamaya ulaşır ulaşmaz bir "
-"derecelendirme talebi gönderilecektir.</span>\n"
-"                                                <span invisible="
-"\"rating_status == 'stage'\">Görev bu aşamada kaldığı sürece derecelendirme "
-"talepleri gönderilecektir.</span>\n"
+"                                            <i class=\"fa fa-lightbulb-o "
+"pe-2\"/>\n"
+"                                           <span "
+"name=\"rating_status_helper\">\n"
+"                                                <span "
+"invisible=\"rating_status == 'periodic'\">Bir görev bu aşamaya ulaşır "
+"ulaşmaz bir derecelendirme talebi gönderilecektir.</span>\n"
+"                                                <span "
+"invisible=\"rating_status == 'stage'\">Görev bu aşamada kaldığı sürece "
+"derecelendirme talepleri gönderilecektir.</span>\n"
 "                                            </span>\n"
 "                                       </span>"
 
@@ -913,8 +908,10 @@ msgstr "Yönetici"
 
 #. module: project
 #: model:res.groups,comment:project.group_project_manager
-msgid "Administrator can manage the employees' schedule"
-msgstr "Yönetici çalışanların programını yönetebilir"
+msgid ""
+"Administrator: Can manage projects and stages, with access to reporting and "
+"configuration."
+msgstr ""
 
 #. module: project
 #. odoo-javascript
@@ -985,6 +982,11 @@ msgstr "Tüm Görevler"
 #: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__employees
 msgid "All internal users"
 msgstr "Tüm dahili kullanıcılar"
+
+#. module: project
+#: model:ir.model.fields.selection,name:project.selection__project_project__privacy_visibility__portal
+msgid "All internal users and invited portal users"
+msgstr ""
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__allocated_hours
@@ -2380,6 +2382,7 @@ msgid "Future"
 msgstr "Gelecek"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Future Activities"
@@ -2877,6 +2880,7 @@ msgid "Last Updated on"
 msgstr "Son Güncelleme"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Late Activities"
@@ -3116,6 +3120,7 @@ msgid "Months"
 msgstr "Aylar"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "My Activities"
@@ -4560,6 +4565,7 @@ msgid "Show Sub-Tasks"
 msgstr "Alt Görevleri Göster"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Show all records whose next activity date is past"
@@ -5505,6 +5511,7 @@ msgid "Today"
 msgstr "Bugün"
 
 #. module: project
+#: model_terms:ir.ui.view,arch_db:project.project_update_view_search
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Today Activities"
@@ -5778,8 +5785,8 @@ msgstr "Kullanıcı ayarları"
 
 #. module: project
 #: model:res.groups,comment:project.group_project_user
-msgid "User can user the your employees' schedule"
-msgstr "Kullanıcı, çalışanlarınızın programını kullanabilir"
+msgid "User: Can manage tasks in projects shared with them."
+msgstr ""
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_kanban
@@ -6074,6 +6081,13 @@ msgid "Your managers decide which feedback is accepted"
 msgstr "Hangi geri bildirimlerin kabul edileceğine yöneticileriniz karar verir"
 
 #. module: project
+#. odoo-javascript
+#: code:addons/project/static/src/views/analytic_account_form/analytic_account_form_controller.js:0
+#: code:addons/project/static/src/views/analytic_account_list/analytic_account_list_controller.js:0
+msgid "\\t- ${"
+msgstr ""
+
+#. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
 msgid "alias"
 msgstr "rumuz"
@@ -6205,12 +6219,6 @@ msgid "project."
 msgstr "proje."
 
 #. module: project
-#. odoo-python
-#: code:addons/project/controllers/portal.py:0
-msgid "project_id"
-msgstr "proje_kimlik"
-
-#. module: project
 #: model_terms:ir.ui.view,arch_db:project.milestone_deadline
 msgid "ready to be marked as reached"
 msgstr "ulaşıldı olarak işaretlenmeye hazır"
@@ -6319,6 +6327,18 @@ msgstr "👤 Atanmamış"
 #: code:addons/project/models/project_task.py:0
 msgid "🔒 Private"
 msgstr "🔒 Özel"
+
+#~ msgid "project_id"
+#~ msgstr "proje_kimlik"
+
+#~ msgid " All internal users and invited portal users"
+#~ msgstr " Tüm iç kullanıcılar ve davetli portal kullanıcıları"
+
+#~ msgid "Administrator can manage the employees' schedule"
+#~ msgstr "Yönetici çalışanların programını yönetebilir"
+
+#~ msgid "User can user the your employees' schedule"
+#~ msgstr "Kullanıcı, çalışanlarınızın programını kullanabilir"
 
 #~ msgid ""
 #~ "\n"

@@ -8,9 +8,12 @@ from unittest.mock import patch
 from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged, RecordCapturer
+from odoo.tools import file_open
+from odoo.tools.misc import mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.mail.tests.common import MailCommon
+from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE, MAIL_PDF_MIME_TEMPLATE
 from odoo.addons.test_mimetypes.tests.test_guess_mimetypes import contents
 
 
@@ -87,7 +90,8 @@ class TestAccountInvoiceImportMixin:
                         'on_invoice': (bool) whether it should be attached on the invoice,
                         'on_message': (bool) whether it should be attached to a message in the chatter,
                         'is_decoded': (bool) whether it should have been decoded on the invoice,
-                        'is_new': (bool) whether the call to the decoder should have `new=True`
+                        'is_new': (bool) whether the call to the decoder should have `new=True`,
+                        'is_main': (bool) whether it should be the main attachment of the invoice
                     }
                 }
             }
@@ -96,6 +100,7 @@ class TestAccountInvoiceImportMixin:
                 (1) which of the files it should be linked to, and, for each file
                     (a) whether it should be attached to the invoice or merely to a message on the invoice.
                     (b) whether it should have been decoded on the invoice
+                    (c) whether it should be the main attachment of the invoice
         """
         # Because no decoders are defined in `account` itself, if we want to test the decoder flow we need
         # to define a fictional format that will be decoded, and patch the `_get_import_file_type`
@@ -125,6 +130,10 @@ class TestAccountInvoiceImportMixin:
 
             if decoder_call[2]:
                 actual_invoices[invoice.id][filename]['is_new'] = True
+
+        for invoice in created_invoices.filtered('message_main_attachment_id'):
+            filename = invoice.message_main_attachment_id.name
+            actual_invoices.setdefault(invoice.id, {}).setdefault(filename, {})['is_main'] = True
 
         # Map the invoice IDs to the invoice indexes of the expected_invoices.
         index_by_invoice_id = {
@@ -251,7 +260,14 @@ class TestAccountInvoiceImportMixin:
                 case _:
                     raise ValueError(f"Unknown origin: {origin}")
 
-        return attachment_capturer.records, message_capturer.records, move_capturer.records
+        attachments_created = attachment_capturer.records
+        moves = move_capturer.records
+        # if account_edi_ubl_cii is installed and used as decoder, an attachment is linked to the imported bill with res_field = ubl_cii_xml_file
+        # Therefore it is not detected in the attachment_capturer (because res_field is not specified in domain used to search, see `_search` method override in ir.attachment)
+        # So we need to catch it as some tests check that it has been created
+        if 'ubl_cii_xml_id' in moves._fields:
+            attachments_created |= moves.ubl_cii_xml_id
+        return attachments_created, message_capturer.records, moves
 
     def _get_raw_mail_message_str(self, attachments_vals, email_to, message_id=None):
         """
@@ -358,6 +374,41 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
 
         self.assertRegex(invoice.name_placeholder, r'BILL/\d{4}/\d{2}/0001')
 
+    def test_supplier_invoice_mailed_shared_email_in_other_company(self):
+        """ The sender address exists on external partners in several
+        companies. It must resolve to the partner in the journal's company,
+        otherwise account.move.partner_id's check_company bounces the mail. """
+        company = self.company_data['company']
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        shared_email = 'shared@supplier.example.com'
+        # Created in the other company first so it has the lower id: that is
+        # the partner the matcher returns when nothing disambiguates by company.
+        self.env['res.partner'].create({
+            'name': 'Shared Supplier (other company)',
+            'email': shared_email,
+            'company_id': other_company.id,
+        })
+        supplier = self.env['res.partner'].create({
+            'name': 'Shared Supplier',
+            'email': shared_email,
+            'company_id': company.id,
+        })
+        message_parsed = {
+            'message_id': 'message-id-dead-beef',
+            'message_type': 'email',
+            'subject': 'Incoming bill',
+            'from': '%s <%s>' % (supplier.name, shared_email),
+            'to': '%s@%s' % (self.journal.alias_id.alias_name, self.journal.alias_id.alias_domain),
+            'body': "You know, that thing that you bought.",
+            'attachments': [b'Hello, invoice'],
+        }
+
+        # sudo() mirrors the mail gateway (ModelCtx.sudo()), so the other
+        # company's partner is a candidate regardless of allowed companies.
+        invoice = self.env['account.move'].sudo().message_new(
+            message_parsed, {'move_type': 'in_invoice', 'journal_id': self.journal.id})
+        self.assertEqual(invoice.partner_id, supplier)
+
     def test_supplier_invoice_forwarded_by_internal_user_without_supplier(self):
         """ In this test, the bill was forwarded by an employee,
             but no partner email address is found in the body."""
@@ -417,7 +468,54 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
         }
 
         invoice = self.env['account.move'].message_new(message_parsed, {'move_type': 'in_invoice', 'journal_id': self.journal.id})
-        self.assertEqual(invoice.partner_id, self.internal_user.partner_id)
+        self.assertFalse(invoice.partner_id)
+
+        message_ids = invoice.message_ids
+        self.assertEqual(len(message_ids), 1, 'Only one message should be posted in the chatter')
+        self.assertEqual(message_ids.body, '<p>Vendor Bill Created</p>', 'Only the invoice creation should be posted')
+
+        following_partners = invoice.message_follower_ids.mapped('partner_id')
+        self.assertEqual(following_partners, self.env.user.partner_id)
+
+    def test_supplier_invoice_forwarded_by_internal_with_company_in_body(self):
+        """ In this test, the bill was forwarded by an employee,
+            and the company email address is found in the body."""
+        self.journal.company_id.partner_id.email = 'contact@example.com'
+        message_parsed = {
+            'message_id': 'message-id-dead-beef',
+            'message_type': 'email',
+            'subject': 'Incoming bill',
+            'from': '%s <%s>' % (self.internal_user.name, self.internal_user.email),
+            'to': '%s@%s' % (self.journal.alias_id.alias_name, self.journal.alias_id.alias_domain),
+            'body': "Mail sent by %s <%s>:\nYou know, that thing that you bought." % (self.journal.company_id.partner_id.name, self.journal.company_id.partner_id.email),
+            'attachments': [b'Hello, invoice'],
+        }
+
+        invoice = self.env['account.move'].message_new(message_parsed, {'move_type': 'in_invoice', 'journal_id': self.journal.id})
+        self.assertFalse(invoice.partner_id)
+
+        message_ids = invoice.message_ids
+        self.assertEqual(len(message_ids), 1, 'Only one message should be posted in the chatter')
+        self.assertEqual(message_ids.body, '<p>Vendor Bill Created</p>', 'Only the invoice creation should be posted')
+
+        following_partners = invoice.message_follower_ids.mapped('partner_id')
+        self.assertEqual(following_partners, self.env.user.partner_id)
+
+    def test_supplier_invoice_forwarded_by_internal_with_unknown_supplier_in_body(self):
+        """ In this test, the bill was forwarded by an employee,
+            and an unknown partner email address is found in the body."""
+        message_parsed = {
+            'message_id': 'message-id-dead-beef',
+            'message_type': 'email',
+            'subject': 'Incoming bill',
+            'from': '%s <%s>' % (self.internal_user.name, self.internal_user.email),
+            'to': '%s@%s' % (self.journal.alias_id.alias_name, self.journal.alias_id.alias_domain),
+            'body': "Mail sent by %s <%s>:\nYou know, that thing that you bought." % ("Test supplier", "unknown_supplier@other.com"),
+            'attachments': [b'Hello, invoice'],
+        }
+
+        invoice = self.env['account.move'].message_new(message_parsed, {'move_type': 'in_invoice', 'journal_id': self.journal.id})
+        self.assertFalse(invoice.partner_id)
 
         message_ids = invoice.message_ids
         self.assertEqual(len(message_ids), 1, 'Only one message should be posted in the chatter')
@@ -427,21 +525,25 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
         self.assertEqual(following_partners, self.env.user.partner_id)
 
     def test_einvoice_notification(self):
-        self.company_data['default_journal_purchase'].incoming_einvoice_notification_email = 'oops_another_bill@example.com'
+        purchase_journal = self.company_data['default_journal_purchase']
+        purchase_journal.incoming_einvoice_notification_email = 'oops_another_bill@example.com'
 
         with self.mock_mail_gateway():
             self.assert_attachment_import(
                 origin='mail_alias',
                 attachments_vals=[self.pdf1_vals],
                 expected_invoices={
-                    1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
+                    1: {
+                        'invoice1.pdf': {'on_message': True, 'on_invoice': True, 'is_decoded': True, 'is_new': True, 'is_main': True},
+                        'MAIL_invoice1.pdf': {'on_message': True},
+                    },
                 },
             )
 
         self.assertSentEmail(
             self.company_data['company'].email_formatted,
             ['oops_another_bill@example.com'],
-            subject='New Electronic Invoices Received',
+            subject=f"{self.company_data['company'].name} - New invoice in {purchase_journal.display_name} journal",
         )
 
     def test_01_decoder_called(self):
@@ -471,7 +573,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'is_decoded': True},
+                    'invoice1.pdf': {'on_invoice': True, 'is_decoded': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True},
                 }
             },
@@ -483,7 +585,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                 }
             },
@@ -495,7 +597,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                 }
             },
@@ -506,8 +608,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             origin='journal',
             attachments_vals=[self.pdf1_vals, self.pdf2_vals],
             expected_invoices={
-                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
-                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
+                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
+                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
             },
         )
 
@@ -516,8 +618,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             origin='mail_alias',
             attachments_vals=[self.pdf1_vals, self.pdf2_vals],
             expected_invoices={
-                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
-                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
+                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
+                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
             },
         )
 
@@ -527,7 +629,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals, self.gif1_vals, self.gif2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'is_decoded': True},
+                    'invoice1.pdf': {'on_invoice': True, 'is_decoded': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True},
                     'gif1.gif': {'on_invoice': True},
                     'gif2.gif': {'on_invoice': True},
@@ -541,10 +643,10 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals, self.gif1_vals, self.gif2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
-                    'gif1.gif': {'on_message': True},
-                    'gif2.gif': {'on_message': True},
+                    'gif1.gif': {'on_invoice': True, 'on_message': True},
+                    'gif2.gif': {'on_invoice': True, 'on_message': True},
                 },
             },
         )
@@ -555,7 +657,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals, self.gif1_vals, self.gif2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                     'gif1.gif': {'on_message': True},
                     'gif2.gif': {'on_message': True},
@@ -568,10 +670,10 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             origin='journal',
             attachments_vals=[self.pdf1_vals, self.pdf2_vals, self.gif1_vals, self.gif2_vals],
             expected_invoices={
-                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
-                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
-                3: {'gif1.gif': {'on_invoice': True, 'on_message': True}},
-                4: {'gif2.gif': {'on_invoice': True, 'on_message': True}},
+                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
+                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
+                3: {'gif1.gif': {'on_invoice': True, 'on_message': True, 'is_main': True}},
+                4: {'gif2.gif': {'on_invoice': True, 'on_message': True, 'is_main': True}},
             },
         )
 
@@ -581,17 +683,29 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.pdf2_vals, self.gif1_vals, self.gif2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True},
                     'gif1.gif': {'on_message': True},
                     'gif2.gif': {'on_message': True},
                 },
-                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
+                2: {'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
             },
         )
 
     def test_25_mail_alias_gifs(self):
         self.assert_attachment_import(
             origin='mail_alias',
+            attachments_vals=[self.gif1_vals, self.gif2_vals],
+            expected_invoices={
+                1: {
+                    'gif1.gif': {'on_message': True},
+                    'gif2.gif': {'on_message': True},
+                },
+            },
+        )
+
+    def test_26_chatter_email_gifs(self):
+        self.assert_attachment_import(
+            origin='chatter_email',
             attachments_vals=[self.gif1_vals, self.gif2_vals],
             expected_invoices={
                 1: {
@@ -608,7 +722,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'invoice1.xml': {'on_invoice': True, 'is_decoded': True},
-                    'invoice1.pdf': {'on_invoice': True},
+                    'invoice1.pdf': {'on_invoice': True, 'is_main': True},
                 },
             },
         )
@@ -619,8 +733,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.xml1_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True, 'is_decoded': True},
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
             },
         )
@@ -631,8 +745,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.xml1_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True},
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
             },
         )
@@ -642,7 +756,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             origin='journal',
             attachments_vals=[self.pdf1_vals, self.xml1_vals],
             expected_invoices={
-                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
+                1: {'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True}},
                 2: {'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
             },
         )
@@ -653,8 +767,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf1_vals, self.xml1_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True, 'is_decoded': True, 'is_new': True},
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
             },
         )
@@ -677,8 +791,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.xml1_vals, self.xml2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True, 'is_decoded': True},
-                    'invoice2.xml': {'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True},
+                    'invoice2.xml': {'on_invoice': True, 'on_message': True},
                 },
             },
         )
@@ -689,8 +803,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.xml1_vals, self.xml2_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True},
-                    'invoice2.xml': {'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True},
+                    'invoice2.xml': {'on_invoice': True, 'on_message': True},
                 },
             },
         )
@@ -710,8 +824,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             origin='mail_alias',
             attachments_vals=[self.xml1_vals, self.xml2_vals],
             expected_invoices={
-                1: {'invoice1.xml': {'on_message': True, 'is_decoded': True, 'is_new': True}},
-                2: {'invoice2.xml': {'on_message': True, 'is_decoded': True, 'is_new': True}},
+                1: {'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
+                2: {'invoice2.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True}},
             },
         )
 
@@ -722,7 +836,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'embedded.xml': {'is_decoded': True},
-                    'invoice3.pdf': {'on_invoice': True},
+                    'invoice3.pdf': {'on_invoice': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True},
                 },
             },
@@ -735,7 +849,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'embedded.xml': {'is_decoded': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                 },
             },
@@ -747,7 +861,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf3_vals, self.pdf2_vals],
             expected_invoices={
                 1: {
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                 },
             },
@@ -760,10 +874,10 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'embedded.xml': {'is_decoded': True, 'is_new': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
                 2: {
-                    'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True},
+                    'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True},
                 },
             },
         )
@@ -775,10 +889,10 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'embedded.xml': {'is_decoded': True, 'is_new': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
                 2: {
-                    'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True},
+                    'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True, 'is_main': True},
                 },
             },
         )
@@ -790,7 +904,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'invoice1.xml': {'on_invoice': True, 'is_decoded': True},
-                    'invoice3.pdf': {'on_invoice': True},
+                    'invoice3.pdf': {'on_invoice': True, 'is_main': True},
                 },
             },
         )
@@ -801,8 +915,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf3_vals, self.xml1_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True, 'is_decoded': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
             },
         )
@@ -813,8 +927,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf3_vals, self.xml1_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
             },
         )
@@ -826,7 +940,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'embedded.xml': {'is_decoded': True, 'is_new': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
                 2: {
                     'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True},
@@ -840,8 +954,8 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             attachments_vals=[self.pdf3_vals, self.xml1_vals],
             expected_invoices={
                 1: {
-                    'invoice1.xml': {'on_message': True, 'is_decoded': True, 'is_new': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True, 'is_decoded': True, 'is_new': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
             },
         )
@@ -855,7 +969,7 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
                     'invoice2.docx': {'on_invoice': True},
                     'gif1.gif': {'on_invoice': True},
                     'gif2.gif': {'on_invoice': True},
-                    'invoice1.pdf': {'on_invoice': True},
+                    'invoice1.pdf': {'on_invoice': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True},
                     'invoice3.pdf': {'on_invoice': True},
                     'invoice2.xlsx': {'on_invoice': True},
@@ -873,15 +987,15 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             expected_invoices={
                 1: {
                     'invoice2.docx': {'on_invoice': True, 'on_message': True},
-                    'gif1.gif': {'on_message': True},
-                    'gif2.gif': {'on_message': True},
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'gif1.gif': {'on_invoice': True, 'on_message': True},
+                    'gif2.gif': {'on_invoice': True, 'on_message': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                     'invoice3.pdf': {'on_invoice': True, 'on_message': True},
                     'invoice2.xlsx': {'on_invoice': True, 'on_message': True},
                     # The code doesn't put a hard constraint on which of the XMLs gets decoded.
-                    'invoice1.xml': {'is_decoded': True, 'on_message': True},
-                    'invoice2.xml': {'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'is_decoded': True, 'on_message': True},
+                    'invoice2.xml': {'on_invoice': True, 'on_message': True},
                 },
             },
         )
@@ -895,12 +1009,12 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
                     'invoice2.docx': {'on_invoice': True, 'on_message': True},
                     'gif1.gif': {'on_message': True},
                     'gif2.gif': {'on_message': True},
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                     'invoice2.pdf': {'on_invoice': True, 'on_message': True},
                     'invoice3.pdf': {'on_invoice': True, 'on_message': True},
                     'invoice2.xlsx': {'on_invoice': True, 'on_message': True},
-                    'invoice1.xml': {'on_message': True},
-                    'invoice2.xml': {'on_message': True},
+                    'invoice1.xml': {'on_invoice': True, 'on_message': True},
+                    'invoice2.xml': {'on_invoice': True, 'on_message': True},
                 },
             },
         )
@@ -910,18 +1024,18 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             origin='journal',
             attachments_vals=self.all_attachment_vals,
             expected_invoices={
-                1: {'invoice1.pdf': {'is_decoded': True, 'is_new': True, 'on_invoice': True, 'on_message': True}},
-                2: {'invoice2.pdf': {'is_decoded': True, 'is_new': True, 'on_invoice': True, 'on_message': True}},
+                1: {'invoice1.pdf': {'is_decoded': True, 'is_new': True, 'on_invoice': True, 'on_message': True, 'is_main': True}},
+                2: {'invoice2.pdf': {'is_decoded': True, 'is_new': True, 'on_invoice': True, 'on_message': True, 'is_main': True}},
                 3: {
                     'embedded.xml': {'is_decoded': True, 'is_new': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 },
-                4: {'gif1.gif': {'on_invoice': True, 'on_message': True}},
-                5: {'gif2.gif': {'on_invoice': True, 'on_message': True}},
+                4: {'gif1.gif': {'on_invoice': True, 'on_message': True, 'is_main': True}},
+                5: {'gif2.gif': {'on_invoice': True, 'on_message': True, 'is_main': True}},
                 6: {'invoice1.xml': {'is_decoded': True, 'is_new': True, 'on_invoice': True, 'on_message': True}},
                 7: {'invoice2.xml': {'is_decoded': True, 'is_new': True, 'on_invoice': True, 'on_message': True}},
-                8: {'invoice2.docx': {'on_invoice': True, 'on_message': True}},
-                9: {'invoice2.xlsx': {'on_invoice': True, 'on_message': True}},
+                8: {'invoice2.docx': {'on_invoice': True, 'on_message': True, 'is_main': True}},
+                9: {'invoice2.xlsx': {'on_invoice': True, 'on_message': True, 'is_main': True}},
             },
         )
 
@@ -933,19 +1047,109 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
                 1: {
                     'gif1.gif': {'on_message': True},
                     'gif2.gif': {'on_message': True},
-                    'invoice1.pdf': {'on_invoice': True, 'on_message': True},
-                    'invoice1.xml': {'is_decoded': True, 'is_new': True, 'on_message': True},
+                    'invoice1.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
+                    'invoice1.xml': {'on_invoice': True, 'is_decoded': True, 'is_new': True, 'on_message': True},
                 },
                 2: {
-                    'invoice2.pdf': {'on_invoice': True, 'on_message': True},
-                    'invoice2.xml': {'is_decoded': True, 'is_new': True, 'on_message': True},
+                    'invoice2.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
+                    'invoice2.xml': {'on_invoice': True, 'is_decoded': True, 'is_new': True, 'on_message': True},
                     # The XLSX and DOCX are attached to this invoice due to filename similarity
                     'invoice2.xlsx': {'on_invoice': True, 'on_message': True},
                     'invoice2.docx': {'on_invoice': True, 'on_message': True},
                 },
                 3: {
                     'embedded.xml': {'is_decoded': True, 'is_new': True},
-                    'invoice3.pdf': {'on_invoice': True, 'on_message': True},
+                    'invoice3.pdf': {'on_invoice': True, 'on_message': True, 'is_main': True},
                 }
+            },
+        )
+
+    def test_original_email_not_set_as_main_attachment(self):
+        """ Testt that with "Keep Original" enabled on the incoming mail server,
+            a copy of the email is stored but not kept as a main attachment of the
+            invoice.
+        """
+        # Empty email, the invoice should have no main attachment
+        with RecordCapturer(self.env['account.move']) as move_capturer:
+            self.format_and_process(
+                MAIL_TEMPLATE,
+                'supplier@example.com',
+                self.journal.alias_id.display_name,
+                target_model='account.move',
+                save_original=True,
+            )
+        invoice = move_capturer.records
+        self.assertFalse(invoice.message_main_attachment_id)
+
+        # Email with a PDF, the invoice should have the pdf as main attachment
+        with RecordCapturer(self.env['account.move']) as move_capturer:
+            self.format_and_process(
+                MAIL_PDF_MIME_TEMPLATE,
+                'supplier@example.com',
+                self.journal.alias_id.display_name,
+                target_model='account.move',
+                pdf_mime='application/pdf',
+                save_original=True,
+            )
+        invoice = move_capturer.records
+        main = invoice.message_main_attachment_id
+        self.assertEqual(main.mimetype, 'application/pdf')
+        self.assertEqual(main.res_id, invoice.id)
+
+    def test_import_with_traceback(self):
+        # Verify that even an Exception does not cause the import to fail, and that we log the attachment in the chatter
+        attachment = self.env['ir.attachment'].create(self.xml1_vals)
+
+        with (
+            self._patch_import_methods(),
+            patch('odoo.addons.account.models.partner.ResPartner.search', side_effect=ValueError('We want to test an unexpected error')),
+            mute_logger('odoo.addons.account.models.account_document_import_mixin'),
+        ):
+            move_id = self.journal.create_document_from_attachment(attachment.ids).get('res_id')
+
+        self.assertEqual(self.env['account.move'].browse(move_id).attachment_ids, attachment)
+
+    def test_import_xml_with_embedded_pdf(self):
+        self.ensure_installed('account_edi_ubl_cii')
+        with file_open("account/tests/test_files/xml_with_embedded_pdf.xml", 'rb') as file:
+            xml_vals = {'name': 'invoice.xml', 'raw': file.read(), 'mimetype': 'application/xml'}
+
+        self.assert_attachment_import(
+            origin='journal',
+            attachments_vals=[xml_vals],
+            expected_invoices={
+                1: {
+                    'invoice.xml': {
+                        'on_invoice': True,
+                        'on_message': True,
+                        'is_decoded': True,
+                        'is_new': True,
+                    },
+                    'test_pdf.pdf': {
+                        'on_invoice': True,
+                        'on_message': True,
+                        'is_main': True,
+                    },
+                },
+            },
+        )
+
+        self.assert_attachment_import(
+            origin='mail_alias',
+            attachments_vals=[xml_vals],
+            expected_invoices={
+                1: {
+                    'invoice.xml': {
+                        'on_invoice': True,
+                        'on_message': True,
+                        'is_decoded': True,
+                        'is_new': True,
+                    },
+                    'test_pdf.pdf': {
+                        'on_invoice': True,
+                        'on_message': True,
+                        'is_main': True,
+                    },
+                },
             },
         )

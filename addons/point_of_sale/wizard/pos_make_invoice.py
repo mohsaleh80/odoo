@@ -18,16 +18,11 @@ class PosMakeInvoice(models.TransientModel):
 
     def action_create_invoices(self):
         self.ensure_one()
-        selected_orders = self.env['pos.order'].browse(self.env.context.get('active_ids'))
-        is_single_order = len(selected_orders) == 1
+        selected_orders = self.env['pos.order'].browse(self.env.context.get('active_ids')).filtered(lambda o: o.invoice_status == 'to_invoice' and o.state != 'draft' and o.state != 'cancel')
+        if not selected_orders:
+            raise UserError(_("No valid orders were selected. No new invoices could be generated"))
 
-        uninvoiceable_orders = selected_orders.filtered(lambda o: o.invoice_status != 'to_invoice' or o.state == 'draft' or o.state == 'cancel' )
-        if uninvoiceable_orders:
-            order_names = "\n".join(uninvoiceable_orders.mapped('pos_reference'))
-            raise UserError(_(
-                "Unable to create consolidated invoice/s because the following orders can't be invoiced.\n\n%s",
-                order_names
-            ))
+        is_single_order = len(selected_orders) == 1
 
         invalid_refund_orders = selected_orders.filtered(lambda o: o.refunded_order_id.account_move)
         if (not is_single_order) and invalid_refund_orders:
@@ -39,6 +34,7 @@ class PosMakeInvoice(models.TransientModel):
         invoices = self.env['account.move']
 
         if not self.consolidated_billing or len(selected_orders) == 1:
+            self._create_orders_picking(selected_orders)
             for order in selected_orders:
                 invoices |= order._generate_pos_order_invoice()
         else:
@@ -68,8 +64,19 @@ class PosMakeInvoice(models.TransientModel):
                         for fiscal_position, fiscal_position_orders in user_orders.grouped('fiscal_position_id').items():
                             grouped_orders.append(((config, partner, user, fiscal_position), fiscal_position_orders))
 
+            self._create_orders_picking(selected_orders)
             for _key, orders in grouped_orders:
                 invoices |= orders._generate_pos_order_invoice()
 
+        # Set after invoicing, l10n modules read it while generating the invoice
+        selected_orders.write({'to_invoice': True})
+
         if invoices:
             return selected_orders.action_view_invoice()
+
+    def _create_orders_picking(self, orders):
+        for order in orders.filtered(lambda o: o.session_id.state != 'closed'):
+            is_picking_created = order._should_create_picking_real_time()
+            order.to_invoice = True
+            if not is_picking_created and order._should_create_picking_real_time():
+                order._create_order_picking()

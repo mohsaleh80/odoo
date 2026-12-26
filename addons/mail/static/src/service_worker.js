@@ -3,6 +3,23 @@
 /* global idbKeyval */
 importScripts("/mail/static/lib/idb-keyval/idb-keyval.js");
 
+/**
+ * Encode an ArrayBuffer as a base64url string without padding.
+ * Mirrors _arrayBufferToBase64() in webclient.js, but uses the global btoa()
+ * instead of window.btoa() since window is not available in service workers.
+ *
+ * @param {ArrayBuffer} buffer
+ * @returns {string}
+ */
+function arrayBufferToBase64Url(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+}
+
 const MESSAGE_TYPE = {
     UNEXPECTED_CALL_TERMINATION: "UNEXPECTED_CALL_TERMINATION", // deprecated
     POST_RTC_LOGS: "POST_RTC_LOGS",
@@ -163,6 +180,45 @@ async function openDiscussChannel(channelId, { action, joinCall = false, source 
     }
 }
 
+/** On iOS, a new window ignores the URL: keep the open one to show the record. */
+async function shouldReuseWindow() {
+    const userAgent = navigator.userAgent;
+    if (/iPad|iPhone|iPod/.test(userAgent)) {
+        return true;
+    }
+    // Chrome and Firefox on a Mac can't be an iPad, Safari can.
+    if (!/Macintosh/.test(userAgent) || /Chrome|Firefox/.test(userAgent)) {
+        return false;
+    }
+    try {
+        // A new store each time: the browser can close a cached connection.
+        const store = new Store("odoo-mail-push-db", "odoo-mail-push-store");
+        return (await get("is_ios", store)) !== false;
+    } catch {
+        return true;
+    }
+}
+
+async function openRecord(model, resId) {
+    const targetClient =
+        (!model || !resId || (await shouldReuseWindow())) &&
+        (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(
+            (client) => /^\/(odoo|scoped_app)(\/|$)/.test(new URL(client.url).pathname)
+        );
+    if (!targetClient) {
+        let url = "/odoo";
+        if (model && resId) {
+            url += model.includes(".") ? `/${model}/${resId}` : `/m-${model}/${resId}`;
+        }
+        await self.clients.openWindow(url);
+        return;
+    }
+    await targetClient.focus();
+    if (model && resId) {
+        targetClient.postMessage({ action: "OPEN_RECORD", data: { id: resId, model } });
+    }
+}
+
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
     if (event.notification.data) {
@@ -192,8 +248,7 @@ self.addEventListener("notificationclick", (event) => {
                 })
             );
         } else {
-            const modelPath = model.includes(".") ? model : `m-${model}`;
-            event.waitUntil(clients.openWindow(`/odoo/${modelPath}/${res_id}`));
+            event.waitUntil(openRecord(model, res_id));
         }
     }
 });
@@ -244,7 +299,7 @@ async function incrementUnread() {
 }
 
 async function handlePushEvent(notification) {
-    const { model, res_id } = notification.options?.data || {};
+    const { model, res_id, message_id } = notification.options?.data || {};
     const correlationId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     let timeoutId;
     let promResolve;
@@ -262,7 +317,7 @@ async function handlePushEvent(notification) {
             clients.forEach((client) =>
                 client.postMessage({
                     type: "notification-display-request",
-                    payload: { correlationId, model, res_id },
+                    payload: { correlationId, model, res_id, message_id },
                 })
             );
         });
@@ -281,9 +336,16 @@ async function handlePushEvent(notification) {
     });
 }
 self.addEventListener("pushsubscriptionchange", async (event) => {
+    if (!event.oldSubscription) {
+        return;
+    }
     const subscription = await self.registration.pushManager.subscribe(
         event.oldSubscription.options
     );
+    // Encode the VAPID public key as base64url to pass to the server for validation.
+    // Without this, register_devices always raises InvalidVapidError and the renewed
+    // subscription is never saved, breaking push notifications after a few days.
+    const vapid_public_key = arrayBufferToBase64Url(subscription.options.applicationServerKey);
     await fetch("/web/dataset/call_kw/mail.push.device/register_devices", {
         headers: {
             "Content-type": "application/json",
@@ -299,6 +361,7 @@ self.addEventListener("pushsubscriptionchange", async (event) => {
                 kwargs: {
                     ...subscription.toJSON(),
                     previousEndpoint: event.oldSubscription.endpoint,
+                    vapid_public_key,
                 },
                 context: {},
             },

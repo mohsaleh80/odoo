@@ -8,7 +8,7 @@ from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
 from odoo.addons.test_mail.tests.common import TestRecipients
 from odoo.addons.mail.tools.discuss import Store
-from odoo.tests import Form, users, warmup, tagged
+from odoo.tests import HttpCase, Form, users, warmup, tagged
 from odoo.tools import mute_logger
 
 
@@ -376,6 +376,60 @@ class TestAPI(ThreadRecipients):
         self.assertEqual(partner.name, 'Forced Name', 'Forced by additional values')
         self.assertEqual(partner.phone, '+32455998877')
 
+    @users('admin')
+    def test_message_change_thread_move_preserves_subtype(self):
+        lead_src, lead_dst = self.env['mail.test.lead'].create([
+            {'partner_id': self.partner_1.id},
+            {'partner_id': self.user_portal.partner_id.id},
+        ])
+
+        ticket = self.ticket_record.with_env(self.env)
+
+        subtype_with_description, generic_subtype = self.env['mail.message.subtype'].create([
+            {
+                'name': 'Subtype With Description',
+                'description': 'Important Action Done',
+                'res_model': lead_src._name,
+            }, {
+                'name': 'Generic Subtype',
+                'description': 'Generic',
+                'res_model': False,
+            },
+        ])
+
+        # Lead1 message
+        posted_msg = lead_src.message_post(
+            body="Hello message",
+            subtype_id=subtype_with_description.id,
+        )
+        lead_src.message_change_thread(ticket)
+        self.assertMessageFields(posted_msg, {
+            'body': Markup('<p>Important Action Done\n</p><p></p><p>Hello message</p>\n'),  # removed subtype description + old body
+            'subtype_id': self.env['mail.message.subtype'],
+        })
+
+        # Move to lead_dst(same model)
+        posted_msg_2 = lead_src.message_post(
+            body="Hello message",
+            subtype_id=subtype_with_description.id,
+        )
+        lead_src.message_change_thread(lead_dst)
+        self.assertMessageFields(posted_msg_2, {
+            'body': Markup('<p>Hello message</p>'),  # old body only
+            'subtype_id': subtype_with_description,
+        })
+
+        # Generic subtype test (different model)
+        posted_msg_3 = lead_src.message_post(
+            body="Hello message",
+            subtype_id=generic_subtype.id,
+        )
+        lead_src.message_change_thread(ticket)
+        self.assertMessageFields(posted_msg_3, {
+            'body': Markup('<p>Hello message</p>'),  # old body only
+            'subtype_id': generic_subtype,
+        })
+
     @users('employee')
     @warmup
     def test_message_get_default_recipients(self):
@@ -414,7 +468,7 @@ class TestAPI(ThreadRecipients):
 
         # test default computation of recipients
         self.env.invalidate_all()
-        with self.assertQueryCount(22):
+        with self.assertQueryCount(18):
             defaults_withcc = test_records.with_context()._message_get_default_recipients(with_cc=True)
             defaults_withoutcc = test_records.with_context()._message_get_default_recipients()
         for record, expected in zip(test_records, [
@@ -533,18 +587,75 @@ class TestAPI(ThreadRecipients):
             with self.subTest(ticket_name=ticket.name):
                 self.assertDictEqual(defaults[ticket.id], expected)
 
+    def test_message_get_default_recipients_root(self):
+        """
+        By default, the root partner & its email should not be available
+        as default recipients.
+        However, if a non-root partner whose email matches root is active,
+        then this restriction should be lifted.
+        """
+        # by default: root partner unavailable
+        tickets = self.env['mail.test.ticket.mc'].create([
+            # no root partner
+            {
+                'customer_id': self.user_root.partner_id.id,
+                'name': 'Root',
+            },
+            # no root email
+            {
+                'email_from': self.user_root.partner_id.email,
+                'name': 'Root Email',
+            },
+        ])
+        expected_all = [
+            # Root shouldn't show uo
+            {'email_cc': '', 'email_to': '', 'partner_ids': []},
+            # Root email shouldn't show up
+            {'email_cc': '', 'email_to': '', 'partner_ids': []},
+        ]
+        defaults = tickets._message_get_default_recipients()
+        for ticket, expected in zip(tickets, expected_all, strict=True):
+            with self.subTest(ticket_name=ticket.name):
+                self.assertDictEqual(defaults[ticket.id], expected)
+
+        # We create a partner with an email matching root:
+        partner_matching_root = self.env['res.partner'].create({
+            'name': 'PartnerMatchingRoot',
+            'email': f'"PartnerMatchingRoot" <{self.user_root.partner_id.email_normalized}>',
+        })
+        tickets += self.env['mail.test.ticket.mc'].create({
+            'customer_id': partner_matching_root.id,
+            'name': 'EmailLikeRootTicket',
+        })
+
+        # We now expect root email to become available:
+        expected_all = [
+            # Root partner should show up
+            {'email_cc': '', 'email_to': '', 'partner_ids': self.user_root.partner_id.ids},
+            # Email matching root should be allowed
+            {'email_cc': '', 'email_to': self.user_root.partner_id.email, 'partner_ids': []},
+            # Customer matching root should show up
+            {'email_cc': '', 'email_to': '', 'partner_ids': partner_matching_root.ids},
+        ]
+        defaults = tickets._message_get_default_recipients()
+        for ticket, expected in zip(tickets, expected_all, strict=True):
+            with self.subTest(ticket_name=ticket.name):
+                self.assertDictEqual(defaults[ticket.id], expected)
+
     @users("employee")
     def test_message_get_suggested_recipients(self):
         """ Test default creation values returned for suggested recipient. """
         ticket = self.ticket_record.with_user(self.env.user)
+        # assign to another user so the responsible can be proposed as suggested recipient
+        ticket.user_id = self.user_employee_2
         ticket.message_unsubscribe(ticket.user_id.partner_id.ids)
         suggestions = ticket._message_get_suggested_recipients(no_create=True)
         self.assertEqual(len(suggestions), 2)
         for suggestion, expected in zip(suggestions, [{
             'create_values': {},
-            'email': self.user_employee.email_normalized,
-            'name': self.user_employee.name,
-            'partner_id': self.partner_employee.id,
+            'email': self.user_employee_2.email_normalized,
+            'name': self.user_employee_2.name,
+            'partner_id': self.partner_employee_2.id,
         }, {
             'create_values': {
                 'company_id': self.env.user.company_id.id,
@@ -555,6 +666,21 @@ class TestAPI(ThreadRecipients):
             'partner_id': False,
         }], strict=True):
             self.assertDictEqual(suggestion, expected)
+
+        # assigned should not be added if current user
+        ticket.user_id = self.env.user
+        ticket.message_unsubscribe(ticket.user_id.partner_id.ids)
+        suggestions = ticket._message_get_suggested_recipients(no_create=True)
+        self.assertEqual(len(suggestions), 1)
+        self.assertDictEqual(suggestions[0], {
+            'create_values': {
+                'company_id': self.env.user.company_id.id,
+                'phone': '+32455998877',
+            },
+            'email': 'paulette@test.example.com',
+            'name': 'Paulette Vachette',
+            'partner_id': False,
+        })
 
         # existing partner not linked -> should propose it
         ticket_partner_email = self.env['mail.test.ticket.mc'].create({
@@ -980,7 +1106,24 @@ class TestAPI(ThreadRecipients):
             message,
             body=Markup("line1<br>edit<br>line2<br>line3"),
         )
-        self.assertEqual(message.body, Markup('<p>line1 <br>edit<br>line2<br>line3<span class="o-mail-Message-edited"></span></p>'))
+        self.assertEqual(
+            message.body,
+            Markup(
+                '<p>line1<br>edit<br>line2<br>line3 <span class="o-mail-Message-edited"></span></p>'
+            ),
+        )
+
+        ticket_record._message_update_content(message, body=Markup("<p>Hello<b>world</b></p>"))
+        self.assertEqual(
+            message.body,
+            Markup('<p>Hello<b>world</b><span class="o-mail-Message-edited"></span></p>'),
+        )
+
+        ticket_record._message_update_content(message, body=Markup("Hello <b>world</b>"))
+        self.assertEqual(
+            message.body,
+            Markup('<p>Hello <b>world</b><span class="o-mail-Message-edited"></span></p>'),
+        )
 
     @mute_logger('openerp.addons.mail.models.mail_mail')
     @users('employee')
@@ -1157,8 +1300,8 @@ class TestChatterTweaks(ThreadRecipients):
         self.assertTrue(record.name)
 
 
-@tagged('mail_thread')
-class TestDiscuss(MailCommon, TestRecipients):
+@tagged('mail_thread', 'post_install', '-at_install')
+class TestDiscuss(HttpCase, MailCommon, TestRecipients):
 
     @classmethod
     def setUpClass(cls):
@@ -1263,6 +1406,21 @@ class TestDiscuss(MailCommon, TestRecipients):
         self.test_record.unlink()
         self.assertFalse(message.exists(), "Test message should have been deleted")
 
+    @mute_logger("odoo.http")
+    def test_access_inbox_records(self):
+        for access, name in [("admin", "Inaccessible Record"), ("internal", "Accessible Record")]:
+            self.env["mail.test.access"].create(
+                {
+                    "access": access,
+                    "name": name,
+                }
+            ).message_post(
+                body=f"Message in {name.lower()}",
+                message_type="comment",
+                partner_ids=[self.user_employee.partner_id.id],
+            )
+        self.start_tour("/odoo", "access_inbox_records_tour", login=self.user_employee.login)
+
 
 @tagged('mail_thread')
 class TestNotification(MailCommon):
@@ -1274,6 +1432,50 @@ class TestNotification(MailCommon):
             'name': 'Test',
             'email_from': 'ignasse@example.com'
         })
+
+    def test_fields_of_current_user(self):
+        message = self.test_record.message_post(body="Test", partner_ids=self.partner_employee.ids)
+        self.test_record.message_subscribe(self.partner_employee.ids)
+        self.env["mail.notification"].create({
+            "author_id": self.partner_employee.id,
+            "is_read": True,
+            "mail_message_id": message.id,
+            "notification_status": "exception",
+            "notification_type": "email",
+            "res_partner_id": self.partner_admin.id,
+        })
+        record_admin = self.test_record.with_user(self.user_admin)
+        self.assertFalse(record_admin.message_has_error)
+        self.assertEqual(record_admin.message_has_error_counter, 0)
+        self.assertFalse(record_admin.message_is_follower)
+        self.assertFalse(record_admin.message_needaction)
+        self.assertEqual(record_admin.message_needaction_counter, 0)
+        self.assertFalse(message.with_user(self.user_admin).needaction)
+        record_employee = self.test_record.with_user(self.user_employee)
+        self.assertTrue(record_employee.message_has_error)
+        self.assertEqual(record_employee.message_has_error_counter, 1)
+        self.assertTrue(record_employee.message_is_follower)
+        self.assertTrue(record_employee.message_needaction)
+        self.assertEqual(record_employee.message_needaction_counter, 1)
+        self.assertTrue(message.with_user(self.user_employee).needaction)
+
+    def test_record_name_of_current_user_and_lang(self):
+        def _compute_display_name(records):
+            for record in records:
+                record.display_name = f"{record.env.user.name} {record.env.context.get('lang')}"
+
+        message = self.test_record.message_post(body="Test")
+        message.invalidate_recordset(["record_name"])
+        display_name_field = self.test_record._fields["display_name"]
+        with (
+            patch.object(MailTestSimple, "_compute_display_name", _compute_display_name),
+            patch.dict(self.registry.field_depends_context, {display_name_field: ("lang", "uid")}),
+        ):
+            message_admin = message.with_user(self.user_admin).with_context(lang="en_US")
+            self.assertEqual(message_admin.record_name, "Mitchell Admin en_US")
+            message_employee = message.with_user(self.user_employee).with_context(lang="en_US")
+            self.assertEqual(message_employee.record_name, "Ernest Employee en_US")
+            self.assertEqual(message_employee.with_context(lang="fr_FR").record_name, "Ernest Employee fr_FR")
 
     def test_notification_has_error_filter(self):
         """Ensure message_has_error filter is only returning threads for which
@@ -1354,6 +1556,33 @@ class TestNoThread(MailCommon, TestRecipients):
                 'notif': [{'partner': self.partner_1, 'type': 'email',}],
             }],
         )
+
+    @users('employee')
+    def test_mail_composer_layout(self):
+        """ Test email layout rendering for non-thread models. Should work
+        even if not inheriting from thread, thread notification methods being
+        called on mixin itself instead of record. """
+        test_records, test_partners = self._create_records_for_batch('mail.test.nothread', 2)
+        test_template = self.env['mail.template'].sudo().create({
+            'body_html': '<p>TemplateBody</p>',
+            'email_layout_xmlid': 'mail.mail_notification_light',
+            'model_id': self.env['ir.model']._get_id('mail.test.nothread'),
+            'partner_to': '{{ object.customer_id.id }}',
+        })
+        composer = self.env['mail.compose.message'].with_context(
+            self._get_mail_composer_web_context(test_records, default_template_id=test_template.id)
+        ).create({})
+
+        with self.mock_mail_gateway():
+            composer._action_send_mail()
+
+        for partner in test_partners:
+            self.assertMailMail(
+                partner,
+                'sent',
+                author=self.partner_employee,
+                email_values={'body_content': 'Your NoThread Model'},
+            )
 
     @users('employee')
     def test_mail_composer_mail_with_template(self):

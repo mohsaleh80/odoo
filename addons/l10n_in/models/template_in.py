@@ -39,6 +39,20 @@ class AccountChartTemplate(models.AbstractModel):
             },
         }
 
+    @template('in', 'account.journal')
+    def _get_in_account_journal(self):
+        # Keep a higher sequence than the default one (10) of manually created journals,
+        # so that journals created on a branch come first and are used by default there.
+        # The relative order of the default journals (and thus the dashboard) is kept.
+        return {
+            'sale': {'sequence': 95},
+            'purchase': {'sequence': 96},
+            'bank': {'sequence': 97},
+            'general': {'sequence': 99},
+            'exch': {'sequence': 100},
+            'caba': {'sequence': 100},
+        }
+
     @template('in', 'account.cash.rounding')
     def _get_in_account_cash_rounding(self):
         return {
@@ -73,7 +87,10 @@ class AccountChartTemplate(models.AbstractModel):
             },
         }
         if company.parent_id:
-            return state_specific
+            return {
+                self.company_xmlid(k): v
+                for k, v in state_specific.items()
+            }
         return {
             **state_specific,
             'fiscal_position_in_sez': {
@@ -136,5 +153,14 @@ class AccountChartTemplate(models.AbstractModel):
             # We call these helper methods again in _post_load_data to ensure all payment method lines
             # are correctly assigned once all COA data is fully available.
             bank_journals = company.bank_journal_ids
-            bank_journals._update_payment_method_lines("inbound")
-            bank_journals._update_payment_method_lines("outbound")
+            bank_journals._assign_outsanding_account_to_payment_method_lines("inbound", payment_method_codes=['manual'], chart_template="in")
+            bank_journals._assign_outsanding_account_to_payment_method_lines("outbound", payment_method_codes=['manual'], chart_template="in")
+
+    def _load(self, template_code, company, install_demo, force_create=True):
+        res = super()._load(template_code, company, install_demo, force_create)
+        if template_code == 'in':
+            if company.l10n_in_tds_feature:
+                company._activate_l10n_in_taxes(['tds_it_act_25_group'], company)
+            if company.l10n_in_tcs_feature:
+                company._activate_l10n_in_taxes(['tcs_it_act_25_group'], company)
+        return res

@@ -1688,32 +1688,38 @@ class TestTaxesDownPayment(TestTaxCommon):
             })
 
             # Down payment 2%
+            # The total of the document will be 43.06.
+            # However, only the percentage tax is considered in the discount. So the discount will be based on:
+            # 2 * 16.79 * 1.21 = 40.6318 ~= 40.63
+            # For a discount of 2%,
+            # 40.63 * 0.02 = 0.81 is the discount amount.
+            # 43.06 - 0.81 = 42.25 is the total amount after discount.
             expected_values = {
                 'same_tax_base': True,
                 'currency_id': self.foreign_currency.id,
                 'company_currency_id': self.currency.id,
-                'base_amount_currency': 0.71,
-                'base_amount': 1.42,
-                'tax_amount_currency': 0.15,
-                'tax_amount': 0.3,
-                'total_amount_currency': 0.86,
-                'total_amount': 1.72,
+                'base_amount_currency': 0.67,
+                'base_amount': 1.35,
+                'tax_amount_currency': 0.14,
+                'tax_amount': 0.28,
+                'total_amount_currency': 0.81,
+                'total_amount': 1.63,
                 'subtotals': [
                     {
                         'name': "Untaxed Amount",
-                        'base_amount_currency': 0.71,
-                        'base_amount': 1.42,
-                        'tax_amount_currency': 0.15,
-                        'tax_amount': 0.3,
+                        'base_amount_currency': 0.67,
+                        'base_amount': 1.35,
+                        'tax_amount_currency': 0.14,
+                        'tax_amount': 0.28,
                         'tax_groups': [
                             {
                                 'id': self.tax_groups[1].id,
-                                'base_amount_currency': 0.71,
-                                'base_amount': 1.42,
-                                'tax_amount_currency': 0.15,
-                                'tax_amount': 0.3,
-                                'display_base_amount_currency': 0.71,
-                                'display_base_amount': 1.42,
+                                'base_amount_currency': 0.67,
+                                'base_amount': 1.34,
+                                'tax_amount_currency': 0.14,
+                                'tax_amount': 0.28,
+                                'display_base_amount_currency': 0.67,
+                                'display_base_amount': 1.34,
                             },
                         ],
                     },
@@ -1723,7 +1729,7 @@ class TestTaxesDownPayment(TestTaxCommon):
 
             # Down Payment 3-20%
             for percent in range(3, 21):
-                expected_values = {'total_amount_currency': self.foreign_currency.round(43.06 * percent / 100.0)}
+                expected_values = {'total_amount_currency': self.foreign_currency.round(40.64 * percent / 100.0)}
                 yield "round_per_line, price_excluded", document, True, 'percent', percent, expected_values
 
         with self.with_tax_calculation_rounding_method('round_globally'):
@@ -1774,28 +1780,28 @@ class TestTaxesDownPayment(TestTaxCommon):
                 'same_tax_base': True,
                 'currency_id': self.foreign_currency.id,
                 'company_currency_id': self.currency.id,
-                'base_amount_currency': 0.71,
-                'base_amount': 1.42,
-                'tax_amount_currency': 0.15,
-                'tax_amount': 0.3,
-                'total_amount_currency': 0.86,
-                'total_amount': 1.72,
+                'base_amount_currency': 0.67,
+                'base_amount': 1.35,
+                'tax_amount_currency': 0.14,
+                'tax_amount': 0.28,
+                'total_amount_currency': 0.81,
+                'total_amount': 1.63,
                 'subtotals': [
                     {
                         'name': "Untaxed Amount",
-                        'base_amount_currency': 0.71,
-                        'base_amount': 1.42,
-                        'tax_amount_currency': 0.15,
-                        'tax_amount': 0.3,
+                        'base_amount_currency': 0.67,
+                        'base_amount': 1.35,
+                        'tax_amount_currency': 0.14,
+                        'tax_amount': 0.28,
                         'tax_groups': [
                             {
                                 'id': self.tax_groups[1].id,
-                                'base_amount_currency': 0.71,
-                                'base_amount': 1.42,
-                                'tax_amount_currency': 0.15,
-                                'tax_amount': 0.3,
-                                'display_base_amount_currency': 0.71,
-                                'display_base_amount': 1.42,
+                                'base_amount_currency': 0.67,
+                                'base_amount': 1.34,
+                                'tax_amount_currency': 0.14,
+                                'tax_amount': 0.28,
+                                'display_base_amount_currency': 0.67,
+                                'display_base_amount': 1.34,
                             },
                         ],
                     },
@@ -1805,7 +1811,7 @@ class TestTaxesDownPayment(TestTaxCommon):
 
             # Down Payment 3-20%
             for percent in range(3, 21):
-                expected_values = {'total_amount_currency': self.foreign_currency.round(43.05 * percent / 100.0)}
+                expected_values = {'total_amount_currency': self.foreign_currency.round(40.63 * percent / 100.0)}
                 yield "round_globally, price_excluded", document, True, 'percent', percent, expected_values
 
         taxes.price_include_override = 'tax_included'
@@ -1866,28 +1872,28 @@ class TestTaxesDownPayment(TestTaxCommon):
                 'same_tax_base': True,
                 'currency_id': self.foreign_currency.id,
                 'company_currency_id': self.currency.id,
-                'base_amount_currency': 0.71,
-                'base_amount': 1.42,
-                'tax_amount_currency': 0.15,
-                'tax_amount': 0.3,
-                'total_amount_currency': 0.86,
-                'total_amount': 1.72,
+                'base_amount_currency': 0.67,
+                'base_amount': 1.35,
+                'tax_amount_currency': 0.14,
+                'tax_amount': 0.28,
+                'total_amount_currency': 0.81,
+                'total_amount': 1.63,
                 'subtotals': [
                     {
                         'name': "Untaxed Amount",
-                        'base_amount_currency': 0.71,
-                        'base_amount': 1.42,
-                        'tax_amount_currency': 0.15,
-                        'tax_amount': 0.3,
+                        'base_amount_currency': 0.67,
+                        'base_amount': 1.35,
+                        'tax_amount_currency': 0.14,
+                        'tax_amount': 0.28,
                         'tax_groups': [
                             {
                                 'id': self.tax_groups[1].id,
-                                'base_amount_currency': 0.71,
-                                'base_amount': 1.42,
-                                'tax_amount_currency': 0.15,
-                                'tax_amount': 0.3,
-                                'display_base_amount_currency': 0.71,
-                                'display_base_amount': 1.42,
+                                'base_amount_currency': 0.67,
+                                'base_amount': 1.34,
+                                'tax_amount_currency': 0.14,
+                                'tax_amount': 0.28,
+                                'display_base_amount_currency': 0.67,
+                                'display_base_amount': 1.34,
                             },
                         ],
                     },
@@ -1897,7 +1903,7 @@ class TestTaxesDownPayment(TestTaxCommon):
 
             # Down Payment 3-20%
             for percent in range(3, 21):
-                expected_values = {'total_amount_currency': self.foreign_currency.round(43.06 * percent / 100.0)}
+                expected_values = {'total_amount_currency': self.foreign_currency.round(40.64 * percent / 100.0)}
                 yield "round_per_line, price_included", document, True, 'percent', percent, expected_values
 
         with self.with_tax_calculation_rounding_method('round_globally'):
@@ -1948,28 +1954,28 @@ class TestTaxesDownPayment(TestTaxCommon):
                 'same_tax_base': True,
                 'currency_id': self.foreign_currency.id,
                 'company_currency_id': self.currency.id,
-                'base_amount_currency': 0.71,
-                'base_amount': 1.42,
-                'tax_amount_currency': 0.15,
-                'tax_amount': 0.3,
-                'total_amount_currency': 0.86,
-                'total_amount': 1.72,
+                'base_amount_currency': 0.67,
+                'base_amount': 1.35,
+                'tax_amount_currency': 0.14,
+                'tax_amount': 0.28,
+                'total_amount_currency': 0.81,
+                'total_amount': 1.63,
                 'subtotals': [
                     {
                         'name': "Untaxed Amount",
-                        'base_amount_currency': 0.71,
-                        'base_amount': 1.42,
-                        'tax_amount_currency': 0.15,
-                        'tax_amount': 0.3,
+                        'base_amount_currency': 0.67,
+                        'base_amount': 1.35,
+                        'tax_amount_currency': 0.14,
+                        'tax_amount': 0.28,
                         'tax_groups': [
                             {
                                 'id': self.tax_groups[1].id,
-                                'base_amount_currency': 0.71,
-                                'base_amount': 1.42,
-                                'tax_amount_currency': 0.15,
-                                'tax_amount': 0.3,
-                                'display_base_amount_currency': 0.71,
-                                'display_base_amount': 1.42,
+                                'base_amount_currency': 0.67,
+                                'base_amount': 1.34,
+                                'tax_amount_currency': 0.14,
+                                'tax_amount': 0.28,
+                                'display_base_amount_currency': 0.67,
+                                'display_base_amount': 1.34,
                             },
                         ],
                     },
@@ -1979,7 +1985,7 @@ class TestTaxesDownPayment(TestTaxCommon):
 
             # Down Payment 3-20%
             for percent in range(3, 21):
-                expected_values = {'total_amount_currency': self.foreign_currency.round(43.06 * percent / 100.0)}
+                expected_values = {'total_amount_currency': self.foreign_currency.round(40.64 * percent / 100.0)}
                 yield "round_globally, price_included", document, True, 'percent', percent, expected_values
 
     def test_taxes_l10n_be_generic_helpers(self):
@@ -1997,15 +2003,15 @@ class TestTaxesDownPayment(TestTaxCommon):
         document = self.populate_document(document_params)
 
         expected_values = {
-            'same_tax_base': False,
+            'same_tax_base': True,
             'currency_id': self.currency.id,
-            'base_amount_currency': 55.0,
+            'base_amount_currency': 50.0,
             'tax_amount_currency': 10.0,
-            'total_amount_currency': 65.0,
+            'total_amount_currency': 60.0,
             'subtotals': [
                 {
                     'name': "Untaxed Amount",
-                    'base_amount_currency': 55.0,
+                    'base_amount_currency': 50.0,
                     'tax_amount_currency': 10.0,
                     'tax_groups': [
                         {
@@ -2028,6 +2034,65 @@ class TestTaxesDownPayment(TestTaxCommon):
         for test_mode, document, amount_type, amount, expected_values in self._test_taxes_fixed_tax_last_position():
             with self.subTest(test_code=test_mode, amount=amount):
                 self.assert_down_payment(document, amount_type, amount, {'tax_totals': expected_values})
+        self._run_js_tests()
+
+    def test_taxes_price_included_fixed_tax_affecting_vat_multiple_lines_generic_helpers(self):
+        """ The price-included fixed tax affects the base of the price-included VAT. The part of the VAT computed
+        on the fixed tax must also be removed from the price of the line.
+
+        132 = 100 untaxed + 10 fixed tax + 22 VAT (20 on the untaxed amount, 2 on the fixed tax).
+        """
+        tax1 = self.fixed_tax(10, price_include_override='tax_included', include_base_amount=True, sequence=1)
+        tax2 = self.percent_tax(20, price_include_override='tax_included', sequence=2)
+        document_params = self.init_document(lines=[
+            {'price_unit': 132.0, 'tax_ids': tax1 + tax2},
+            {'price_unit': -20.0},
+        ])
+        document = self.populate_document(document_params)
+        self.assert_down_payment(document, 'percent', 50.0, {
+            'tax_totals': {'total_amount_currency': 50.0},
+            'base_lines_tax_details': [
+                {
+                    'total_excluded': 50.0,
+                    'total_excluded_currency': 50.0,
+                    'total_included': 60.0,
+                    'total_included_currency': 60.0,
+                    'delta_total_excluded': 0.0,
+                    'delta_total_excluded_currency': 0.0,
+                    'manual_total_excluded': 50.0,
+                    'manual_total_excluded_currency': 50.0,
+                    'manual_tax_amounts': {
+                        str(tax2.id): {
+                            'tax_amount': 10.0,
+                            'tax_amount_currency': 10.0,
+                            'base_amount': 50.0,
+                            'base_amount_currency': 50.0,
+                        },
+                    },
+                    'taxes_data': [
+                        {
+                            'tax_id': tax2.id,
+                            'tax_amount': 10.0,
+                            'tax_amount_currency': 10.0,
+                            'base_amount': 50.0,
+                            'base_amount_currency': 50.0,
+                        },
+                    ],
+                },
+                {
+                    'total_excluded': -10.0,
+                    'total_excluded_currency': -10.0,
+                    'total_included': -10.0,
+                    'total_included_currency': -10.0,
+                    'delta_total_excluded': 0.0,
+                    'delta_total_excluded_currency': 0.0,
+                    'manual_total_excluded': None,
+                    'manual_total_excluded_currency': None,
+                    'manual_tax_amounts': None,
+                    'taxes_data': [],
+                },
+            ],
+        }, soft_checking=True)
         self._run_js_tests()
 
     def _test_no_taxes(self):

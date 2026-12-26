@@ -578,7 +578,7 @@ class TestFormattedReadGroup(common.TransactionCase):
                         ('datetime', '>=', '1916-10-18 23:00:00'),
                         ('datetime', '<', '1916-10-19 00:00:00'),
                     ],
-                    'datetime:hour': ('1916-10-18 23:00:00', '11:00 18 Oct'),
+                    'datetime:hour': ('1916-10-18 23:00:00', '23:00 18 Oct'),
                     'value:sum': 5,
                 },
                 {'__extra_domain': [('datetime', '=', False)], 'datetime:hour': False, 'value:sum': 13},
@@ -629,7 +629,7 @@ class TestFormattedReadGroup(common.TransactionCase):
                         ('datetime', '>=', '1916-08-18 12:00:00'),
                         ('datetime', '<', '1916-08-18 13:00:00'),
                     ],
-                    'datetime:hour': ('1916-08-18 12:00:00', '02:00 18 Aug'),
+                    'datetime:hour': ('1916-08-18 12:00:00', '14:00 18 Aug'),
                     'value:sum': 4,
                 },
                 {
@@ -647,7 +647,7 @@ class TestFormattedReadGroup(common.TransactionCase):
                         ('datetime', '>=', '1916-10-18 23:00:00'),
                         ('datetime', '<', '1916-10-19 00:00:00'),
                     ],
-                    'datetime:hour': ('1916-10-18 23:00:00', '12:00 19 Oct'),
+                    'datetime:hour': ('1916-10-18 23:00:00', '00:00 19 Oct'),
                     'value:sum': 5,
                 },
                 {'__extra_domain': [('datetime', '=', False)], 'datetime:hour': False, 'value:sum': 13},
@@ -699,7 +699,7 @@ class TestFormattedReadGroup(common.TransactionCase):
                         ('datetime', '>=', '1916-08-19 01:00:00'),
                         ('datetime', '<', '1916-08-19 02:00:00'),
                     ],
-                    'datetime:hour': ('1916-08-19 01:00:00', '03:00 18 Aug'),
+                    'datetime:hour': ('1916-08-19 01:00:00', '15:00 18 Aug'),
                     'value:sum': 7,
                 },
                 {
@@ -708,7 +708,7 @@ class TestFormattedReadGroup(common.TransactionCase):
                         ('datetime', '>=', '1916-10-18 23:00:00'),
                         ('datetime', '<', '1916-10-19 00:00:00'),
                     ],
-                    'datetime:hour': ('1916-10-18 23:00:00', '01:00 18 Oct'),
+                    'datetime:hour': ('1916-10-18 23:00:00', '13:00 18 Oct'),
                     'value:sum': 5,
                 },
                 {'__extra_domain': [('datetime', '=', False)], 'datetime:hour': False, 'value:sum': 13},
@@ -734,6 +734,7 @@ class TestFormattedReadGroup(common.TransactionCase):
 
         tz_by_lang = {
             'fr_BE': 'Europe/Brussels',
+            'pt_PT': 'Europe/Lisbon',
             'ar_SY': 'Asia/Damascus',
             'en_US': 'America/New_York',
         }
@@ -750,6 +751,10 @@ class TestFormattedReadGroup(common.TransactionCase):
         self.assertEqual(
             babel.Locale.parse('fr_BE').first_week_day,
             0,
+        )
+        self.assertEqual(
+            babel.Locale.parse('pt_PT').first_week_day,
+            6,
         )
         self.assertEqual(
             babel.Locale.parse('ar_SY').first_week_day,
@@ -848,6 +853,8 @@ class TestFormattedReadGroup(common.TransactionCase):
                 },
             ],
         }
+        # first day of the week is Monday, but not in babel: same as ISO
+        excepted_results['pt_PT'] = excepted_results['fr_BE']
 
         for timezone_key, excepted in excepted_results.items():
             with self.subTest(f'groupby absolute week with {timezone_key=}'):

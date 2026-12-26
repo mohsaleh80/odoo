@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-13 15:29+0000\n"
-"PO-Revision-Date: 2025-11-13 15:29+0000\n"
+"POT-Creation-Date: 2026-12-18 18:18+0000\n"
+"PO-Revision-Date: 2026-12-18 18:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -87,26 +87,6 @@ msgstr ""
 #. module: l10n_ar
 #: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_tribute_afip_code__09
 msgid "09 - Other Perceptions"
-msgstr ""
-
-#. module: l10n_ar
-#: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__4
-msgid "10.5%"
-msgstr ""
-
-#. module: l10n_ar
-#: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__9
-msgid "2,5%"
-msgstr ""
-
-#. module: l10n_ar
-#: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__5
-msgid "21%"
-msgstr ""
-
-#. module: l10n_ar
-#: model:ir.model.fields.selection,name:l10n_ar.selection__account_tax_group__l10n_ar_vat_afip_code__6
-msgid "27%"
 msgstr ""
 
 #. module: l10n_ar
@@ -367,12 +347,6 @@ msgid "Argentinean Statements"
 msgstr ""
 
 #. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_journal.py:0
-msgid "BFERCEL"
-msgstr ""
-
-#. module: l10n_ar
 #: model:ir.model,name:l10n_ar.model_res_partner_bank
 msgid "Bank Accounts"
 msgstr ""
@@ -386,18 +360,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar/models/res_partner_bank.py:0
 msgid "CBU"
-msgstr ""
-
-#. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_journal.py:0
-msgid "CF"
-msgstr ""
-
-#. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_journal.py:0
-msgid "CPERCEL"
 msgstr ""
 
 #. module: l10n_ar
@@ -466,7 +428,7 @@ msgstr ""
 
 #. module: l10n_ar
 #. odoo-python
-#: code:addons/l10n_ar/models/res_company.py:0
+#: code:addons/l10n_ar/models/res_partner.py:0
 msgid ""
 "Could not change the ARCA Responsibility of this company because there are "
 "already accounting entries."
@@ -585,18 +547,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_ar/models/account_journal.py:0
 msgid "External Fiscal Controller"
-msgstr ""
-
-#. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_journal.py:0
-msgid "FEERCEL"
-msgstr ""
-
-#. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_journal.py:0
-msgid "FEERCELP"
 msgstr ""
 
 #. module: l10n_ar
@@ -960,12 +910,6 @@ msgid "Purchase Aliquots"
 msgstr ""
 
 #. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_journal.py:0
-msgid "RLI_RLM"
-msgstr ""
-
-#. module: l10n_ar
 #: model:ir.model.fields,help:l10n_ar.field_l10n_latam_document_type__purchase_aliquots
 msgid ""
 "Raise an error if a vendor bill is miss encoded. \"Not Zero\" means the VAT "
@@ -1145,14 +1089,6 @@ msgstr ""
 msgid ""
 "You are trying to create an invoice for domestic partner but you don't have "
 "a domestic market journal"
-msgstr ""
-
-#. module: l10n_ar
-#. odoo-python
-#: code:addons/l10n_ar/models/account_move.py:0
-msgid ""
-"You are trying to create an invoice for foreign partner but you don't have "
-"an exportation journal"
 msgstr ""
 
 #. module: l10n_ar

@@ -2,6 +2,7 @@ import { _t } from "@web/core/l10n/translation";
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { download } from "@web/core/network/download";
 import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { Layout } from "@web/search/layout";
@@ -51,20 +52,28 @@ export class TraceabilityReport extends Component {
 
         const { active_id, active_model, auto_unfold, context, lot_name, ttype, url, lang } =
             this.props.action.context;
-        this.controllerUrl = url;
+        this.controllerUrl =
+            url || "/stock/output_format/stock?active_id=:active_id&active_model=:active_model";
 
         this.context = context || {};
         Object.assign(this.context, {
             active_id: active_id || this.props.action.params.active_id,
             auto_unfold: auto_unfold || false,
-            model: active_model || this.props.action.context.params?.active_model || false,
-            lot_name: lot_name || false,
+            model:
+                active_model ||
+                this.props.action.context.params?.active_model ||
+                this.props.action.params?.active_model ||
+                false,
+            lot_name: lot_name || this.props.action.params?.lot_name || false,
             ttype: ttype || false,
             lang: lang || false,
         });
 
         if (this.context.model) {
-            this.props.updateActionState({ active_model: this.context.model });
+            this.props.updateActionState({
+                active_model: this.context.model,
+                lot_name: this.context.lot_name,
+            });
         }
 
         this.display = {
@@ -122,20 +131,21 @@ export class TraceabilityReport extends Component {
                 active_model: line.model,
                 auto_unfold: true,
                 lot_name: line.lot_name !== undefined && line.lot_name,
-                url: "/stock/output_format/stock/active_id",
+                url: "/stock/output_format/stock?active_id=:active_id&active_model=:active_model",
             },
         });
     }
 
     onClickPrint() {
         const data = JSON.stringify(extractPrintData(this.state.lines));
+        const context = JSON.stringify(user.context);
         const url = this.controllerUrl
             .replace(":active_id", this.context.active_id)
             .replace(":active_model", this.context.model)
             .replace("output_format", "pdf");
 
         download({
-            data: { data },
+            data: { data, context },
             url,
         });
     }

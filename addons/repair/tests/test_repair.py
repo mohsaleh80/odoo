@@ -649,16 +649,32 @@ class TestRepair(TestRepairCommon):
         repair_order._action_repair_confirm()
         move = repair_order.move_ids[0]
         self.assertEqual(repair_order.name, "PT1/00001")
+        self.assertEqual(move.reference, "PT1/00001")
         self.assertEqual(move.location_id, stock_location_1)
         self.assertEqual(move.quantity, 0.0)
         repair_order.picking_type_id = picking_type_2
         self.assertEqual(repair_order.name, "PT2/00001")
+        self.assertEqual(move.reference, "PT2/00001")
         self.assertEqual(move.location_id, stock_location_2)
         self.assertEqual(move.quantity, 1.0)
         repair_order.picking_type_id = picking_type_1
         self.assertEqual(repair_order.name, "PT1/00002")
+        self.assertEqual(move.reference, "PT1/00002")
         repair_order.picking_type_id = picking_type_1
         self.assertEqual(repair_order.name, "PT1/00002")
+        self.assertEqual(move.reference, "PT1/00002")
+
+    def test_change_picking_type_and_remove_part(self):
+        """Check that a part can be removed from a repair order while changing its
+        operation type."""
+        picking_type_2 = self.stock_warehouse.repair_type_id.copy()
+
+        with Form(self.repair1) as ro_form:
+            ro_form.picking_type_id = picking_type_2
+            ro_form.move_ids.remove(0)
+
+        self.assertEqual(self.repair1.picking_type_id, picking_type_2)
+        self.assertFalse(self.repair1.move_ids)
 
     def test_repair_components_lots_show_in_invoice(self):
         """
@@ -902,6 +918,22 @@ class TestRepair(TestRepairCommon):
                 'company_id': company.id,
             })
 
+    def test_missing_inventory_loss_location_raises_user_error(self):
+        """
+        Test that a missing inventory loss location raises a UserError when creating a warehouse.
+        """
+        inv_locations = self.env['stock.location'].search([
+            ('usage', '=', 'inventory'),
+            ('company_id', '=', self.env.company.id),
+        ])
+        if inv_locations:
+            inv_locations.write({'usage': "internal"})
+        with self.assertRaises(UserError):
+            self.env['stock.warehouse'].create({
+                'name': 'ELCT',
+                'code': 'ET',
+            })
+
     def test_add_product_from_catalog(self):
         """Check that only consumable products are available in the catalog."""
         catalog_action = self.repair0.action_add_from_catalog()
@@ -915,7 +947,6 @@ class TestRepair(TestRepairCommon):
         """
         Test that the search_date_category field search functionality works correctly.
         """
-        self.env['repair.order'].search([]).unlink()
         repair_order = self.env['repair.order'].create({
             'partner_id': self.res_partner_1.id,
             'schedule_date': fields.Datetime.now(),
@@ -923,7 +954,58 @@ class TestRepair(TestRepairCommon):
         })
         repair_order.action_validate()
         repairs = self.env['repair.order'].search([('search_date_category', 'in', ['yesterday', 'today'])])
-        self.assertEqual(len(repairs), 1)
+        self.assertIn(repair_order, repairs)
+
+    def test_sale_order_line_discount_on_repair_order(self):
+        """
+        Test that the discount on the sale order line created from a repair order is correctly set.
+        """
+        repair_order = self.repair0
+        repair_order.action_create_sale_order()
+        sale_line = repair_order.move_ids.sale_line_id
+        sale_line.discount = 15
+        repair_order.action_validate()
+        repair_order.action_repair_start()
+        repair_order.action_repair_end()
+        self.assertEqual(sale_line.discount, 15)
+
+    def test_delete_repair_resets_outgoing_stock_moves(self):
+        """
+        Test that deleting draft repair order clears its outgoing stock quantities and
+        related moves are unlinked
+        """
+        repair = self._create_simple_repair_order()
+        self._create_simple_part_move(repair.id, 1.0)
+        moves = repair.move_ids
+        self.assertEqual(repair.state, 'draft')
+        self.assertEqual(moves.state, 'draft')
+        repair.unlink()
+        self.assertFalse(repair.exists())
+        self.assertFalse(moves.exists())
+
+    def test_add_reference_and_remove_reference_for_repair_order(self):
+        self.repair1.action_validate()
+        picking_receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.env.ref('stock.picking_type_in').id,
+            'partner_id': self.res_partner_1.id,
+            'move_ids': [Command.create({
+                'product_id': self.product_product_11.id,
+                'product_uom_qty': 1,
+            })],
+        })
+        picking_receipt.action_confirm()
+
+        self.env['report.stock.report_reception']._action_assign(
+            picking_receipt.move_ids,
+            self.repair1.move_ids,
+        )
+        self.assertEqual(picking_receipt.move_ids.reference_ids, self.repair1.move_ids.reference_ids)
+
+        self.env['report.stock.report_reception']._action_unassign(
+            picking_receipt.move_ids,
+            self.repair1.move_ids,
+        )
+        self.assertNotIn(picking_receipt.move_ids.reference_ids, self.repair1.move_ids.reference_ids)
 
 
 @tagged('post_install', '-at_install')

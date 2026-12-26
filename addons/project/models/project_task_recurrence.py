@@ -4,7 +4,9 @@
 from odoo import _, api, Command, fields, models
 from odoo.exceptions import ValidationError
 
+from datetime import datetime, timezone
 from dateutil.relativedelta import relativedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class ProjectTaskRecurrence(models.Model):
@@ -64,19 +66,45 @@ class ProjectTaskRecurrence(models.Model):
             f"{self.repeat_unit}s": self.repeat_interval
         })
 
+    def _get_tz(self, task):
+        return (
+            self.env.user.tz
+            or self.env.context.get('tz')
+            or (task.company_id or self.env.company).resource_calendar_id.tz
+            or 'UTC'
+        )
+
+    def _postpone_value(self, value, task):
+        delta = self._get_recurrence_delta()
+        if not isinstance(value, datetime):
+            return value + delta
+        try:
+            tz = ZoneInfo(self._get_tz(task))
+        except ZoneInfoNotFoundError:
+            tz = timezone.utc
+        local_value = value.replace(tzinfo=timezone.utc).astimezone(tz).replace(tzinfo=None)
+        return (local_value + delta).replace(tzinfo=tz).astimezone(timezone.utc).replace(tzinfo=None)
+
     @api.model
     def _create_next_occurrences(self, occurrences_from):
         tasks_copy = self.env['project.task']
-        occurrences_from = occurrences_from.filtered(lambda task:
-            task.recurrence_id.repeat_type != 'until' or
-            not task.date_deadline or task.recurrence_id.repeat_until and
-            (task.date_deadline + task.recurrence_id._get_recurrence_delta()).date() <= task.recurrence_id.repeat_until
-        )
-        if occurrences_from:
-            recurrence_by_task = {task: task.recurrence_id for task in occurrences_from}
-            tasks_copy = self.env['project.task'].create(
-                self._create_next_occurrences_values(recurrence_by_task)
+
+        def should_create_occurrence(task):
+            rec = task.recurrence_id.sudo()
+            return (
+                rec.repeat_type != 'until' or
+                not task.date_deadline or
+                rec.repeat_until and
+                (task.date_deadline + rec._get_recurrence_delta()).date() <= rec.repeat_until
             )
+
+        occurrences_from = occurrences_from.filtered(should_create_occurrence)
+
+        if occurrences_from:
+            recurrence_by_task = {task: task.recurrence_id.sudo() for task in occurrences_from}
+            tasks_copy = self.env['project.task'].sudo().create(
+                self._create_next_occurrences_values(recurrence_by_task)
+            ).sudo(False)
             occurrences_from._resolve_copied_dependencies(tasks_copy)
         return tasks_copy
 
@@ -106,7 +134,7 @@ class ProjectTaskRecurrence(models.Model):
                 for field, value in fields_to_copy.items()
             })
             create_values.update({
-                field: value and value + recurrence._get_recurrence_delta()
+                field: value and recurrence._postpone_value(value, task)
                 for field, value in fields_to_postpone.items()
             })
             copy_data.update(create_values)

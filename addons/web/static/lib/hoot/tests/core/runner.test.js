@@ -1,7 +1,8 @@
 /** @odoo-module */
 
-import { after, defineTags, describe, expect, test } from "@odoo/hoot";
-import { parseUrl } from "../local_helpers";
+import { after, defineTags, describe, expect, getCurrent, test } from "@odoo/hoot";
+import { Component, onMounted, xml } from "@odoo/owl";
+import { mountForTest, parseUrl } from "../local_helpers";
 
 import { Runner } from "../../core/runner";
 import { Suite } from "../../core/suite";
@@ -114,5 +115,56 @@ describe(parseUrl(import.meta.url), () => {
 
         expect(runner.tests).toHaveLength(3);
         expect(runner.tags).toHaveLength(3);
+    });
+
+    test("same error reported twice is only handled once", async () => {
+        const { warn } = console;
+        console.warn = (...msg) => expect.step(msg.join(" "));
+        after(() => {
+            console.warn = warn;
+        });
+
+        class Boom extends Component {
+            static props = {};
+            static template = xml`<div />`;
+
+            setup() {
+                onMounted(() => {
+                    throw new Error("boom");
+                });
+            }
+        }
+
+        expect.errors(1);
+        expect.verifyErrors([]);
+        expect.verifySteps([]);
+
+        const prom = mountForTest(Boom);
+
+        await expect.waitForErrors(["boom"]);
+        expect.verifySteps(["[Owl] Unhandled error. Destroying the root component"]);
+
+        await prom; // crash and end the test
+    });
+
+    // ! WARNING: the following 3 tests need to be run sequentially to work.
+    /** @type {import("../../core/test").Test[]} */
+    const finishedTests = [];
+    test("finished jobs share the same aborted signal: with signal", () => {
+        const currentTest = getCurrent().test;
+        finishedTests.push(currentTest);
+
+        expect(currentTest.abortSignal.aborted).toBe(false);
+    });
+    test("finished jobs share the same aborted signal: without signal", () => {
+        finishedTests.push(getCurrent().test);
+
+        expect(finishedTests).toHaveLength(2);
+    });
+    test("finished jobs share the same aborted signal: check", () => {
+        const [withSignal, withoutSignal] = finishedTests;
+
+        expect(withSignal.abortSignal.aborted).toBe(true);
+        expect(withoutSignal.abortSignal).toBe(withSignal.abortSignal);
     });
 });

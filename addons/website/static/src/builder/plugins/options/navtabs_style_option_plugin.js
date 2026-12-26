@@ -45,6 +45,10 @@ class NavTabsStyleOptionPlugin extends Plugin {
         }),
         is_unremovable_selector: ".nav-item",
         unsplittable_node_predicates: this.isUnsplittable,
+        dropzone_selector: {
+            selector: ".s_tabs, .s_tabs_images",
+            excludeAncestor: ".s_table_of_content, .s_tabs, .s_tabs_images",
+        },
     };
 
     setup() {
@@ -130,6 +134,14 @@ class NavTabsStyleOptionPlugin extends Plugin {
     }
 }
 
+export class NavTabsTranslationPlugin extends Plugin {
+    static id = "navTabsTranslation";
+    /** @type {import("plugins").WebsiteResources} */
+    resources = {
+        force_background_translation_state_selectors: [".s_tabs_nav a", ".o_nav_tabs_description"],
+    };
+}
+
 const getTabsEl = (editingElement) => editingElement.querySelector(".s_tabs_nav");
 
 export class BaseNavtabsStyleOption extends BuilderAction {
@@ -182,6 +194,9 @@ export class BaseNavtabsStyleOption extends BuilderAction {
         editingElement
             .querySelector(".s_tabs_nav")
             .classList.toggle(isTabsImages ? "col-md-3" : "col-sm-3", isVertical);
+        editingElement
+            .querySelector("[role='tablist']")
+            .setAttribute("aria-orientation", isVertical ? "vertical" : "horizontal");
         editingElement
             .querySelector(".s_tabs_content")
             .classList.toggle(isTabsImages ? "col-md-9" : "col-sm-9", isVertical);

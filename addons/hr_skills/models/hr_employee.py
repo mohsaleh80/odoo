@@ -98,6 +98,8 @@ class HrEmployee(models.Model):
             Domain.AND(
                 [Domain("employee_id", "in", employees.ids), Domain("is_certification", "=", True)],
             ),
+            # the same skill and level can appear several times, order so the one expiring last is kept in employee_cert_data
+            order="valid_to asc nulls last",
         )
 
         employee_cert_data = defaultdict(dict)
@@ -160,6 +162,8 @@ class HrEmployee(models.Model):
             raise AccessError(self.env._("You cannot access the resume of this employee."))
         res = []
         employee_versions = self.env['hr.employee'].sudo().browse(res_id).version_ids
+        if not employee_versions:
+            return res
         interval_date_start = False
         for i in range(len(employee_versions) - 1):
             current_version = employee_versions[i]

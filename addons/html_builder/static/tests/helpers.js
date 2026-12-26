@@ -10,7 +10,7 @@ import { LocalOverlayContainer } from "@html_editor/local_overlay_container";
 import { Plugin } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { after } from "@odoo/hoot";
+import { after, queryFirst } from "@odoo/hoot";
 import { animationFrame, waitForNone, queryOne, waitFor, advanceTime, tick } from "@odoo/hoot-dom";
 import { Component, onMounted, useRef, useState, useSubEnv, xml } from "@odoo/owl";
 import {
@@ -18,6 +18,7 @@ import {
     defineModels,
     models,
     mountWithCleanup,
+    onRpc,
     patchWithCleanup,
     waitUntilIdle,
 } from "@web/../tests/web_test_helpers";
@@ -25,10 +26,14 @@ import { loadBundle } from "@web/core/assets";
 import { isBrowserFirefox } from "@web/core/browser/feature_detection";
 import { registry } from "@web/core/registry";
 import { uniqueId } from "@web/core/utils/functions";
+import { delay } from "@web/core/utils/concurrency";
+
+// Avoid server requests for test snippet thumbnails.
+export const dummyThumbnailImg =
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z9DwHwAGBQKA3H7sNwAAAABJRU5ErkJggg==";
 
 export function patchWithCleanupImg() {
-    const defaultImg =
-        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z9DwHwAGBQKA3H7sNwAAAABJRU5ErkJggg==";
+    const defaultImg = dummyThumbnailImg;
     patchWithCleanup(Img, {
         template: xml`<img t-att-data-src="props.src" t-att-alt="props.alt" t-att-class="props.class" t-att-style="props.style" t-att="props.attrs" src="${defaultImg}"/>`,
     });
@@ -40,20 +45,27 @@ export function patchWithCleanupImg() {
     });
 }
 
+function withDefaultThumbnail(snippet) {
+    if (!/^\s*<div/.test(snippet) || snippet.includes("data-oe-thumbnail")) {
+        return snippet;
+    }
+    return snippet.replace("<div", `<div data-oe-thumbnail="${dummyThumbnailImg}"`);
+}
+
 export function getSnippetView(snippets) {
     const { snippet_groups, snippet_custom, snippet_structure, snippet_content } = snippets;
     return `
     <snippets id="snippet_groups" string="Categories">
-        ${(snippet_groups || []).join("")}
+        ${(snippet_groups || []).map(withDefaultThumbnail).join("")}
     </snippets>
     <snippets id="snippet_structure" string="Structure">
         ${(snippet_structure || []).join("")}
     </snippets>
     <snippets id="snippet_custom" string="Custom">
-        ${(snippet_custom || []).join("")}
+        ${(snippet_custom || []).map(withDefaultThumbnail).join("")}
     </snippets>
     <snippets id="snippet_content" string="Inner Content">
-        ${(snippet_content || []).join("")}
+        ${(snippet_content || []).map(withDefaultThumbnail).join("")}
     </snippets>`;
 }
 
@@ -126,7 +138,11 @@ class BuilderContainer extends Component {
         });
         this.iframeLoaded = new Promise((resolve) => {
             onMounted(async () => {
-                if (isBrowserFirefox()) {
+                // Fix for Firefox < 148.
+                if (
+                    isBrowserFirefox() &&
+                    !(this.iframeRef.el?.contentDocument.readyState === "complete")
+                ) {
                     await originalIframeLoaded;
                 }
 
@@ -206,7 +222,7 @@ export async function setupHTMLBuilder(
     if (!snippets) {
         snippets = {
             snippet_groups: [
-                '<div name="A" data-oe-thumbnail="a.svg" data-oe-snippet-id="123" data-o-snippet-group="a"><section data-snippet="s_snippet_group"></section></div>',
+                '<div name="A" data-oe-snippet-id="123" data-o-snippet-group="a"><section data-snippet="s_snippet_group"></section></div>',
             ],
             snippet_structure: [
                 getSnippetStructure({
@@ -526,7 +542,7 @@ export async function confirmAddSnippet(snippetName) {
 }
 
 export const dummyBase64Img =
-    "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==";
 
 export const exampleContent = '<h1 class="title">Hello</h1>';
 
@@ -550,7 +566,7 @@ export async function setupHTMLBuilderWithDummySnippet(content) {
     const snippetsStructure = {
         snippets: {
             snippet_groups: [
-                '<div name="A" data-oe-thumbnail="a.svg" data-oe-snippet-id="123" data-o-snippet-group="a"><section data-snippet="s_snippet_group"></section></div>',
+                '<div name="A" data-oe-snippet-id="123" data-o-snippet-group="a"><section data-snippet="s_snippet_group"></section></div>',
             ],
             snippet_structure: snippetsDescription.map((snippetDesc) =>
                 getSnippetStructure(snippetDesc)
@@ -559,4 +575,27 @@ export async function setupHTMLBuilderWithDummySnippet(content) {
     };
 
     return await setupHTMLBuilder(content || "", snippetsStructure);
+}
+
+export async function editBuilderRangeValue(selector, newValue) {
+    const input = queryFirst(selector);
+    input.value = newValue;
+    input.dispatchEvent(new Event("input"));
+    await delay();
+    input.dispatchEvent(new Event("change"));
+    await delay();
+}
+export const dummyCORSSrc = "/web/image/0-redirect/foo.jpg";
+
+export function setupCORSProtectedImg() {
+    onRpc("/html_editor/get_image_info", () => ({
+        original: {
+            id: 1,
+            image_src: dummyCORSSrc,
+            mimetype: "image/jpeg",
+        },
+    }));
+    onRpc(dummyCORSSrc, () => {
+        throw new Error("simulated cors error");
+    });
 }

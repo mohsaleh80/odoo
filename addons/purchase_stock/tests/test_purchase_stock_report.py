@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime, timedelta
+
+from odoo import Command
 from odoo.tests import Form
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.stock.tests.test_report import TestReportsCommon
@@ -199,6 +202,31 @@ class TestPurchaseStockReports(TestReportsCommon):
         docs = self.get_report_forecast(product_template_ids=self.product_template.ids)[1]
         draft_purchase_qty = self.sum_dicts(docs['product'], 'draft_purchase_qty')['in']
         self.assertEqual(draft_purchase_qty, 150)
+
+    def test_purchase_report_effective_days_to_arrival(self):
+        """ Test that 'Effective Days To Arrival' counts the days between the
+        order confirmation date and the effective receipt date.
+        """
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner.id,
+            'date_order': datetime.now() - timedelta(days=10),
+            'order_line': [Command.create({
+                'product_id': self.product.id,
+                'product_qty': 1,
+                'date_planned': datetime.now() + timedelta(days=5),
+            })],
+        })
+        po.button_confirm()
+        po.picking_ids.button_validate()
+
+        po.flush_model()
+        po.picking_ids.flush_recordset(['date_done'])
+        report = self.env['purchase.report'].formatted_read_group(
+            [('order_id', '=', po.id)],
+            ['order_id'],
+            ['days_to_arrival:avg'],
+        )
+        self.assertEqual(round(report[0]['days_to_arrival:avg']), 10)
 
     def test_vendor_delay_report_with_uom(self):
         """
@@ -413,3 +441,81 @@ class TestPurchaseStockReports(TestReportsCommon):
         self.assertEqual(data['qty_total:sum'], 10)
         self.assertEqual(data['qty_on_time:sum'], 10)
         self.assertEqual(data['on_time_rate:sum'], 100)
+
+    def test_delivery_slip_partially_received(self):
+        """ Check that the delivery slip of a receipt with two moves of the same product, the second one
+        received short, counts the demand of both moves as ordered quantity.
+        """
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [
+                Command.create({'product_id': self.product.id, 'product_qty': qty})
+                for qty in (5, 2)
+            ],
+        })
+        po.button_confirm()
+
+        receipt = po.picking_ids
+        receipt.move_ids[1].quantity = 1
+        Form.from_action(self.env, receipt.button_validate()).save().process_cancel_backorder()
+
+        [aggregated_line] = receipt.move_ids.move_line_ids._get_aggregated_product_quantities().values()
+        self.assertEqual((aggregated_line['qty_ordered'], aggregated_line['quantity']), (7, 6))
+
+    def test_delivery_slip_partially_received_with_lot(self):
+        """ Check that the delivery slip of a receipt with two moves of the same product, the second one
+        received short in several lots, counts the demand of both moves as ordered quantity.
+        """
+        self.product.tracking = 'lot'
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [
+                Command.create({'product_id': self.product.id, 'product_qty': qty})
+                for qty in (5, 3)
+            ],
+        })
+        po.button_confirm()
+
+        receipt = po.picking_ids
+        receipt.move_ids[0].move_line_ids.lot_name = 'LOT1'
+        receipt.move_ids[1].move_line_ids.write({'lot_name': 'LOT2', 'quantity': 1})
+        receipt.move_ids[1].move_line_ids = [Command.create({
+            'product_id': self.product.id,
+            'picking_id': receipt.id,
+            'lot_name': 'LOT3',
+            'quantity': 1,
+        })]
+        Form.from_action(self.env, receipt.button_validate()).save().process_cancel_backorder()
+
+        [aggregated_line] = receipt.move_ids.move_line_ids._get_aggregated_product_quantities().values()
+        self.assertEqual((aggregated_line['qty_ordered'], aggregated_line['quantity']), (8, 7))
+
+    def test_delivery_slip_partially_received_with_packaging(self):
+        """ Check that the delivery slip of a receipt with two moves of the same product in packaging,
+        the second one received short, counts the demand of both moves as ordered quantity and packaging.
+        """
+        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
+        self.product.uom_ids = [Command.link(pack_of_6.id)]
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [
+                Command.create({'product_id': self.product.id, 'product_qty': 1, 'product_uom_id': pack_of_6.id})
+                for _ in range(2)
+            ],
+        })
+        po.button_confirm()
+
+        receipt = po.picking_ids
+        receipt.move_ids[1].quantity = 3
+        Form.from_action(self.env, receipt.button_validate()).save().process_cancel_backorder()
+
+        [aggregated_line] = receipt.move_ids.move_line_ids._get_aggregated_product_quantities().values()
+        self.assertEqual(
+            (
+                aggregated_line['qty_ordered'],
+                aggregated_line['packaging_qty_ordered'],
+                aggregated_line['quantity'],
+                aggregated_line['packaging_quantity'],
+            ),
+            (12, 2, 9, 1.5),
+        )

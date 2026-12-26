@@ -29,6 +29,7 @@ class AccountMove(models.Model):
   )
 
     def _l10n_gcc_get_invoice_title(self):
+        # DEPRECATED - to be removed in master
         # EXTENDS l10n_gcc_invoice
         self.ensure_one()
         if self.company_id.country_code == 'SA' and self._l10n_sa_is_simplified():
@@ -37,6 +38,7 @@ class AccountMove(models.Model):
         return super()._l10n_gcc_get_invoice_title()
 
     def _l10n_sa_is_simplified(self):
+        # DEPRECATED - to be removed in master
         """
             Returns True if the customer is an individual, i.e: The invoice is B2C
         :return:
@@ -263,7 +265,7 @@ class AccountMove(models.Model):
             return
 
         if not response_data.get("excepted"):
-            self.journal_id.l10n_sa_latest_submission_hash = self.env['account.edi.xml.ubl_21.zatca']._l10n_sa_generate_invoice_xml_hash(xml_content)
+            self.journal_id.sudo().l10n_sa_latest_submission_hash = self.env['account.edi.xml.ubl_21.zatca']._l10n_sa_generate_invoice_xml_hash(xml_content)
 
         self.message_post(body=Markup("""
                 <div role='alert' class='alert alert-%s'>
@@ -338,6 +340,8 @@ class AccountMove(models.Model):
             Hook to reset the chain head error prior to retrying the submission
         """
         self.filtered(lambda m: m.country_code == 'SA').write({'l10n_sa_edi_chain_head_id': False})
+        zatca = self.env.ref('l10n_sa_edi.edi_sa_zatca')
+        self.filtered(lambda m: m._get_edi_document(zatca))._detach_attachments()
         return super()._retry_edi_documents_error()
 
     def action_show_chain_head(self):
@@ -361,6 +365,33 @@ class AccountMoveLine(models.Model):
         """
         self.ensure_one()
         return not self._get_downpayment_lines() and self.price_subtotal < 0
+
+    def _l10n_sa_is_gift_card_or_ewallet_line(self):
+        """ Gift card and e-wallet lines are a means of payment, not an allowance: ZATCA must not see them. """
+        self.ensure_one()
+        if 'sale_line_ids' not in self._fields or 'reward_id' not in self.sale_line_ids._fields:
+            return False
+        # Invoicing users may not have access to loyalty programs.
+        return any(reward.program_type in {'gift_card', 'ewallet'} for reward in self.sale_line_ids.reward_id.sudo())
+
+    def _l10n_sa_is_ewallet_top_up_line(self):
+        self.ensure_one()
+        if 'loyalty.program' not in self.env:
+            return False
+        LoyaltyProgram = self.env['loyalty.program'].sudo()
+        return LoyaltyProgram.search_count([
+            *LoyaltyProgram._check_company_domain(self.company_id),
+            ('program_type', '=', 'ewallet'),
+            ('trigger_product_ids', 'in', self.product_id.ids),
+        ], limit=1)
+
+    def _check_edi_line_tax_required(self):
+        # EXTENDS account
+        res = super()._check_edi_line_tax_required()
+        # A taxed line passes the tax check anyway: skip the lookups.
+        if not res or self.tax_ids or self.company_id.account_fiscal_country_id.code != 'SA':
+            return res
+        return not (self._l10n_sa_is_gift_card_or_ewallet_line() or self._l10n_sa_is_ewallet_top_up_line())
 
     @api.depends('price_subtotal', 'price_total')
     def _compute_tax_amount(self):

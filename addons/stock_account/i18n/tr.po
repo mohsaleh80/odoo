@@ -16,17 +16,17 @@
 # Ertuğrul Güreş <ertugrulg@projetgrup.com>, 2022
 # Umur Akın <umura@projetgrup.com>, 2022
 # Tugay Hatıl <tugayh@projetgrup.com>, 2023
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
 # DeepL <noreply-mt-deepl@weblate.org>, 2025.
-# "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2025.
+# "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-21 18:35+0000\n"
-"PO-Revision-Date: 2025-11-28 12:49+0000\n"
-"Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-08-02 16:48+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-19/"
 "stock_account/tr/>\n"
 "Language: tr\n"
@@ -34,13 +34,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Weblate 5.14.3\n"
-
-#. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid " [Accounted on %s]"
-msgstr " [%s'de hesaplandı]"
+"X-Generator: Weblate 2026.6.1\n"
 
 #. module: stock_account
 #. odoo-python
@@ -52,14 +46,15 @@ msgstr ""
 
 #. module: stock_account
 #. odoo-python
-#: code:addons/stock_account/models/stock_move.py:0
-msgid "%(quantity)s %(uom)s at product's standard price %(price)s"
-msgstr "%(quantity)s %(uom)s ürünün standart fiyatı üzerinden %(price)s"
+#: code:addons/stock_account/models/stock_quant.py:0
+msgid "%(name)s [Accounted on %(date)s]"
+msgstr ""
 
 #. module: stock_account
-#: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
-msgid "6.00"
-msgstr "6.00"
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "%(quantity)s %(uom)s at product's cost"
+msgstr ""
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
@@ -75,6 +70,14 @@ msgstr "<span>Miktar</span>"
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "<span>SN/LN</span>"
 msgstr "<span>SN/LN</span>"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid ""
+"A lot/serial number is required for product '%s' as it has lot valuation "
+"enabled."
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__avco_value
@@ -625,6 +628,11 @@ msgid "Journal Items"
 msgstr "Yevmiye Kalemleri"
 
 #. module: stock_account
+#: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__justification
+msgid "Justification"
+msgstr ""
+
+#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_config_settings__module_stock_landed_costs
 msgid "Landed Costs"
 msgstr "Maliyet Yüklemeleri"
@@ -680,6 +688,17 @@ msgid "Move"
 msgstr "Hareket"
 
 #. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.product_value_form_view
+msgid "New Value"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_move.py:0
+msgid "Only is set (= True) is supported in search for remaining_qty."
+msgstr ""
+
+#. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/product.py:0
 msgid ""
@@ -714,8 +733,8 @@ msgstr ""
 "Periyodik: Muhasebe girişleri envanter değerleme raporunda manuel olarak "
 "önerilir.\n"
 "        Sürekli: Bir ürün faturalandırıldığında veya fatura edildiğinde "
-"envanterini değerlemek için otomatik olarak bir muhasebe girişi oluşturulur."
-"\n"
+"envanterini değerlemek için otomatik olarak bir muhasebe girişi "
+"oluşturulur.\n"
 "        "
 
 #. module: stock_account
@@ -781,18 +800,6 @@ msgid "Product Moves (Stock Move Line)"
 msgstr "Ürün Harketleri (Stok Hareket Satırları)"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid "Product Quantity Confirmed"
-msgstr "Ürün Miktarı Teyit Edildi"
-
-#. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid "Product Quantity Updated"
-msgstr "Ürün Miktarı Güncellendi"
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_value
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
@@ -822,6 +829,11 @@ msgstr "Stoklar"
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__reference
 msgid "Reference"
 msgstr "Referans"
+
+#. module: stock_account
+#: model_terms:ir.ui.view,arch_db:stock_account.view_move_search
+msgid "Remaining"
+msgstr ""
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__remaining_qty
@@ -917,8 +929,6 @@ msgid "Stock Replenishment Report"
 msgstr "Stok İkmal Raporu"
 
 #. module: stock_account
-#. odoo-javascript
-#: code:addons/stock_account/static/src/stock_account_forecasted/forecasted_header.js:0
 #: model:ir.model,name:stock_account.model_stock_account_stock_valuation_report
 msgid "Stock Valuation"
 msgstr "Stok Değerleme"
@@ -1110,19 +1120,6 @@ msgstr ""
 "        Satış siparişlerinde marjları hesaplamak için kullanılır."
 
 #. module: stock_account
-#: model:ir.model.fields,help:stock_account.field_stock_move__standard_price
-msgid ""
-"Value of the product (automatically computed in AVCO).\n"
-"        Used to value the product when the purchase cost is not known (e.g. "
-"inventory adjustment).\n"
-"        Used to compute margins on sale orders."
-msgstr ""
-"Ürünün değeri (AVCO'da otomatik olarak hesaplanır).\n"
-"Satın alma maliyeti bilinmediğinde (örneğin stok düzeltmesi) ürünü "
-"değerlemek için kullanılır.\n"
-"Satış siparişlerindeki marjları hesaplamak için kullanılır."
-
-#. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_account__account_stock_variation_id
 msgid "Variation Account"
 msgstr "Varyasyon Hesabı"
@@ -1165,6 +1162,14 @@ msgstr "Bir seferde yalnızca bir hamle için değerlemeyi ayarlayabilirsiniz."
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/product.py:0
+msgid ""
+"You can only get the standard price at a given date for products with "
+"'Standard Price' as cost method."
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/product.py:0
 msgid "You can only use the '=' operator to search on valuation field."
 msgstr ""
 "Değerleme alanında arama yapmak için yalnızca '=' operatörünü "
@@ -1172,13 +1177,20 @@ msgstr ""
 
 #. module: stock_account
 #. odoo-python
+#: code:addons/stock_account/models/product.py:0
+msgid ""
+"You cannot enable lot valuation because the following products have on-hand "
+"quantities without a lot/serial number:\n"
+"%s"
+msgstr ""
+
+#. module: stock_account
+#. odoo-python
 #: code:addons/stock_account/models/stock_picking.py:0
 msgid ""
-"You cannot modify the scheduled date of this operation because it falls "
-"within a locked fiscal period."
+"You cannot modify the scheduled date of operation %s because it falls within "
+"a locked fiscal period."
 msgstr ""
-"Bu işlemin zamanlanan tarihini değiştiremezsiniz çünkü kilitli bir mali "
-"döneme denk gelmektedir."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__account_move_id
@@ -1189,6 +1201,39 @@ msgstr "stock_move_id"
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "Birimler"
+
+#~ msgid " [Accounted on %s]"
+#~ msgstr " [%s'de hesaplandı]"
+
+#~ msgid "Product Quantity Confirmed"
+#~ msgstr "Ürün Miktarı Teyit Edildi"
+
+#~ msgid "Product Quantity Updated"
+#~ msgstr "Ürün Miktarı Güncellendi"
+
+#~ msgid "6.00"
+#~ msgstr "6.00"
+
+#~ msgid ""
+#~ "Value of the product (automatically computed in AVCO).\n"
+#~ "        Used to value the product when the purchase cost is not known "
+#~ "(e.g. inventory adjustment).\n"
+#~ "        Used to compute margins on sale orders."
+#~ msgstr ""
+#~ "Ürünün değeri (AVCO'da otomatik olarak hesaplanır).\n"
+#~ "Satın alma maliyeti bilinmediğinde (örneğin stok düzeltmesi) ürünü "
+#~ "değerlemek için kullanılır.\n"
+#~ "Satış siparişlerindeki marjları hesaplamak için kullanılır."
+
+#~ msgid ""
+#~ "You cannot modify the scheduled date of this operation because it falls "
+#~ "within a locked fiscal period."
+#~ msgstr ""
+#~ "Bu işlemin zamanlanan tarihini değiştiremezsiniz çünkü kilitli bir mali "
+#~ "döneme denk gelmektedir."
+
+#~ msgid "%(quantity)s %(uom)s at product's standard price %(price)s"
+#~ msgstr "%(quantity)s %(uom)s ürünün standart fiyatı üzerinden %(price)s"
 
 #~ msgid ""
 #~ "Manual: The accounting entries to value the inventory are not posted "

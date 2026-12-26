@@ -151,7 +151,7 @@ class ResourceCalendar(models.Model):
 
     def _inverse_two_weeks_calendar(self):
         for calendar in self:
-            if not calendar.two_weeks_calendar:
+            if not calendar.two_weeks_calendar or self.env.context.get('resource_skip_inverse_two_weeks'):
                 continue
             calendar.attendance_ids = calendar.attendance_ids_1st_week + calendar.attendance_ids_2nd_week
 
@@ -171,13 +171,13 @@ class ResourceCalendar(models.Model):
 
     @api.depends('company_id')
     def _compute_attendance_ids(self):
-        for calendar in self.filtered(lambda c: not c._origin or (c._origin.company_id != c.company_id and c.company_id)):
+        for calendar in self.filtered(lambda c: (not c._origin or (c._origin.company_id != c.company_id and c.company_id)) and not c.attendance_ids):
             company_calendar = calendar.company_id.resource_calendar_id
             calendar.update({
                 'two_weeks_calendar': company_calendar.two_weeks_calendar,
                 'tz': company_calendar.tz,
-                'attendance_ids': [(5, 0, 0)] + [
-                    (0, 0, attendance._copy_attendance_vals()) for attendance in company_calendar.attendance_ids],
+                'attendance_ids': [
+                    (0, 0, attendance._copy_attendance_vals()) for attendance in company_calendar.attendance_ids if not attendance.resource_id],
             })
 
     @api.onchange('attendance_ids')
@@ -283,6 +283,11 @@ class ResourceCalendar(models.Model):
     # Overrides
     # --------------------------------------------------
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        res = super(ResourceCalendar, self.with_context(resource_skip_inverse_two_weeks=True)).create(vals_list)
+        return res
+
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
         return [dict(vals, name=self.env._("%s (copy)", calendar.name)) for calendar, vals in zip(self, vals_list)]
@@ -319,6 +324,30 @@ class ResourceCalendar(models.Model):
     # Computation API
     # --------------------------------------------------
 
+    def _get_centered_duration_interval(self, midpoint, window_start, window_end, hours):
+        """ Return a `hours`-long interval centered on `midpoint`, clipped to fit inside [window_start, window_end]. """
+        hours = min(hours, float_round((window_end - window_start).total_seconds() / 3600, precision_rounding=0.0000001))
+        start = midpoint - timedelta(hours=hours / 2)
+        end = midpoint + timedelta(hours=hours / 2)
+        if start < window_start:
+            start = window_start
+            end = start + timedelta(hours=hours)
+        elif end > window_end:
+            end = window_end
+            start = end - timedelta(hours=hours)
+        return start, end, hours
+
+    def _get_duration_based_day_attendances(self, date):
+        self.ensure_one()
+        if not self.duration_based:
+            return self.env['resource.calendar.attendance']
+        week_type = False
+        if self.two_weeks_calendar:
+            week_type = str(self.env['resource.calendar.attendance'].get_week_type(date))
+        return self.attendance_ids.filtered(
+            lambda att: not att.display_type and att.day_period != 'lunch'
+            and att.dayofweek == str(date.weekday()) and att.week_type == week_type)
+
     def _attendance_intervals_batch(self, start_dt, end_dt, resources=None, domain=None, tz=None, lunch=False):
         assert start_dt.tzinfo and end_dt.tzinfo
         self.ensure_one()
@@ -327,8 +356,13 @@ class ResourceCalendar(models.Model):
             resources_list = [resources]
         else:
             resources_list = list(resources) + [self.env['resource.resource']]
+
+        if self.flexible_hours and lunch:
+            return {resource.id: Intervals([], keep_distinct=True) for resource in resources_list}
+
+        attendance_domain = Domain(domain or Domain.TRUE)
         domain = Domain.AND([
-            Domain(domain or Domain.TRUE),
+            attendance_domain,
             Domain('calendar_id', '=', self.id),
             Domain('display_type', '=', False),
             Domain('day_period', '!=' if not lunch else '=', 'lunch'),
@@ -411,13 +445,13 @@ class ResourceCalendar(models.Model):
                     # For flexible Calendars, we create intervals to fill in the weekly intervals with the average daily hours
                     # until the full time required hours are met. This gives us the most correct approximation when looking at a daily
                     # and weekly range for time offs and overtime calculations and work entry generation
-                    start_date = start_datetime.date()
+                    start_date = start_datetime
                     end_datetime_adjusted = end_datetime - relativedelta(seconds=1)
-                    end_date = end_datetime_adjusted.date()
+                    end_date = end_datetime_adjusted
 
                     calendar = resource_calendars[resource] if resource else self
 
-                    full_time_required_hours = calendar.full_time_required_hours
+                    max_hours_per_week = calendar.hours_per_week
                     max_hours_per_day = calendar.hours_per_day
 
                     intervals = []
@@ -431,23 +465,23 @@ class ResourceCalendar(models.Model):
 
                         if current_start_day < start_date:
                             prior_days = (start_date - current_start_day).days
-                            prior_hours = min(full_time_required_hours, max_hours_per_day * prior_days)
+                            prior_hours = min(max_hours_per_week, max_hours_per_day * prior_days)
                         else:
                             prior_hours = 0
 
-                        remaining_hours = max(0, full_time_required_hours - prior_hours)
+                        remaining_hours = max(0, max_hours_per_week - prior_hours)
                         remaining_hours = min(remaining_hours, (end_dt - start_dt).total_seconds() / 3600)
 
                         current_day = week_start
                         while current_day <= week_end:
                             if remaining_hours > 0:
-                                allocate_hours = min(max_hours_per_day, remaining_hours)
-                                remaining_hours -= allocate_hours
-
-                                # Create interval centered at 12:00 PM
+                                day_start = tz.localize(datetime.combine(current_day, time.min))
+                                day_end = tz.localize(datetime.combine(current_day, time.max))
                                 midpoint = tz.localize(datetime.combine(current_day, time(12, 0)))
-                                start_time = midpoint - timedelta(hours=allocate_hours / 2)
-                                end_time = midpoint + timedelta(hours=allocate_hours / 2)
+                                start_time, end_time, allocate_hours = self._get_centered_duration_interval(
+                                    midpoint, max(start_datetime, day_start), min(end_datetime, day_end),
+                                    min(max_hours_per_day, remaining_hours))
+                                remaining_hours -= allocate_hours
 
                                 dummy_attendance = self.env['resource.calendar.attendance'].new({
                                     'duration_hours': allocate_hours,
@@ -459,6 +493,33 @@ class ResourceCalendar(models.Model):
                             current_day += timedelta(days=1)
 
                         current_start_day += timedelta(days=7)
+
+                    result_per_resource_id[resource.id] = Intervals(intervals, keep_distinct=True)
+                elif resource_calendars.get(resource, self).duration_based:
+                    if lunch:
+                        result_per_resource_id[resource.id] = Intervals([], keep_distinct=True)
+                        continue
+                    calendar = resource_calendars.get(resource, self)
+                    intervals = []
+                    current_day = start_datetime.date()
+                    last_day = (end_datetime - relativedelta(seconds=1)).date()
+
+                    while current_day <= last_day:
+                        day_attendances = calendar._get_duration_based_day_attendances(current_day).filtered_domain(attendance_domain)
+                        total_hours = sum(day_attendances.mapped('duration_hours'))
+
+                        if total_hours:
+                            day_start = tz.localize(datetime.combine(current_day, time.min))
+                            day_end = tz.localize(datetime.combine(current_day, time.max))
+                            midpoint = tz.localize(datetime.combine(current_day, time(12, 0)))
+                            current_hour_from, day_end_time, __ = self._get_centered_duration_interval(
+                                midpoint, max(start_datetime, day_start), min(end_datetime, day_end), total_hours)
+                            for attendance in day_attendances:
+                                next_current_hour_from = min(current_hour_from + timedelta(hours=attendance.duration_hours), day_end_time)
+                                intervals.append((current_hour_from, next_current_hour_from, attendance))
+                                current_hour_from = next_current_hour_from
+
+                        current_day += timedelta(days=1)
 
                     result_per_resource_id[resource.id] = Intervals(intervals, keep_distinct=True)
                 else:
@@ -485,14 +546,13 @@ class ResourceCalendar(models.Model):
         """
         assert start_dt.tzinfo and end_dt.tzinfo
 
-        if not resources:
-            resources = self.env['resource.resource']
-            resources_list = [resources]
-        else:
-            resources_list = list(resources) + [self.env['resource.resource']]
         if domain is None:
             domain = [('time_type', '=', 'leave')]
+
+        resources_list = list(resources) if resources else []
+
         if self:
+            resources_list.append(self.env['resource.resource'])
             domain = domain + [('calendar_id', 'in', [False] + self.ids)]
 
         # for the computation, express all datetimes in UTC
@@ -513,8 +573,11 @@ class ResourceCalendar(models.Model):
             leave_date_from = leave.date_from
             leave_date_to = leave.date_to
             for resource in resources_list:
-                if leave_resource.id not in [False, resource.id] or (not leave_resource and resource and resource.company_id != leave_company):
+                if leave_resource.id not in [False, resource.id]:
                     continue
+                if not leave_resource and resource:
+                    if resource.company_id and leave_company and resource.company_id != leave_company:
+                        continue
                 tz = tz if tz else timezone((resource or self).tz)
                 if (tz, start_dt) in tz_dates:
                     start = tz_dates[tz, start_dt]
@@ -528,11 +591,11 @@ class ResourceCalendar(models.Model):
                     tz_dates[tz, end_dt] = end
                 dt0 = leave_date_from.astimezone(tz)
                 dt1 = leave_date_to.astimezone(tz)
-                if leave_resource and leave_resource._is_fully_flexible():
+                if leave_resource and leave_resource._is_flexible():
                     dt0, dt1 = self._handle_flexible_leave_interval(dt0, dt1, leave)
                 result[resource.id].append((max(start, dt0), min(end, dt1), leave))
 
-        return {r.id: Intervals(result[r.id]) for r in resources_list}
+        return {r.id: Intervals(result[r.id], keep_distinct=True) for r in resources_list}
 
     def _work_intervals_batch(self, start_dt, end_dt, resources=None, domain=None, tz=None, compute_leaves=True):
         """ Return the effective work intervals between the given datetimes. """
@@ -543,6 +606,10 @@ class ResourceCalendar(models.Model):
             resources_list = list(resources) + [self.env['resource.resource']]
 
         attendance_intervals = self._attendance_intervals_batch(start_dt, end_dt, resources, tz=tz or self.env.context.get("employee_timezone"))
+        attendance_intervals = {
+            r.id: Intervals((i for i in attendance_intervals[r.id] if any(a._is_work_period() for a in i[2].sudo())), keep_distinct=True)
+            for r in resources_list
+        }
         if compute_leaves:
             leave_intervals = self._leave_intervals_batch(start_dt, end_dt, resources, domain, tz=tz)
             return {
@@ -570,7 +637,10 @@ class ResourceCalendar(models.Model):
         resources_work_intervals = self._work_intervals_batch(start_dt, end_dt, resources, domain, tz)
         result = {}
         for resource in resources_list:
-            if resource and resource._is_fully_flexible():
+            if resource and resource._is_flexible():
+                leaves = self._leave_intervals_batch(start_dt, end_dt, resource, domain, tz=tz)
+                if res_leaves := leaves.get(resource.id, []):
+                    result[resource.id] = [(i[0].astimezone(utc), i[1].astimezone(utc)) for i in res_leaves]
                 continue
             work_intervals = [(start, stop) for start, stop, meta in resources_work_intervals[resource.id]]
             # start + flatten(intervals) + end
@@ -677,7 +747,10 @@ class ResourceCalendar(models.Model):
         self.ensure_one()
         hour_count = 0.0
         for attendance in self._get_global_attendances():
-            hour_count += attendance.hour_to - attendance.hour_from
+            if self.duration_based:
+                hour_count += attendance.duration_hours
+            else:
+                hour_count += attendance.hour_to - attendance.hour_from
         return hour_count / 2 if self.two_weeks_calendar else hour_count
 
     def _get_hours_per_day(self):
@@ -714,17 +787,13 @@ class ResourceCalendar(models.Model):
 
     def _get_default_attendance_ids(self, company_id=None):
         """ return a copy of the company's calendar attendance or default 40 hours/week """
-        if company_id and (attendances := company_id.resource_calendar_id.attendance_ids):
+        company_calendar = company_id.resource_calendar_id if company_id else self.env['resource.calendar']
+        if (
+            (attendances := company_calendar.attendance_ids)
+            and (not self or not (company_calendar.two_weeks_calendar and not self.two_weeks_calendar))
+        ):
             return [
-                Command.create({
-                    'name': attendance.name,
-                    'dayofweek': attendance.dayofweek,
-                    'week_type': attendance.week_type,
-                    'hour_from': attendance.hour_from,
-                    'hour_to': attendance.hour_to,
-                    'day_period': attendance.day_period,
-                    'display_type': attendance.display_type,
-                })
+                Command.create(attendance._copy_attendance_vals())
                 for attendance in attendances
             ]
         return [
@@ -960,9 +1029,11 @@ class ResourceCalendar(models.Model):
         if day_period:
             attendances = [att for att in init_attendances if att.day_period == day_period]
             for attendance in filter(lambda att: att.day_period == 'full_day', init_attendances):
+                # Split full-day attendances at their midpoint.
+                half_time = (attendance.hour_from + attendance.hour_to) / 2
                 attendances.append(attendance._replace(
-                    hour_from=attendance.hour_from if day_period == 'morning' else 12,
-                    hour_to=attendance.hour_to if day_period == 'afternoon' else 12,
+                    hour_from=attendance.hour_from if day_period == 'morning' else half_time,
+                    hour_to=attendance.hour_to if day_period == 'afternoon' else half_time,
                 ))
 
         else:

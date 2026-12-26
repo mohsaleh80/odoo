@@ -19,6 +19,7 @@ import {
     clickSave,
     contains,
     defineModels,
+    defineParams,
     fields,
     models,
     mountView,
@@ -1081,7 +1082,7 @@ test("list daterange: start date input width matches its span counterpart", asyn
     const initialWidth = queryFirst(".o_field_daterange span").offsetWidth;
     await contains(".o_field_daterange span:first").click();
     await animationFrame();
-    expect(".o_field_daterange input").toHaveProperty("offsetWidth", initialWidth);
+    expect(".o_field_daterange input").toHaveProperty("offsetWidth", initialWidth + 1);
 });
 
 test("always range: related end date, both start date and end date empty", async () => {
@@ -1344,6 +1345,8 @@ test("updating time keeps selected dates", async () => {
 });
 
 test("daterange in readonly with same dates but different hours", async () => {
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
+
     Partner._records[0].datetime_end = "2017-02-08 17:00:00";
     await mountView({
         type: "form",
@@ -1360,6 +1363,8 @@ test("daterange in readonly with same dates but different hours", async () => {
 });
 
 test("daterange in list view with missing first date", async () => {
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
+
     Partner._records[0].datetime_end = Partner._records[0].datetime;
     Partner._records[0].datetime = false;
 

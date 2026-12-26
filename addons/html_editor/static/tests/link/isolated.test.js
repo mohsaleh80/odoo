@@ -1,14 +1,15 @@
-import { describe, expect, test } from "@odoo/hoot";
+import { click, describe, expect, test } from "@odoo/hoot";
 import { deleteBackward, insertText } from "../_helpers/user_actions";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import { descendants } from "@html_editor/utils/dom_traversal";
 import { tick } from "@odoo/hoot-mock";
-import { getContent, setSelection } from "../_helpers/selection";
+import { getContent, moveSelectionOutsideEditor, setSelection } from "../_helpers/selection";
 import { cleanLinkArtifacts } from "../_helpers/format";
-import { animationFrame, pointerDown, pointerUp, queryOne } from "@odoo/hoot-dom";
+import { animationFrame, pointerDown, pointerUp, press } from "@odoo/hoot-dom";
 import { dispatchNormalize } from "../_helpers/dispatch";
-import { nodeSize } from "@html_editor/utils/position";
 import { expectElementCount } from "../_helpers/ui_expectations";
+import { isBlock } from "@html_editor/utils/blocks";
+import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 
 test("should pad a link with ZWNBSPs and add visual indication", async () => {
     await testEditor({
@@ -36,6 +37,22 @@ test("should pad a link with ZWNBSPs and add visual indication (2)", async () =>
         contentAfterEdit:
             '<p>a\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff<span class="a">[]b</span>\ufeff</a>\ufeff</p>',
         contentAfter: '<p>a<a href="http://test.test/"><span class="a">[]b</span></a></p>',
+    });
+});
+
+test("should use ZWNBSPS rather than selection placeholders around a link", async () => {
+    await testEditor({
+        contentBefore: '<div contenteditable="true"><a>xyz</a></div>',
+        stepFunction: (editor) => {
+            const anchor = editor.editable.querySelector("a");
+            // These are the conditions that make links special with regards to
+            // selection placeholders. They are included here so that, should
+            // they change, we can review the test.
+            expect(editor.shared.split.isUnsplittable(anchor)).toBe(true);
+            expect(isBlock(anchor)).toBe(false);
+        },
+        contentAfterEdit:
+            '<div contenteditable="true" class="o-paragraph">\ufeff<a>\ufeffxyz\ufeff</a>\ufeff</div>',
     });
 });
 
@@ -73,150 +90,6 @@ test("should delete the content from the link when popover is active", async () 
         '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff[]abc\ufeff</a>\ufeff</p>'
     );
     expect(cleanLinkArtifacts(content)).toBe('<p><a href="http://test.test/">[]abc</a></p>');
-});
-
-describe.tags("desktop");
-describe("should position the cursor outside the link", () => {
-    test("clicking at the start of the link", async () => {
-        const { el } = await setupEditor('<p><a href="http://test.test/">te[]st</a></p>');
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeffte[]st\ufeff</a>\ufeff</p>'
-        );
-
-        const aElement = queryOne("p a");
-        await pointerDown(el);
-        // Simulate the selection with mousedown
-        setSelection({ anchorNode: aElement.childNodes[0], anchorOffset: 0 });
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">[]\ufefftest\ufeff</a>\ufeff</p>'
-        );
-        await animationFrame(); // selection change
-        await pointerUp(el);
-        expect(getContent(el)).toBe(
-            '<p>[]\ufeff<a href="http://test.test/">\ufefftest\ufeff</a>\ufeff</p>'
-        );
-    });
-
-    test("clicking at the start of the link when format is applied on link", async () => {
-        const { el } = await setupEditor('<p><strong><a href="#/">test</a></strong></p>');
-        expect(getContent(el)).toBe(
-            // The editable selection is in the link (first leaf of the editable
-            // upon initialization).
-            '<p><strong>\ufeff<a href="#/" class="o_link_in_selection">\ufefftest\ufeff</a>\ufeff</strong></p>'
-        );
-
-        const aElement = queryOne("p a");
-        await pointerDown(el);
-        // Simulate the selection with mousedown
-        setSelection({ anchorNode: aElement.childNodes[0], anchorOffset: 0 });
-        expect(getContent(el)).toBe(
-            '<p><strong>\ufeff<a href="#/" class="o_link_in_selection">[]\ufefftest\ufeff</a>\ufeff</strong></p>'
-        );
-        await animationFrame(); // selection change
-        await pointerUp(el);
-        expect(getContent(el)).toBe(
-            '<p><strong>[]\ufeff<a href="#/">\ufefftest\ufeff</a>\ufeff</strong></p>'
-        );
-    });
-
-    test("clicking at the end of the link", async () => {
-        const { el } = await setupEditor('<p><a href="http://test.test/">te[]st</a></p>');
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeffte[]st\ufeff</a>\ufeff</p>'
-        );
-
-        const aElement = queryOne("p a");
-        await pointerDown(el);
-        // Simulate the selection with mousedown
-        setSelection({
-            anchorNode: aElement.childNodes[2],
-            anchorOffset: nodeSize(aElement.childNodes[2]),
-        });
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufefftest\ufeff[]</a>\ufeff</p>'
-        );
-        await animationFrame(); // selectionChange
-        await pointerUp(el);
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/">\ufefftest\ufeff</a>\ufeff[]</p>'
-        );
-    });
-
-    test("clicking before the link's text content", async () => {
-        const { el, editor } = await setupEditor('<p><a href="http://test.test/">te[]st</a></p>');
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeffte[]st\ufeff</a>\ufeff</p>'
-        );
-
-        const aElement = queryOne("p a");
-        await pointerDown(el);
-        // Simulate the selection with mousedown
-        setSelection({ anchorNode: aElement.childNodes[1], anchorOffset: 0 });
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff[]test\ufeff</a>\ufeff</p>'
-        );
-        await animationFrame(); // selection change
-        await pointerUp(el);
-        expect(getContent(el)).toBe(
-            '<p>[]\ufeff<a href="http://test.test/">\ufefftest\ufeff</a>\ufeff</p>'
-        );
-
-        await insertText(editor, "link");
-        expect(getContent(el)).toBe(
-            '<p>link[]\ufeff<a href="http://test.test/">\ufefftest\ufeff</a>\ufeff</p>'
-        );
-
-        setSelection({ anchorNode: aElement.childNodes[1], anchorOffset: 0 });
-        await animationFrame(); // selectionChange
-        expect(getContent(el)).toBe(
-            '<p>link\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff[]test\ufeff</a>\ufeff</p>'
-        );
-        await insertText(editor, "content");
-        expect(getContent(el)).toBe(
-            '<p>link\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeffcontent[]test\ufeff</a>\ufeff</p>'
-        );
-    });
-
-    test(" clicking after the link's text content", async () => {
-        const { el, editor } = await setupEditor('<p><a href="http://test.test/">t[]est</a></p>');
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufefft[]est\ufeff</a>\ufeff</p>'
-        );
-
-        const aElement = queryOne("p a");
-        await pointerDown(el);
-        // Simulate the selection with mousedown
-        setSelection({
-            anchorNode: aElement.childNodes[1],
-            anchorOffset: nodeSize(aElement.childNodes[1]),
-        });
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufefftest[]\ufeff</a>\ufeff</p>'
-        );
-        await animationFrame(); // selection change
-        await pointerUp(el);
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/">\ufefftest\ufeff</a>\ufeff[]</p>'
-        );
-
-        await insertText(editor, "link");
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/">\ufefftest\ufeff</a>\ufefflink[]</p>'
-        );
-
-        setSelection({
-            anchorNode: aElement.childNodes[1],
-            anchorOffset: nodeSize(aElement.childNodes[1]),
-        });
-        await animationFrame(); // selectionChange
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufefftest[]\ufeff</a>\ufefflink</p>'
-        );
-        await insertText(editor, "content");
-        expect(getContent(el)).toBe(
-            '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufefftestcontent[]\ufeff</a>\ufefflink</p>'
-        );
-    });
 });
 
 describe("should zwnbsp-pad simple text link", () => {
@@ -348,7 +221,7 @@ test("should remove zwnbsp from middle of the link", async () => {
         contentBeforeEdit:
             // The editable selection is in the link (first leaf of the editable
             // upon initialization).
-            '<p>\ufeff<a href="#/" class="o_link_in_selection">\ufeffcontent\ufeff</a>\ufeff</p>',
+            '<p>\ufeff<a href="#/">\ufeffcontent\ufeff</a>\ufeff</p>',
         stepFunction: async (editor) => {
             // Cursor before the FEFF text node
             setSelection({ anchorNode: editor.editable.querySelector("a"), anchorOffset: 0 });
@@ -366,7 +239,7 @@ test("should remove zwnbsp from middle of the link (2)", async () => {
         contentBeforeEdit:
             // The editable selection is in the link (first leaf of the editable
             // upon initialization).
-            '<p>\ufeff<a href="#/" class="o_link_in_selection">\ufeffcontent\ufeff</a>\ufeff</p>',
+            '<p>\ufeff<a href="#/">\ufeffcontent\ufeff</a>\ufeff</p>',
         stepFunction: async (editor) => {
             // Cursor inside the FEFF text node
             setSelection({
@@ -381,17 +254,343 @@ test("should remove zwnbsp from middle of the link (2)", async () => {
     });
 });
 
-test("should zwnbps-pad links with .btn class", async () => {
-    await testEditor({
-        contentBefore: '<p><a href="#" class="btn">content</a></p>',
-        contentBeforeEdit: '<p>\ufeff<a href="#" class="btn">\ufeffcontent\ufeff</a>\ufeff</p>',
+describe("button", () => {
+    test("should zwnbps-pad links with .btn class", async () => {
+        await testEditor({
+            contentBefore: '<p><a href="#" class="btn">content</a></p>',
+            contentBeforeEdit: '<p>\ufeff<a href="#" class="btn">\ufeffcontent\ufeff</a>\ufeff</p>',
+        });
+    });
+
+    test("should not add visual indication to a button", async () => {
+        await testEditor({
+            contentBefore: '<p><a href="http://test.test/" class="btn">[]content</a></p>',
+            contentBeforeEdit:
+                '<p>\ufeff<a href="http://test.test/" class="btn">\ufeff[]content\ufeff</a>\ufeff</p>',
+        });
+    });
+
+    test("should type inside button after backspacing into it", async () => {
+        const { editor, el } = await setupEditor(
+            '<p>before<a class="btn" href="#/">in</a>x[]after</p>'
+        );
+        expect(getContent(el)).toBe(
+            '<p>before\ufeff<a class="btn" href="#/">\ufeffin\ufeff</a>\ufeffx[]after</p>'
+        );
+        deleteBackward(editor);
+        expect(getContent(el)).toBe(
+            '<p>before\ufeff<a class="btn" href="#/">\ufeffin\ufeff</a>\ufeff[]after</p>'
+        );
+        deleteBackward(editor);
+        expect(getContent(el)).toBe(
+            '<p>before\ufeff<a class="btn" href="#/">\ufeffin[]\ufeff</a>\ufeffafter</p>'
+        );
+        await insertText(editor, "side");
+        expect(getContent(el)).toBe(
+            '<p>before\ufeff<a class="btn" href="#/">\ufeffinside[]\ufeff</a>\ufeffafter</p>'
+        );
+    });
+
+    test("should delete previous character without errors when backspacing with the cursor in between a zwnbsp and the left edge of a button", async () => {
+        const { editor, el } = await setupEditor(
+            '<p>before[]<a class="btn" href="#/">in</a>after</p>'
+        );
+        const p = el.querySelector("p");
+        setSelection({ anchorNode: p, anchorOffset: 2 });
+        await tick();
+        expect(getContent(el)).toBe(
+            '<p>before\ufeff[]<a class="btn" href="#/">\ufeffin\ufeff</a>\ufeffafter</p>'
+        );
+        deleteBackward(editor);
+        expect(getContent(el)).toBe(
+            '<p>befor[]\ufeff<a class="btn" href="#/">\ufeffin\ufeff</a>\ufeffafter</p>'
+        );
     });
 });
 
-test("should not add visual indication to a button", async () => {
-    await testEditor({
-        contentBefore: '<p><a href="http://test.test/" class="btn">[]content</a></p>',
-        contentBeforeEdit:
-            '<p>\ufeff<a href="http://test.test/" class="btn">\ufeff[]content\ufeff</a>\ufeff</p>',
+test("Should not highlight link if editable not focused", async () => {
+    const { el } = await setupEditor('<p><a href="http://test.test/">abc</a></p>');
+    expect(getContent(el)).toBe(
+        '<p>\ufeff<a href="http://test.test/">\ufeffabc\ufeff</a>\ufeff</p>'
+    );
+});
+
+test("Should highlight link if editable focused", async () => {
+    const { el } = await setupEditor('<p><a href="http://test.test/">abc</a></p>');
+    el.focus();
+    setSelection({ anchorNode: el.querySelector("a"), anchorOffset: 0 });
+    await animationFrame();
+    expect(getContent(el)).toBe(
+        '<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">[]\ufeffabc\ufeff</a>\ufeff</p>'
+    );
+});
+
+describe.tags("desktop");
+describe("should position the cursor outside the link", () => {
+    test("clicking at the end of block after a link", async () => {
+        const { el } = await setupEditor('<p><a href="#/">test</a></p>');
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.right + 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a.firstChild.nextSibling, offset: 4 }),
+        });
+        await click(el, { clientX, clientY });
+        await animationFrame();
+        expect(getContent(el)).toBe('<p>\ufeff<a href="#/">\ufefftest\ufeff</a>\ufeff[]</p>');
     });
+
+    test("clicking at the end of a link", async () => {
+        const { el, editor } = await setupEditor('<p><a href="#/">test</a></p>');
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.right - 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a.firstChild.nextSibling, offset: 4 }),
+        });
+        let called = false;
+        // We should let the browser set the selection for this case
+        const original = editor.shared.selection.setSelection.bind(editor.shared.selection);
+        editor.shared.selection.setSelection = (...args) => {
+            called = true;
+            original(...args);
+        };
+        await click(a, { clientX, clientY });
+        await animationFrame();
+        expect(called).toBe(false);
+    });
+
+    test("clicking at the end padding of the button", async () => {
+        const { el, editor } = await setupEditor(
+            '<p><a class="btn btn-primary" href="#/">test</a></p>'
+        );
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.right - 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a.firstChild.nextSibling, offset: 4 }),
+        });
+        let called = false;
+        // We should let the browser set the selection for this case
+        const original = editor.shared.selection.setSelection.bind(editor.shared.selection);
+        editor.shared.selection.setSelection = (...args) => {
+            called = true;
+            original(...args);
+        };
+        await click(a, { clientX, clientY });
+        await animationFrame();
+        expect(called).toBe(false);
+    });
+
+    test("clicking at the start padding of the button", async () => {
+        onRpc("/test", () => ({}));
+        onRpc("/html_editor/link_preview_internal", () => ({}));
+        const { el } = await setupEditor('<p><a class="btn btn-primary" href="/test">test</a></p>');
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.left + 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a.firstChild, offset: 0 }),
+        });
+        await click(a, { clientX, clientY });
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            '<p>\ufeff<a class="btn btn-primary" href="/test">\ufeff[]test\ufeff</a>\ufeff</p>'
+        );
+    });
+
+    test("clicking at the end after the button", async () => {
+        const { el } = await setupEditor('<p><a class="btn btn-primary" href="#/">test</a></p>');
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.right + 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a, offset: 3 }),
+        });
+        await click(a.parentElement, { clientX, clientY });
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            '<p>\ufeff<a class="btn btn-primary" href="#/">\ufefftest\ufeff</a>\ufeff[]</p>'
+        );
+    });
+    test("clicking inside a formated link", async () => {
+        const { el, editor } = await setupEditor(
+            '<p><a href="/fake"><strong>link</strong></a></p>'
+        );
+        const strong = el.querySelector("strong");
+        const rect = strong.getBoundingClientRect();
+        const clientX = rect.right + 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: strong, offset: 2 }),
+        });
+        let called = false;
+        // We should let the browser set the selection for this case
+        const original = editor.shared.selection.setSelection.bind(editor.shared.selection);
+        editor.shared.selection.setSelection = (...args) => {
+            called = true;
+            original(...args);
+        };
+        await click(strong, { clientX, clientY });
+        await animationFrame();
+        expect(called).toBe(false);
+        // The selection is set by the browser, but since the unit test events are not trusted,
+        // the selection is not actually set. So we just check that the content is unchanged.
+        expect(getContent(el)).toBe(
+            '<p>\ufeff<a href="/fake">\ufeff<strong>link</strong>\ufeff</a>\ufeff</p>'
+        );
+    });
+    test("clicking at the end of the button when editor is blur", async () => {
+        onRpc("/html_editor/link_preview_internal", () => ({}));
+        onRpc("/test", () => ({}));
+        const { el } = await setupEditor(
+            '<p><a class="btn btn-primary" href="/test">t[]est</a></p>'
+        );
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.right + 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a, offset: 3 }),
+        });
+        moveSelectionOutsideEditor();
+        await tick();
+        await click(a.parentElement, { clientX, clientY });
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            '<p>\ufeff<a class="btn btn-primary" href="/test">\ufefftest\ufeff</a>\ufeff[]</p>'
+        );
+    });
+    test("clicking at the start padding of the button when editor is blur", async () => {
+        onRpc("/html_editor/link_preview_internal", () => ({}));
+        onRpc("/test", () => ({}));
+        const { el } = await setupEditor(
+            '<p><a class="btn btn-primary" href="/test">t[]est</a></p>'
+        );
+        const a = el.querySelector("a");
+        const rect = a.getBoundingClientRect();
+        const clientX = rect.left + 1;
+        const clientY = rect.top + rect.height / 2;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: a.firstChild, offset: 0 }),
+        });
+        moveSelectionOutsideEditor();
+        await tick();
+        await click(a, { clientX, clientY });
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            '<p>\ufeff<a class="btn btn-primary" href="/test">\ufeff[]test\ufeff</a>\ufeff</p>'
+        );
+    });
+    describe("pressing at the end of block after a link", () => {
+        const setupPointerDownAfterLink = async () => {
+            const { el } = await setupEditor('<p><a href="#/">test</a></p>');
+            const a = el.querySelector("a");
+            const rect = a.getBoundingClientRect();
+            const position = { clientX: rect.right + 1, clientY: rect.top + rect.height / 2 };
+            patchWithCleanup(document, {
+                caretPositionFromPoint: () => ({ offsetNode: a.firstChild.nextSibling, offset: 4 }),
+            });
+            el.focus();
+            const events = await pointerDown(el, position);
+            // The native drag selection must not be prevented
+            expect(events.get("pointerdown").defaultPrevented).toBe(false);
+            // Simulate the browser placing the caret inside the link while the
+            // pointer is down, as it does during a drag selection.
+            setSelection({ anchorNode: a.firstChild.nextSibling, anchorOffset: 4 });
+            await animationFrame(); // selectionchange
+            return { el, a, position };
+        };
+
+        test("should not highlight the link while dragging before reaching it", async () => {
+            const { el, position } = await setupPointerDownAfterLink();
+            expect(getContent(el)).toBe('<p>\ufeff<a href="#/">\ufefftest[]\ufeff</a>\ufeff</p>');
+            await expectElementCount(".o-we-linkpopover", 0);
+
+            await pointerUp(el, position);
+            await animationFrame();
+            expect(getContent(el)).toBe('<p>\ufeff<a href="#/">\ufefftest\ufeff</a>\ufeff[]</p>');
+        });
+
+        test("should keep the selection when dragging over the link", async () => {
+            const { el, a, position } = await setupPointerDownAfterLink();
+            setSelection({
+                anchorNode: a.firstChild.nextSibling,
+                anchorOffset: 4,
+                focusNode: a.firstChild.nextSibling,
+                focusOffset: 1,
+            });
+            await animationFrame(); // selectionchange
+            expect(getContent(el)).toBe('<p>\ufeff<a href="#/">\ufefft]est[\ufeff</a>\ufeff</p>');
+
+            await pointerUp(el, position);
+            await animationFrame();
+            expect(getContent(el)).toBe(
+                '<p>\ufeff<a href="#/" class="o_link_in_selection">\ufefft]est[\ufeff</a>\ufeff</p>'
+            );
+        });
+    });
+    test("should not open the link popover until the pointer is released", async () => {
+        onRpc("/test", () => ({}));
+        onRpc("/html_editor/link_preview_internal", () => ({}));
+        const { el } = await setupEditor('<p>abc <a href="/test">test</a> def</p>');
+        const a = el.querySelector("a");
+        el.focus();
+        await pointerDown(a);
+        // Simulate the browser placing the caret inside the link
+        setSelection({ anchorNode: a.firstChild.nextSibling, anchorOffset: 2 });
+        await animationFrame(); // selectionchange
+        expect(getContent(el)).toBe(
+            '<p>abc \ufeff<a href="/test">\ufeffte[]st\ufeff</a>\ufeff def</p>'
+        );
+        await expectElementCount(".o-we-linkpopover", 0);
+
+        await pointerUp(a);
+        await animationFrame();
+        expect(getContent(el)).toBe(
+            '<p>abc \ufeff<a href="/test" class="o_link_in_selection">\ufeffte[]st\ufeff</a>\ufeff def</p>'
+        );
+        await expectElementCount(".o-we-linkpopover", 1);
+    });
+});
+
+test("Should properly properly delete characters at link edges (1)", async () => {
+    const { el } = await setupEditor('<p>a<a href="http://test.test/">b[]</a>c</p>');
+    await press(["Backspace"]);
+    expect(getContent(el)).toBe(
+        `<p>a\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff[]\ufeff</a>\ufeffc</p>`
+    );
+    await press(["Backspace"]);
+    expect(getContent(el)).toBe("<p>[]c</p>");
+});
+
+test("Should properly properly delete characters at link edges (2)", async () => {
+    const { el } = await setupEditor('<p>a<a href="http://test.test/">[]b</a>c</p>');
+    await press(["Delete"]);
+    expect(getContent(el)).toBe(
+        `<p>a\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff[]\ufeff</a>\ufeffc</p>`
+    );
+    await press(["Delete"]);
+    expect(getContent(el)).toBe("<p>a[]</p>");
+});
+
+test("Should properly properly delete characters at link edges (3)", async () => {
+    const { el } = await setupEditor('<p>a<a href="http://test.test/">[]b</a>c</p>');
+    await press(["Backspace"]);
+    expect(getContent(el)).toBe(
+        `<p>\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeff[]b\ufeff</a>\ufeffc</p>`
+    );
+});
+
+test("Should properly properly delete characters at link edges (4)", async () => {
+    const { el } = await setupEditor('<p>a<a href="http://test.test/">b[]</a>c</p>');
+    await press(["Delete"]);
+    expect(getContent(el)).toBe(
+        `<p>a\ufeff<a href="http://test.test/" class="o_link_in_selection">\ufeffb[]\ufeff</a>\ufeff</p>`
+    );
 });

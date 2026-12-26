@@ -15,6 +15,8 @@ from odoo import http
 from odoo.exceptions import UserError
 from odoo.http import content_disposition, request
 from odoo.tools import osutil
+from odoo.tools.misc import split_every
+from odoo.tools.constants import PREFETCH_MAX
 
 
 _logger = logging.getLogger(__name__)
@@ -90,6 +92,8 @@ class GroupsTreeNode:
 
     def _get_avg_aggregate(self, field_name, data):
         aggregate_func = OPERATOR_MAPPING.get('sum')
+        if not self.count:
+            return None
         if self.data:
             return aggregate_func(data) / self.count
         children_sums = (child.aggregated_values.get(field_name) * child.count for child in self.children.values())
@@ -237,7 +241,7 @@ class ExportXlsxWriter:
             cell_style = self.date_style
         elif isinstance(cell_value, float):
             field = self.fields[column]
-            cell_style = self.monetary_style if field['type'] == 'monetary' else self.float_style
+            cell_style = self.monetary_style if field.get('type') == 'monetary' else self.float_style
         self.write(row, column, cell_value, cell_style)
 
 
@@ -272,9 +276,9 @@ class GroupExportXlsxWriter(ExportXlsxWriter):
             column += 1
             aggregated_value = aggregates.get(field['name'])
             header_style = self.header_bold_style
-            if field['type'] == 'monetary':
+            if field.get('type') == 'monetary':
                 header_style = self.header_bold_style_monetary
-            elif field['type'] == 'float':
+            elif field.get('type') == 'float':
                 header_style = self.header_bold_style_float
             else:
                 aggregated_value = str(aggregated_value if aggregated_value is not None else '')
@@ -556,6 +560,10 @@ class ExportFormat(object):
         if not Model._is_an_ordinary_table():
             fields = [field for field in fields if field['name'] != 'id']
 
+        for field in fields:
+            if 'type' not in field and field['name'] in Model._fields:
+                field['type'] = Model._fields[field['name']].type
+
         field_names = [f['name'] for f in fields]
         if import_compat:
             columns_headers = field_names
@@ -576,12 +584,16 @@ class ExportFormat(object):
                 SearchModel = Model
             groups_data = SearchModel.formatted_read_group(domain, groupby, ['__count', 'id:array_agg'])
 
+            # export_data has IDs as strings, but groups_data is in its native type (int or string)
+            # We can't blindly cast the ID to an int, as some models have string IDs
+            native_ids = {str(id): id for id in records.ids}
+
             # Build a map from record ID to its export rows
             record_rows = {}
             current_id = None
             for row in export_data:
                 if row[0]:  # First column is the record ID
-                    current_id = int(row[0])
+                    current_id = native_ids[row[0]]
                     record_rows[current_id] = []
                 record_rows[current_id].append(row[1:])
 
@@ -607,8 +619,13 @@ class ExportFormat(object):
 
             response_data = self.from_group_data(fields, columns_headers, tree)
         else:
-            export_data = records.export_data(field_names).get('datas', [])
-            response_data = self.from_data(fields, columns_headers, export_data)
+            all_rows = []
+            for batch in split_every(PREFETCH_MAX, records.ids, Model.browse):
+                export_data = batch.export_data(field_names).get('datas', [])
+                all_rows.extend(export_data)
+                batch.invalidate_recordset()
+
+            response_data = self.from_data(fields, columns_headers, all_rows)
 
         _logger.info(
             "User %d exported %d %r records from %s. Fields: %s. %s: %s",

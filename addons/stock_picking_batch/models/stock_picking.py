@@ -185,7 +185,7 @@ class StockPicking(models.Model):
     def action_cancel(self):
         res = super().action_cancel()
         for picking in self:
-            if picking.batch_id and any(picking.state != 'cancel' for picking in picking.batch_id.picking_ids):
+            if picking.batch_id and any(picking.state != 'cancel' for picking in picking.batch_id.sudo().picking_ids):
                 picking.batch_id = None
         return res
 
@@ -282,6 +282,8 @@ class StockPicking(models.Model):
             domain.append(('picking_ids.location_id', '=', self.location_id.id))
         if self.picking_type_id.batch_group_by_dest_loc:
             domain.append(('picking_ids.location_dest_id', '=', self.location_dest_id.id))
+        if self.env.context.get('batches_to_validate'):
+            domain.append(('id', 'not in', self.env.context.get('batches_to_validate')))
 
         return Domain(domain)
 

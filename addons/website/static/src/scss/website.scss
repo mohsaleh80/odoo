@@ -251,13 +251,28 @@ body {
                 max-width: 100% !important;
             }
 
-            // Vertical alignment when top-menu has visually "no background"
+            // Remove the left/right padding of the header navbar when the
+            // header has no visible separation from the body:
+            // - The header has no background color (transparent)
+            // - The header background color matches the body
+            // - The header has no shadow defined
             $-menu-color: o-color('menu-custom') or o-color('menu');
-            @if (not $-menu-color or $-menu-color == o-color('body')) {
-                > header {
-                    .navbar, .container {
-                        padding-left: 0;
-                        padding-right: 0;
+            $-header-template: o-website-value('header-template');
+            @if (
+                (not $-menu-color or ($-menu-color == o-color('body') and o-website-value('body-image') == null))
+                and (o-website-value('menu-box-shadow') == none)
+                and (index(("default", "hamburger", "stretch", "vertical", "search"), $-header-template) != null)
+            ) {
+                > header #o_main_nav {
+                    padding-left: 0;
+                    padding-right: 0;
+
+                    @if ($-header-template == "search") {
+                        & > div,
+                        & > .o_header_hide_on_scroll > .container {
+                            padding-left: 0;
+                            padding-right: 0;
+                        }
                     }
                 }
             }
@@ -366,7 +381,12 @@ body {
             filter: $btn-close-white-filter;
         }
     }
-    @include o-add-gradient('menu-gradient');
+    // The menu gradient is designed for the full-width header only. Other
+    // navbar-light bars (blog, eLearning, recruitment, portal) keep the
+    // menu colors but not the gradient.
+    #wrapwrap > header & {
+        @include o-add-gradient('menu-gradient');
+    }
 
     a.nav-link {
         color: var(--#{$variable-prefix}nav-link-color);
@@ -376,7 +396,7 @@ body {
     }
 }
 
-.navbar-light .o_navbar_mobile {
+#wrapwrap > header .navbar-light .o_navbar_mobile {
     @include o-add-gradient('menu-gradient');
 }
 
@@ -453,6 +473,22 @@ $-navbar-mobile-bg-color: o-color('menu-custom') or o-color('menu');
             }
         }
     }
+
+    .top_menu {
+        &.text-end > .accordion .accordion-button {
+            flex-direction: row-reverse;
+
+            &::after {
+                margin-left: 0;
+                margin-right: auto;
+            }
+        }
+
+        &.text-center > .accordion .accordion-button > span {
+            text-align: center;
+            flex-grow: 1;
+        }
+    }
 }
 
 // Apply background color to the offcanvas menu
@@ -471,6 +507,9 @@ $-navbar-mobile-bg-color: o-color('menu-custom') or o-color('menu');
 @if o-website-value('header-template') == 'sidebar' {
     @include media-breakpoint-up(lg) {
         @include accordion-style-vertical-menu;
+    }
+    .o_header_sidebar > nav:not(.o_header_mobile) {
+        overflow-y: auto;
     }
 }
 
@@ -505,7 +544,7 @@ $-header-nav-link-height: $nav-link-height;
     @include o-add-gradient('footer-gradient');
 
     .o_footer_copyright {
-        $-footer-color: o-color('footer-custom') or o-color('footer');
+        $-footer-color: o-color('footer-custom') or o-color('footer') or rgba(0, 0, 0, 0);
         @include o-apply-colors('copyright', $background: $-footer-color);
         @include o-apply-colors('copyright-custom', $background: $-footer-color);
         @include o-add-gradient('copyright-gradient');
@@ -934,7 +973,14 @@ $-o-carousel-indicators-dots-size: .75rem;
 $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacers, 5)});
 
 %o_horizontal_controllers {
+    // Allow clicks on empty space to reach the clickable slide underneath.
     pointer-events: none;
+
+    // Keep controls interactive, target the indicators wrapper rather than
+    // individual buttons so overflowing indicators remain scrollable.
+    .carousel-indicators, .carousel-control-prev, .carousel-control-next {
+        pointer-events: auto;
+    }
 
     @include media-breakpoint-up(md) {
         .carousel-indicators {
@@ -946,12 +992,6 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
             position: relative;
             width: auto;
         }
-    }
-
-    // Allow clicks to pass through the carousel control's wrapper, while
-    // keeping the control buttons/indicators clickable.
-    .carousel-indicators > *, .carousel-control-prev, .carousel-control-next {
-        pointer-events: auto;
     }
 
     .o_arrows_wrapper {
@@ -1134,10 +1174,10 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
         }
 
         &:not(.s_carousel_arrows_hidden) .carousel-indicators {
-            $-margin-x: calc(#{map-get($spacers, 3)} * 2 + #{$-o-carousel-controllers-size});
+            --o-carousel-indicators-margin-x: calc(#{map-get($spacers, 3)} * 2 + #{$-o-carousel-controllers-size});
 
             min-height: $-o-carousel-controllers-size;
-            margin: 0 $-margin-x map-get($spacers, 3);
+            margin: 0 var(--o-carousel-indicators-margin-x) map-get($spacers, 3);
         }
     }
 
@@ -1147,12 +1187,20 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
         position: absolute;
     }
 
-    // Allow clicks to pass through the carousel control's wrapper, while
-    // keeping the control indicators clickable.
-    .carousel-indicators {
-        pointer-events: none;
-        > * {
-            pointer-events: auto;
+    // Only take the needed width so the rest of the slide stays clickable.
+    &:not(.s_carousel_controllers_indicators_outside) {
+        > .carousel-indicators {
+            inset-inline: var(--o-carousel-indicators-margin-x, #{$carousel-control-width});
+            max-width: fit-content;
+            margin-inline: auto;
+        }
+    }
+
+    .carousel-control-prev, .carousel-control-next {
+        &:focus-visible {
+            .carousel-control-prev-icon, .carousel-control-next-icon {
+                box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px black;
+            }
         }
     }
 
@@ -1354,17 +1402,39 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, #{map-get($spacer
 
     // Style - Indicators outside
     &.s_carousel_controllers_indicators_outside {
-        .carousel-control-prev, .carousel-control-next {
-            margin-bottom: $-o-carousel-controllers-size;
+        &:not(:has(.s_carousel_indicators_hidden)) {
+            .carousel-control-prev, .carousel-control-next {
+                margin-bottom: $-o-carousel-controllers-size;
+            }
         }
 
         .carousel-indicators {
             position: relative;
             margin-bottom: 0;
 
-            button {
+            &:not(.s_carousel_indicators_numbers) button {
                 background-color: currentColor;
+            }
+
+            button {
                 color: inherit;
+            }
+
+            &.s_carousel_indicators_numbers {
+                // For large screen, use the same size as the margin-bottom of
+                // the prev/next buttons (like other indicators; instead of
+                // "auto"), so that the bottom of the buttons is aligned with
+                // the bottom of the slides. For smaller screen, the buttons do
+                // not have the same appearance and their bottoms do not need
+                // to align, and also the numbers may need to go on a second
+                // line if there is many slides, so we keep "auto"
+                @include media-breakpoint-up(md) {
+                    height: $-o-carousel-controllers-size;
+                }
+
+                button:after {
+                    border-top-color: currentColor;
+                }
             }
         }
     }
@@ -1655,15 +1725,20 @@ header {
     }
 
     nav.navbar {
-        @if o-website-value('menu-border-width') {
+        $-menu-border-width: o-website-value('menu-border-width');
+        @if $-menu-border-width {
+            // When the header should only have a bottom border, only take the
+            // first value of the variable 'menu-border-width' to behave as if
+            // the input only accepted one number.
+            $-menu-border-bottom-width: nth($-menu-border-width, 1);
             border: o-website-value('menu-border-style') o-color('menu-border-color') !important;
-            border-width: 0 0 o-website-value('menu-border-width') 0 !important;
+            border-width: 0 0 $-menu-border-bottom-width 0 !important;
 
             &.o_border_right_only {
-                border-width: 0 o-website-value('menu-border-width') 0 0 !important;
+                border-width: 0 $-menu-border-bottom-width 0 0 !important;
             }
             &.o_full_border {
-                border-width: o-website-value('menu-border-width') !important;
+                border-width: $-menu-border-width !important;
             }
         }
         border-radius: o-website-value('menu-border-radius') !important;
@@ -1790,15 +1865,25 @@ header {
         @include o-apply-colors('header-sales_three-custom');
         @include o-add-gradient('menu-secondary-gradient');
     }
-    #wrapwrap header .o_header_sales_three_small_links {
-        // Force small links to be proportional to header font size
-        --nav-link-font-size: MAX(12px, .75em);
+    #wrapwrap header {
+        .o_header_sales_three_small_links {
+            // Force small links to be proportional to header font size
+            --nav-link-font-size: MAX(12px, .75em);
+        }
+        .ms-auto:has(> .o_header_sales_three_small_links + .top_menu.o_menu_loading) {
+            // Fix menu auto hide by preventing parent overflow
+            overflow: hidden !important;
+        }
     }
 } @else if o-website-value('header-template') == 'sales_four' {
     #wrapwrap .o_header_sales_four_bot {
         @include o-apply-colors('header-sales_four');
         @include o-apply-colors('header-sales_four-custom');
         @include o-add-gradient('menu-secondary-gradient');
+    }
+} @else if o-website-value('header-template') == 'search' {
+    .o_grid_header_3_cols:has(.o_header_search_right_col.order-0) .navbar-brand {
+        order: 1;
     }
 }
 
@@ -1854,7 +1939,7 @@ header {
     .o_mega_nav, .o_mega_menu {
         @include transition(opacity $offcanvas-transition-duration ease-in-out, visibility $offcanvas-transition-duration ease-in-out);
         z-index: $o-mega-menu-zindex;
-        max-width: $offcanvas-horizontal-width;
+        max-width: $offcanvas-horizontal-width !important;
         opacity: 0;
         pointer-events: none;
 
@@ -2381,6 +2466,13 @@ input[value*="data-oe-translation-source-sha"] {
         transform: none !important;
     }
 }
+// Measure untransformed highlights while preserving Safari's containing block.
+.o_wanim_no_transform .o_animate {
+    &.o_animating, &.o_animate_in_dropdown {
+        transform: none !important;
+        will-change: transform !important;
+    }
+}
 .o_animate_preview {
     visibility: visible;
 }
@@ -2414,6 +2506,7 @@ input[value*="data-oe-translation-source-sha"] {
 }
 .o_animated_text {
     display: inline-block;
+    width: inherit;
 }
 .o_animate_on_scroll {
     animation-play-state: paused;
@@ -3201,5 +3294,16 @@ input[value*="data-oe-translation-source-sha"] {
 
     div.media_iframe_video {
       width: 100%;
+    }
+}
+
+.s_social_media, .s_share {
+    // Draw the focus ring on the icon instead of the link so that it follows
+    // the icon layout.
+    a:focus-visible:has(.fa) {
+        outline: none;
+        .fa {
+            outline: $focus-ring-width solid $focus-ring-color;
+        }
     }
 }

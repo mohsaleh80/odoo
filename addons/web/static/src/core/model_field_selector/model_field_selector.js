@@ -49,7 +49,12 @@ export class ModelFieldSelector extends Component {
         this.keepLast = new KeepLast();
         this.state = useState({ isInvalid: false, displayNames: [] });
         onWillStart(() => this.updateState(this.props));
-        onWillUpdateProps((nextProps) => this.updateState(nextProps));
+        onWillUpdateProps((nextProps) => {
+            const modelPathKeys = ["resModel", "path", "allowEmpty"];
+            if (modelPathKeys.some((key) => this.props[key] !== nextProps[key])) {
+                this.updateState(nextProps);
+            }
+        });
     }
 
     openPopover(currentTarget) {
@@ -62,6 +67,9 @@ export class ModelFieldSelector extends Component {
             path: this.props.path,
             readProperty: this.props.readProperty,
             update: (path, _fieldInfo, debug = false) => {
+                if (!this.popover.isOpen) {
+                    return;
+                }
                 this.newPath = path;
                 if (!debug) {
                     this.updateState({ ...this.props, path }, true);

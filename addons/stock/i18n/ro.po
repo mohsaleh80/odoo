@@ -9,16 +9,16 @@
 # Foldi Robert <foldirobert@nexterp.ro>, 2022
 # Claudia Baisan, 2023
 # Cozmin Candea <office@terrabit.ro>, 2023
-# Dorin Hongu <dhongu@gmail.com>, 2023, 2025.
-# "Tiffany Chang (tic)" <tic@odoo.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
-# Adrian Cocos <adrian.cocos@capps.ai>, 2025.
+# Dorin Hongu <dhongu@gmail.com>, 2023, 2025, 2026.
+# "Tiffany Chang (tic)" <tic@odoo.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# Adrian Cocos <adrian.cocos@capps.ai>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-21 18:35+0000\n"
-"PO-Revision-Date: 2025-11-28 09:08+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/stock/"
 "ro/>\n"
@@ -26,9 +26,9 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=3; plural=n==1 ? 0 : "
-"(n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2;\n"
-"X-Generator: Weblate 5.14.3\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2;\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock
 #. odoo-python
@@ -97,6 +97,16 @@ msgstr ""
 #: code:addons/stock/models/stock_move.py:0
 msgid ""
 "\n"
+"Package: %s"
+msgstr ""
+"\n"
+"Pachet: %s"
+
+#. module: stock
+#. odoo-python
+#: code:addons/stock/models/stock_move.py:0
+msgid ""
+"\n"
 "The quantity done for the product %(product)s doesn't respect the rounding "
 "precision defined on the system.\n"
 "Please change the quantity done or the rounding precision in your settings."
@@ -146,7 +156,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid " - Product: %(product)s, Lot/Serial Number: %(lot)s"
-msgstr " - Produs: %(product)s, Lot/Număr serie: %(lot)s"
+msgstr " - Produs: %(product)s, Număr de lot/serie: %(lot)s"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__cyclic_inventory_frequency
@@ -203,7 +213,7 @@ msgstr "%(name)s Secvență ambalare"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "%(name)s Sequence picking"
-msgstr "%(name)s Secvență ridicare"
+msgstr "%(name)s Secvență de transfer"
 
 #. module: stock
 #. odoo-python
@@ -231,7 +241,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_scrap.py:0
 msgid "%(product)s: Insufficient Quantity To Scrap"
-msgstr "%(product)s: Cantitate insuficientă pentru rebut"
+msgstr "%(product)s: Cantitate insuficientă pentru rebutare"
 
 #. module: stock
 #. odoo-python
@@ -327,7 +337,7 @@ msgstr "'Lot-Serial - %s' % object.name"
 #. module: stock
 #: model:ir.actions.report,print_report_name:stock.action_report_picking_type_label
 msgid "'Operation-type - %s' % object.name"
-msgstr ""
+msgstr "'Tip operațiune - %s' % object.name"
 
 #. module: stock
 #: model:ir.actions.report,print_report_name:stock.action_report_picking_packages
@@ -339,7 +349,7 @@ msgstr "'Pachete - %s' % (object.name)"
 msgid ""
 "'Picking Operations - %s - %s' % (object.partner_id.name or '', object.name)"
 msgstr ""
-"'Operațiuni de ridicare - %s - %s' % (object.partner_id.name or '', "
+"'Operațiuni de transfer - %s - %s' % (object.partner_id.name or '', "
 "object.name)"
 
 #. module: stock
@@ -482,55 +492,12 @@ msgstr "1 Lună"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_orderpoint_snooze__predefined_date__week
 msgid "1 Week"
-msgstr "1 Sătpămână"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
-#: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_aggregated_move_lines
-msgid "1.00"
-msgstr "1.00"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_content
-msgid "12.0"
-msgstr "12.0"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_generic_barcode
-msgid "1234567890"
-msgstr "1234567890"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_lot_label
-msgid "12345678901"
-msgstr "12345678901"
+msgstr "1 săptămână"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__2x7xprice
 msgid "2 x 7 with price"
 msgstr "2 x 7 cu preț"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode
-msgid "2021-09-01"
-msgstr "2021-09-01"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_small
-msgid "2023-01-01"
-msgstr "2023-01-01"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_picking
-msgid "2023-09-24"
-msgstr "2023-09-24"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_content
-#: model_terms:ir.ui.view,arch_db:stock.report_picking
-msgid "3.00"
-msgstr "3.00"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__print_format__4x12
@@ -557,11 +524,6 @@ msgstr "4 x 12 cu preț"
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__product_label_format__4x7xprice
 msgid "4 x 7 with price"
 msgstr "4 x 7 cu preț"
-
-#. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_content
-msgid "54326786758"
-msgstr "54326786758"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -659,22 +621,21 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Bună <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,<"
-"br/><br/>\n"
+"        Bună <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>,"
+"<br/><br/>\n"
 "        Avem plăcerea să vă informăm că comanda dvs. a fost expediată.\n"
-"        <t t-if="
-"\"hasattr(object, 'carrier_tracking_ref') and object.carrier_tracking_ref\">"
-"\n"
+"        <t t-if=\"hasattr(object, 'carrier_tracking_ref') and "
+"object.carrier_tracking_ref\">\n"
 "            Referința dvs. de urmărire este\n"
 "            <strong>\n"
 "            <t t-if=\"object.carrier_tracking_url\">\n"
-"                <t t-set=\"multiple_carrier_tracking\" t-value="
-"\"object.get_multiple_carrier_tracking()\"/>\n"
+"                <t t-set=\"multiple_carrier_tracking\" t-"
+"value=\"object.get_multiple_carrier_tracking()\"/>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
-"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
-"\n"
-"                        <br/><a t-att-href=\"line[1]\" target=\"_blank\" "
-"t-out=\"line[0] or ''\"/>\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-"
+"as=\"line\">\n"
+"                        <br/><a t-att-href=\"line[1]\" target=\"_blank\" t-"
+"out=\"line[0] or ''\"/>\n"
 "                    </t>\n"
 "                </t>\n"
 "                <t t-else=\"\">\n"
@@ -692,9 +653,9 @@ msgstr ""
 "        Vă mulțumim,\n"
 "        <t t-if=\"user.signature\" data-o-mail-quote-container=\"1\">\n"
 "            <br/>\n"
-"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t "
-"t-out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell "
-"Admin</t></div>\n"
+"            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
+"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></"
+"div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
@@ -773,7 +734,7 @@ msgstr "<span class=\"o_stat_text\">Locație</span>"
 #: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_procurement_button
 msgid "<span class=\"o_stat_text\">Lot/Serial Numbers</span>"
-msgstr "<span class=\"o_stat_text\">Numere lot/serie</span>"
+msgstr "<span class=\"o_stat_text\">Numere de lot/serie</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_partner_stock_warnings_form
@@ -872,12 +833,6 @@ msgid "<span class=\"text-muted small\"> On Hand</span>"
 msgstr "<span class=\"text-muted small\"> În stoc</span>"
 
 #. module: stock
-#: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
-#: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_procurement_button
-msgid "<span groups=\"!uom.group_uom\">On Hand</span>"
-msgstr "<span groups=\"!uom.group_uom\">În stoc</span>"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "<span> days</span>"
 msgstr "<span>zile</span>"
@@ -936,8 +891,8 @@ msgstr "<strong>Contact</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
-msgid "<strong>Customer Address</strong>"
-msgstr "<strong>Adresă client</strong>"
+msgid "<strong>Customer</strong>"
+msgstr "<strong>Client</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -948,6 +903,11 @@ msgstr "<strong>Livrate</strong>"
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
 msgid "<strong>Delivery Address:</strong>"
 msgstr "<strong>Adresă de livrare:</strong>"
+
+#. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
+msgid "<strong>Delivery Address</strong>"
+msgstr "<strong>Adresă de livrare</strong>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -1204,7 +1164,7 @@ msgstr "Tip activitate"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_activity
 msgid "Activity view"
-msgstr "Vizualizarea activitaților"
+msgstr "Vizualizarea activităților"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -1215,7 +1175,7 @@ msgstr "Adaugă un produs"
 #: model_terms:ir.actions.act_window,help:stock.action_product_production_lot_form
 #: model_terms:ir.actions.act_window,help:stock.action_production_lot_form
 msgid "Add a lot/serial number"
-msgstr "Adaugă un lot / număr serial"
+msgstr "Adaugă un număr de lot/serie"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_location_form
@@ -1237,8 +1197,8 @@ msgstr "Adăugați o nouă categorie de stocare"
 msgid ""
 "Add an internal note that will be printed on the Picking Operations sheet"
 msgstr ""
-"Adăugați o notă internă pentru ca aceasta să fie tipărite pe documentele de "
-"mișcare de stoc."
+"Adăugați o notă internă care va fi imprimată pe fișa operațiunilor de "
+"transfer"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_config_settings__group_stock_adv_location
@@ -1366,7 +1326,6 @@ msgstr "Toate transferurile"
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/views/search/stock_report_search_panel.xml:0
-#: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
 msgid "All Warehouses"
 msgstr "Toate depozitele"
 
@@ -1410,7 +1369,7 @@ msgstr "Locația Permisă"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__allowed_replenishment_uom_ids
 msgid "Allowed Replenishment Uom"
-msgstr "UM de reînnoire permis"
+msgstr "UM de reaprovizionare permise"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__allowed_route_ids
@@ -1615,7 +1574,7 @@ msgstr "Pachete conținute alocate"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Assigned Moves"
-msgstr "Mișcări asignate"
+msgstr "Mișcări atribuite"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__user_id
@@ -1756,8 +1715,8 @@ msgstr ""
 "Într-un context cu o singură locație de stoc, aceasta include bunuri "
 "depozitate în această locație sau în oricare dintre locațiile sale copii.\n"
 "Într-un context cu un singur depozit, aceasta include bunuri depozitate în "
-"locația de stoc a acestui depozit sau în oricare dintre locațiile sale copii."
-"\n"
+"locația de stoc a acestui depozit sau în oricare dintre locațiile sale "
+"copii.\n"
 "În caz contrar, aceasta include bunuri depozitate în orice locație de stoc "
 "cu tip 'intern'."
 
@@ -1780,28 +1739,28 @@ msgstr "Restanță"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_backorder_confirmation
 msgid "Backorder Confirmation"
-msgstr "Confirmare restanță"
+msgstr "Confirmarea comenzii restante"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_backorder_confirmation_line
 msgid "Backorder Confirmation Line"
-msgstr "Linie Confirmare Restanță"
+msgstr "Linie de confirmare a comenzii restante"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_backorder_confirmation__backorder_confirmation_line_ids
 msgid "Backorder Confirmation Lines"
-msgstr "Linii Confirmare Restanță"
+msgstr "Linii de confirmare a comenzilor restante"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_backorder_confirmation
 msgid "Backorder creation"
-msgstr "Creare restanță"
+msgstr "Crearea comenzii restante"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_picking_tree_backorder
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Backorders"
-msgstr "Restanțe"
+msgstr "Comenzi restante"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__barcode
@@ -1913,7 +1872,7 @@ msgstr ""
 #: model:ir.model.fields,help:stock.field_stock_location__active
 msgid ""
 "By unchecking the active field, you may hide a location without deleting it."
-msgstr "Daca debifați câmpul activ, puteți ascunde o locație fără a o șterge."
+msgstr "Debifând câmpul „Activ”, puteți ascunde o locație fără să o ștergeți."
 
 #. module: stock
 #. odoo-python
@@ -1935,7 +1894,7 @@ msgstr "Vizualizare calendar"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Can't find any customer or supplier location."
-msgstr "Nu a fost găsită o locație client sau furnizor"
+msgstr "Nu a fost găsită o locație client sau furnizor."
 
 #. module: stock
 #. odoo-python
@@ -1950,8 +1909,8 @@ msgid ""
 "Can't move a container having packages in another location (%"
 "(old_location)s) to a different location (%(new_location)s)."
 msgstr ""
-"Nu se poate muta un container care are pachete într-o altă locație "
-"(%(old_location)s) într-o locație diferită (%(new_location)s)."
+"Nu se poate muta un container care are pachete într-o altă locație (%"
+"(old_location)s) într-o locație diferită (%(new_location)s)."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.lot_label_layout_form_picking
@@ -2045,8 +2004,8 @@ msgid ""
 "Changing the Lot/Serial number for move lines with different products is not "
 "allowed."
 msgstr ""
-"Schimbarea numărului de lot/serie pentru linii de mișcare cu produse "
-"diferite nu este permisă."
+"Nu puteți schimba numărul de lot/serie pentru liniile de mișcare aferente "
+"unor produse diferite."
 
 #. module: stock
 #. odoo-python
@@ -2114,6 +2073,11 @@ msgid "Choose Type of Labels To Print"
 msgstr "Alegeți tipul etichetelor de imprimat"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.stock_location_route_form_view
+msgid "Choose Warehouses"
+msgstr "Alege depozitele"
+
+#. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quantity_history__inventory_datetime
 #: model:ir.model.fields,help:stock.field_stock_request_count__inventory_date
 msgid "Choose a date to get the inventory at that date"
@@ -2133,7 +2097,7 @@ msgstr "Alegeți aspectul foii pentru a imprima etichetele lotului"
 #. module: stock
 #: model:ir.model,name:stock.model_product_label_layout
 msgid "Choose the sheet layout to print the labels"
-msgstr "Alegeti aspectul foii pentru a imprima etichetele"
+msgstr "Alegeți aspectul foii pentru a imprima etichetele"
 
 #. module: stock
 #: model:ir.model,name:stock.model_picking_label_type
@@ -2171,7 +2135,7 @@ msgstr "Locația cea mai apropiată"
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__color
 #: model:ir.model.fields,field_description:stock.field_stock_scrap_reason_tag__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: stock
 #: model:ir.model,name:stock.model_res_company
@@ -2331,12 +2295,10 @@ msgid ""
 "delays, or trigger it just-in-time\n"
 "                                ('0 days') to avoid overstocking."
 msgstr ""
-"Configurați orizontul dvs. pentru a declanșa regulile de reaprovizionare mai "
-"devreme pentru a\n"
-"                                obține un avans în reaprovizionare și a \""
-"\"evita întârzierile, sau declanșați-l just-in-time\n"
-"                                ('0 zile') pentru a evita "
-"supraaprovizionarea."
+"Configurați orizontul astfel încât regulile de reaprovizionare să se "
+"declanșeze mai devreme, pentru a începe pregătirile din timp și a evita "
+"întârzierile, sau la momentul potrivit („0 zile”), pentru a evita stocurile "
+"excesive."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -2345,9 +2307,10 @@ msgid ""
 "start on replenishment and avoid delays, or trigger it just-in-time ('0 "
 "days') to avoid overstocking."
 msgstr ""
-"Configurați orizontul dvs. pentru a declanșa regulile de reaprovizionare mai "
-"devreme pentru a obține un avans în reaprovizionare și a evita întârzierile, "
-"sau declanșați-l just-in-time ('0 zile') pentru a evita supraaprovizionarea."
+"Configurați orizontul astfel încât regulile de reaprovizionare să se "
+"declanșeze mai devreme, pentru a începe pregătirile din timp și a evita "
+"întârzierile, sau la momentul potrivit („0 zile”), pentru a evita stocurile "
+"excesive."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.lot_label_layout_form_picking
@@ -2450,32 +2413,32 @@ msgstr "Număr Mișcări Gata"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking
 msgid "Count Picking"
-msgstr "Nr. Ridicare"
+msgstr "Nr. de transferuri"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_backorders
 msgid "Count Picking Backorders"
-msgstr "Nr. Ridicări comenzi în așteptare"
+msgstr "Nr. de transferuri restante"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_draft
 msgid "Count Picking Draft"
-msgstr "Număr Ridicări Ciornă"
+msgstr "Nr. de transferuri în ciornă"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_late
 msgid "Count Picking Late"
-msgstr "Număr Ridicări Întârziate"
+msgstr "Nr. de transferuri întârziate"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_ready
 msgid "Count Picking Ready"
-msgstr "Număr Ridicări Gata"
+msgstr "Nr. de transferuri pregătite"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__count_picking_waiting
 msgid "Count Picking Waiting"
-msgstr "Număr Ridicări În Așteptare"
+msgstr "Nr. de transferuri în așteptare"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.action_report_inventory
@@ -2511,13 +2474,13 @@ msgstr "Țară"
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__create_backorder
 #: model_terms:ir.ui.view,arch_db:stock.view_backorder_confirmation
 msgid "Create Backorder"
-msgstr "Creați restanță"
+msgstr "Crearea comenzii restante"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Create Backorder?"
-msgstr "Creați restanță?"
+msgstr "Creați o comandă restantă?"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -2549,8 +2512,9 @@ msgid ""
 "not\n"
 "                    process the remaining products."
 msgstr ""
-"Creați o restanță dacă vă așteptați să procesați produsele rămase mai \""
-"\"târziu. Nu creați o restanță dacă nu veți procesa produsele rămase."
+"Creați o comandă restantă dacă intenționați să procesați produsele rămase "
+"mai târziu. Nu creați o comandă restantă dacă nu veți procesa produsele "
+"rămase."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_picking_type_action
@@ -2755,7 +2719,7 @@ msgstr "Personalizat"
 #: model:ir.model.fields,field_description:stock.field_product_template__serial_prefix_format
 #: model_terms:ir.ui.view,arch_db:stock.view_template_property_form
 msgid "Custom Lot/Serial"
-msgstr "Lot/Serial personalizat"
+msgstr "Lot/serie personalizat"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__customer
@@ -3145,13 +3109,13 @@ msgstr "Livrați într-un pas"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Deliver in 2 steps (pick + ship)"
-msgstr "Livrare în 2 pași (ridicare + livrare)"
+msgstr "Livrare în 2 pași (pregătire + expediere)"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Deliver in 3 steps (pick + pack + ship)"
-msgstr "Livrare în 3 pași (ridicare + ambalare + livrare)"
+msgstr "Livrare în 3 pași (pregătire + ambalare + expediere)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
@@ -3287,12 +3251,12 @@ msgstr "Descriere"
 #: model:ir.model.fields,field_description:stock.field_stock_move__description_picking
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__description_picking
 msgid "Description Of Picking"
-msgstr "Descrierea ridicării"
+msgstr "Descrierea transferului"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__description_picking_manual
 msgid "Description Picking Manual"
-msgstr "Descrierea ridicării manuale"
+msgstr "Descriere manuală a transferului"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_template_property_form
@@ -3319,7 +3283,7 @@ msgstr "Descriere pentru comenzile de livrare"
 #: model:ir.model.fields,field_description:stock.field_product_product__description_picking
 #: model:ir.model.fields,field_description:stock.field_product_template__description_picking
 msgid "Description on Picking"
-msgstr "Descriere pentru ridicări"
+msgstr "Descriere pentru transfer"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__description_pickingin
@@ -3516,7 +3480,7 @@ msgstr "Afișare lot de import"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__group_lot_on_delivery_slip
 msgid "Display Lots & Serial Numbers on Delivery Slips"
-msgstr "Afișați loturi și numere de serie în livrare"
+msgstr "Afișați loturile și numerele de serie pe borderourile de livrare"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_barcode_rule__display_name
@@ -3607,7 +3571,7 @@ msgstr "Cutie de unică folosință"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_scrap_form_view
 msgid "Do you confirm you want to scrap"
-msgstr "Confirmați că doriți să renunțați"
+msgstr "Confirmați că doriți să declarați drept rebut"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -3803,15 +3767,17 @@ msgid ""
 "            location to the Stock location. Each report can be performed on\n"
 "            physical, partner or virtual locations."
 msgstr ""
-"Fiecare operațiune de stocare din Odoo mută produsele de la o locație la "
-"alta. De exemplu, dacă primiți produse de la un furnizor, Odoo va muta "
-"produsele din locația furnizorului în locația Stoc. Fiecare raport poate fi "
-"efectuat pe locații fizice, partenere sau virtuale."
+"Fiecare operațiune de stoc din Odoo mută produsele dintr-o\n"
+"            locație în alta. De exemplu, dacă primiți produse\n"
+"            de la un furnizor, Odoo le mută din locația furnizorului în\n"
+"            locația Stoc. Fiecare raport poate fi întocmit pentru locații "
+"fizice,\n"
+"            ale partenerilor sau virtuale."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.exception_on_picking
 msgid "Exception(s) occurred on the picking"
-msgstr "Excepție survenită la mișcare stoc"
+msgstr "Excepție survenită la transferul de stoc"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.exception_on_picking
@@ -3855,7 +3821,7 @@ msgstr "FIFO, LIFO..."
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__is_favorite
 msgid "Favorite"
-msgstr "Favorite"
+msgstr "Favorit"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__favorite_user_ids
@@ -3928,7 +3894,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:stock.field_stock_lot__activity_type_icon
 #: model:ir.model.fields,help:stock.field_stock_picking__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__removal_strategy_id
@@ -4001,7 +3967,7 @@ msgstr "Livrări estimate"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__forecast_expected_date
 msgid "Forecasted Expected date"
-msgstr "Data estimată estimată"
+msgstr "Data estimată prognozată"
 
 #. module: stock
 #. odoo-javascript
@@ -4109,6 +4075,7 @@ msgid "Full Package Name"
 msgstr "Nume pachet complet"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Future Activities"
 msgstr "Activități viitoare"
@@ -4233,7 +4200,7 @@ msgstr "Are mesaj"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__has_scrap_move
 msgid "Has Scrap Moves"
-msgstr "Are mișcări rebuturi"
+msgstr "Are mișcări de rebut"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__has_tracking
@@ -4260,7 +4227,7 @@ msgstr "Înălțime"
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_package_type_positive_height
 msgid "Height must be positive"
-msgstr "Înălțimea trebuie sa fie pozitivă"
+msgstr "Înălțimea trebuie să fie pozitivă"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snoozed_until
@@ -4437,8 +4404,8 @@ msgid ""
 "If the UoM of a lot is not 'units', the lot will be considered as a unit and "
 "only one label will be printed for this lot."
 msgstr ""
-"Dacă UoM-ul unui lot nu este 'unități', lotul va fi considerat ca o unitate "
-"și doar o etichetă va fi imprimată pentru acest lot."
+"Dacă unitatea de măsură a unui lot nu este „unități”, lotul va fi considerat "
+"o unitate și se va tipări o singură etichetă pentru acesta."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__active
@@ -4446,8 +4413,8 @@ msgid ""
 "If the active field is set to False, it will allow you to hide the "
 "orderpoint without removing it."
 msgstr ""
-"Daca campul activ este setat pe Fals, va va permite sa ascundeti punctul de "
-"comanda fara sa-l stergeti."
+"Dacă câmpul activ este setat pe Fals, vă permite să ascundeți punctul de "
+"comandă fără să-l ștergeți."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_route__active
@@ -4455,13 +4422,13 @@ msgid ""
 "If the active field is set to False, it will allow you to hide the route "
 "without removing it."
 msgstr ""
-"Daca campul activ este setat pe Fals, va va permite sa ascundeti fisa "
-"tehnologica fara sa o stergeti."
+"Dacă câmpul activ este setat pe Fals, vă permite să ascundeți ruta fără să o "
+"ștergeți."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_storage_category__allow_new_product__empty
 msgid "If the location is empty"
-msgstr "Dacă locație este goală."
+msgstr "Dacă locație este goală"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__sn_duplicated
@@ -4480,7 +4447,7 @@ msgid ""
 "of a picking when it is validated."
 msgstr ""
 "Dacă această casetă este bifată, Odoo va tipări automat borderoul de livrare "
-"al unei ridicări când aceasta este validată."
+"al unui transfer la validarea acestuia."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_lot_labels
@@ -4488,8 +4455,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically print the lot/SN labels "
 "of a picking when it is validated."
 msgstr ""
-"Dacă această casetă este bifată, Odoo va tipări automat etichetele lotului/"
-"SN ale uneri ridicări când aceasta este validată."
+"Dacă această casetă este bifată, Odoo va tipări automat etichetele pentru "
+"loturi și numere de serie ale unui transfer la validarea acestuia."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_package_label
@@ -4497,8 +4464,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically print the package label "
 "when \"Put in Pack\" button is used."
 msgstr ""
-"Dacă această casetă este bifată, Odoo va tipări automat etichetele "
-"pachetului când butonul \"Puneți în Pachet\" este apăsat."
+"Dacă această casetă este bifată, Odoo va tipări automat eticheta pachetului "
+"la apăsarea butonului „Puneți în pachet”."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_packages
@@ -4506,8 +4473,9 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically print the packages and "
 "their contents of a picking when it is validated."
 msgstr ""
-"Dacă această casetă este bifată, Odoo va tipări automat pachetele și "
-"conţinutul acestora ale unei ridicări când aceasta este validată."
+"Dacă această casetă este bifată, Odoo va tipări automat etichetele "
+"pachetelor și ale conținutului acestora pentru un transfer la validarea "
+"acestuia."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_product_labels
@@ -4516,7 +4484,7 @@ msgid ""
 "of a picking when it is validated."
 msgstr ""
 "Dacă această casetă este bifată, Odoo va tipări automat etichetele "
-"produsului ale unei ridicări când aceasta este validată."
+"produselor pentru un transfer la validarea acestuia."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_reception_report_labels
@@ -4525,7 +4493,7 @@ msgid ""
 "report labels of a picking when it is validated."
 msgstr ""
 "Dacă această casetă este bifată, Odoo va tipări automat etichetele "
-"raportului de recepție ale unei ridicări atunci când aceasta este validată."
+"raportului de recepție pentru un transfer la validarea acestuia."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_reception_report
@@ -4533,8 +4501,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically print the reception "
 "report of a picking when it is validated and has assigned moves."
 msgstr ""
-"Dacă această casetă este bifată, Odoo va tipări automat raportul de primire "
-"al unei ridicări când aceasta este validată și are mișcări atribuite."
+"Dacă această casetă este bifată, Odoo va tipări automat raportul de recepție "
+"al unui transfer la validarea acestuia, dacă are mișcări alocate."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_print_return_slip
@@ -4543,7 +4511,7 @@ msgid ""
 "a picking when it is validated."
 msgstr ""
 "Dacă această casetă este bifată, Odoo va tipări automat borderoul de retur "
-"al unei ridicări când aceasta este validată."
+"al unui transfer la validarea acestuia."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__auto_show_reception_report
@@ -4551,8 +4519,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically show the reception "
 "report (if there are moves to allocate to) when validating."
 msgstr ""
-"Dacă această casetă de selectare este bifată, Odoo va afișa automat raportul "
-"de primire (dacă există mișcări de alocare) la validare."
+"Dacă această casetă este bifată, Odoo va afișa automat raportul de recepție "
+"la validare, dacă există mișcări de alocat."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__show_operations
@@ -4563,9 +4531,10 @@ msgid ""
 "operations. If not, the picking lines will represent an aggregate of "
 "detailed stock operations."
 msgstr ""
-"Dacă este bifată această căsuță, liniile de ridicare vor reprezenta "
-"operațiunile detaliate ale stocurilor. În caz contrar, liniile din ridicare "
-"vor reprezenta o agregare de operațiuni detaliate ale stocurilor."
+"Dacă această casetă este bifată, liniile transferului reprezintă "
+"operațiunile detaliate de gestiune a stocului. În caz contrar, liniile "
+"transferului reprezintă o grupare a operațiunilor detaliate de gestiune a "
+"stocului."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__picking_type_use_create_lots
@@ -4598,8 +4567,8 @@ msgid ""
 "If this picking was created as a return of another picking, this field links "
 "to the original picking."
 msgstr ""
-"Dacă această ridicare a fost creată ca retur al altei ridicări, acest câmp "
-"se referă la ridicarea inițială."
+"Dacă acest transfer a fost creat ca retur al altui transfer, câmpul face "
+"legătura cu transferul inițial."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__backorder_id
@@ -4607,8 +4576,8 @@ msgid ""
 "If this shipment was split, then this field links to the shipment which "
 "contains the already processed part."
 msgstr ""
-"Daca acest transport a fost impartit, atunci acest camp se refera la "
-"transportul care contine partea care a fost deja procesata."
+"Dacă această expediere a fost împărțită, acest câmp indică expedierea care "
+"conține partea deja procesată."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__picking_type_entire_packs
@@ -4686,7 +4655,7 @@ msgstr ""
 "În cazul unui flux de ieșire, validați transferul înainte de această dată "
 "pentru a putea livra la data promisă clientului.\n"
 "În cazul unui flux de intrare, validați transferul înainte de această dată "
-"pentru a avea aceste produse în stoc la data promisă de furnizor."
+"pentru a avea aceste produse în stoc la data promisă de furnizor"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.package_history_search_view
@@ -4855,8 +4824,8 @@ msgid ""
 "Internal instructions for the partner or its parent company as set by the "
 "user."
 msgstr ""
-"Instrucțiuni interne pentru partener sau compania sa mamă, așa cum sunt "
-"stabilite de utilizator."
+"Instrucțiuni interne pentru partener sau compania-mamă a acestuia, stabilite "
+"de utilizator."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__child_internal_location_ids
@@ -4875,8 +4844,8 @@ msgid ""
 "Internal reference number in case it differs from the manufacturer's lot/"
 "serial number"
 msgstr ""
-"Număr intern de referință în cazul în care acesta diferă de lotul / numărul "
-"de serie al producătorului"
+"Număr intern de referință, dacă diferă de numărul de lot/serie al "
+"producătorului"
 
 #. module: stock
 #. odoo-python
@@ -5360,6 +5329,7 @@ msgid "Late"
 msgstr "Întârziat"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Late Activities"
 msgstr "Activități întârziate"
@@ -5439,7 +5409,7 @@ msgstr "Lungime"
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_package_type_positive_length
 msgid "Length must be positive"
-msgstr "Lungimea trebuie sa fie pozitivă"
+msgstr "Lungimea trebuie să fie pozitivă"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__length_uom_name
@@ -5601,14 +5571,14 @@ msgstr "Lot/SN:"
 #: model:ir.model,name:stock.model_stock_lot
 #: model:ir.model.fields,field_description:stock.field_stock_scrap__lot_id
 msgid "Lot/Serial"
-msgstr "Lot/Serial"
+msgstr "Lot/serie"
 
 #. module: stock
 #. odoo-javascript
 #: code:addons/stock/static/src/client_actions/stock_traceability_report_backend.xml:0
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_body_print
 msgid "Lot/Serial #"
-msgstr "Lot/Serie #"
+msgstr "Lot/serie #"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__name
@@ -5622,49 +5592,49 @@ msgstr "Lot/Serie #"
 #: model_terms:ir.ui.view,arch_db:stock.stock_move_line_view_search
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_line_operation_tree
 msgid "Lot/Serial Number"
-msgstr "Lot/Număr Serial"
+msgstr "Număr de lot/serie"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.action_report_lot_label
 msgid "Lot/Serial Number (PDF)"
-msgstr "Lot/Serie Nr. (PDF)"
+msgstr "Număr de lot/serie (PDF)"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.label_lot_template
 msgid "Lot/Serial Number (ZPL)"
-msgstr "Lot/Serie Nr. (ZPL)"
+msgstr "Număr de lot/serie (ZPL)"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__lot_name
 msgid "Lot/Serial Number Name"
-msgstr "Lot/Serie Nr. Nume"
+msgstr "Denumirea lotului/seriei"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_lot.py:0
 msgid "Lot/Serial Number Relocated"
-msgstr "Lot/Număr Serial Relocat"
+msgstr "Număr de lot/serie mutat"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.message_body
 msgid "Lot/Serial:"
-msgstr "Lot/Serie:"
+msgstr "Lot/serie:"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__group_stock_production_lot
 msgid "Lots & Serial Numbers"
-msgstr "Loturi & Numere seriale"
+msgstr "Loturi și numere de serie"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Lots & Serial numbers will appear on the delivery slip"
-msgstr "Loturile & numerele de serie vor apărea pe borderoul de livrare"
+msgstr "Loturile și numerele de serie vor apărea pe borderoul de livrare"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_production_lot_form
 #: model:ir.ui.menu,name:stock.menu_action_production_lot_form
 msgid "Lots / Serial Numbers"
-msgstr "Loturi / Numere seriale"
+msgstr "Loturi și numere de serie"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__lots_visible
@@ -5716,7 +5686,7 @@ msgstr "Gestionare proprietari stoc (gestionari)"
 #. module: stock
 #: model:res.groups,name:stock.group_production_lot
 msgid "Manage Lots / Serial Numbers"
-msgstr "Gestionare Loturi / Numere seriale"
+msgstr "Gestionarea loturilor și a numerelor de serie"
 
 #. module: stock
 #: model:res.groups,name:stock.group_stock_multi_locations
@@ -5824,7 +5794,7 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__max_weight
 msgid "Maximum weight shippable in this packaging"
-msgstr "Greutate paximă livrabilă în acest ambalaj"
+msgstr "Greutatea maximă care poate fi expediată în acest ambalaj"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__annual_inventory_month__5
@@ -5847,7 +5817,7 @@ msgstr "Eroare livrare mesaj"
 #: model:ir.model.fields,field_description:stock.field_res_partner__picking_warn_msg
 #: model:ir.model.fields,field_description:stock.field_res_users__picking_warn_msg
 msgid "Message for Stock Picking"
-msgstr "Mesaj pentru Ridicarea stocului"
+msgstr "Mesaj pentru transferul de stoc"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__message_ids
@@ -5908,7 +5878,7 @@ msgstr "Data mișcării"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_operations
 msgid "Move Detail"
-msgstr "Detaii Mutare"
+msgstr "Detalii mutare"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__picking_type_entire_packs
@@ -6005,6 +5975,7 @@ msgid "Multiple destinations"
 msgstr "Destinații multiple"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "My Activities"
 msgstr "Activitățile mele"
@@ -6132,7 +6103,7 @@ msgstr "Sumarul următoarei activități"
 #: model:ir.model.fields,field_description:stock.field_stock_lot__activity_type_id
 #: model:ir.model.fields,field_description:stock.field_stock_picking__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__next_inventory_date
@@ -6180,7 +6151,7 @@ msgstr "Niciun %s selectat sau o comandă de livrare selectată"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_backorder_confirmation
 msgid "No Backorder"
-msgstr "Fără restanță"
+msgstr "Fără comandă restantă"
 
 #. module: stock
 #. odoo-javascript
@@ -6219,7 +6190,7 @@ msgstr "Nu sunt permise cantități negative"
 #. odoo-javascript
 #: code:addons/stock/static/src/client_actions/stock_traceability_report_backend.xml:0
 msgid "No operation made on this lot."
-msgstr "Nicio operație facută la acest lot."
+msgstr "Nicio operațiune efectuată pentru acest lot."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_get_picking_type_operations
@@ -6230,7 +6201,9 @@ msgstr "Nu s-au găsit operații. Să creăm un transfer!"
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "No product found to generate Serials/Lots for."
-msgstr "Nu s-a găsit niciun produs pentru a i se genera Numere seriale/Loturi."
+msgstr ""
+"Nu a fost găsit niciun produs pentru generarea numerelor de serie sau a "
+"loturilor."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.product_template_action_product
@@ -6334,7 +6307,7 @@ msgstr "Note"
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Nothing to check the availability for."
-msgstr "Nu trebuie făcută verificarea disponibilități."
+msgstr "Nu există mișcări a căror disponibilitate să poată fi verificată."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__annual_inventory_month__11
@@ -6352,12 +6325,12 @@ msgstr "Număr de acțiuni"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Number of SN"
-msgstr "Poziții de numere seriale"
+msgstr "Număr de numere de serie"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__next_serial_count
 msgid "Number of SN/Lots"
-msgstr "Număr de serii/loturi"
+msgstr "Număr de numere de serie/loturi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_lot__message_has_error_counter
@@ -6429,7 +6402,9 @@ msgstr "Scaun de Birou"
 #: code:addons/stock/static/src/stock_forecasted/forecasted_header.xml:0
 #: model:ir.model.fields,field_description:stock.field_stock_quant__on_hand
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__qty_on_hand
+#: model_terms:ir.ui.view,arch_db:stock.product_form_view_procurement_button
 #: model_terms:ir.ui.view,arch_db:stock.product_product_stock_tree
+#: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_procurement_button
 #: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_product_template_tree
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_product_tree
@@ -6546,7 +6521,7 @@ msgid ""
 "Optimize your transfers by grouping operations together and assigning jobs "
 "to workers"
 msgstr ""
-"Optimizati transferurile grupând operațiunile și atribuind sarcini "
+"Optimizați transferurile grupând operațiunile și repartizând sarcini "
 "lucrătorilor"
 
 #. module: stock
@@ -6626,7 +6601,7 @@ msgstr "Frecvența de comandare: La cerere"
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__orderpoint_ids
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__orderpoint_id
 msgid "Orderpoint"
-msgstr "Orderpoint"
+msgstr "Punct de comandă"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -6689,13 +6664,13 @@ msgid ""
 "My Company (Chicago) will be authorized to suspend any provision of services "
 "without prior warning in the event of late payment."
 msgstr ""
-"Facturile noastre sunt plătibile în termen de 21 de zile lucrătoare, cu "
-"excepția cazului în care pe factura sau pe comandă este indicat alt termen "
-"de plată. În cazul în care plata nu este efectuată la data scadentă, "
-"Compania noastră (Chicago) își rezervă dreptul de a solicita o plată de "
-"dobândă fixă în valoare de 10% din suma restantă. Compania noastră (Chicago) "
-"va fi autorizată să suspende orice furnizare de servicii fără avertizare în "
-"cazul platii întârziate."
+"Facturile noastre trebuie achitate în termen de 21 de zile lucrătoare, cu "
+"excepția cazului în care pe factură sau pe comandă este indicat un alt "
+"termen de plată. Dacă plata nu este efectuată până la scadență, Compania Mea "
+"(Chicago) își rezervă dreptul de a solicita plata unei dobânzi fixe, în "
+"cuantum de 10% din suma restantă. În caz de întârziere la plată, Compania "
+"Mea (Chicago) va avea dreptul să suspende furnizarea oricăror servicii fără "
+"notificare prealabilă."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__out_type_id
@@ -6812,6 +6787,7 @@ msgstr "Tip ambalare"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_delivery_document
 #: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_aggregated_move_lines
+#: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_has_serial_move_line
 msgid "Pack of 6"
 msgstr "Pachet de 6"
 
@@ -7138,7 +7114,7 @@ msgstr "Ridică de la"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__pick_type_id
 msgid "Pick Type"
-msgstr "Tip ridicare"
+msgstr "Tip de transfer"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_warehouse__delivery_steps__pick_ship
@@ -7162,42 +7138,42 @@ msgstr "Pregătit"
 #: model:ir.model.fields,field_description:stock.field_stock_scrap__picking_id
 #: model_terms:ir.ui.view,arch_db:stock.view_move_search
 msgid "Picking"
-msgstr "Ridicare"
+msgstr "Transfer"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__picking_warning_text
 msgid "Picking Instructions"
-msgstr "Instrucțiuni de ridicare"
+msgstr "Instrucțiuni de transfer"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Picking Lists"
-msgstr "Liste ridicare"
+msgstr "Liste de transferuri"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.action_report_picking
 msgid "Picking Operations"
-msgstr "Operații ridicare"
+msgstr "Operațiuni de transfer"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__picking_properties_definition
 msgid "Picking Properties"
-msgstr "Proprietăți Ridicare"
+msgstr "Proprietăți transfer"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_picking_type
 msgid "Picking Type"
-msgstr "Tip ridicare"
+msgstr "Tip de transfer"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_rule__picking_type_code_domain
 msgid "Picking Type Code Domain"
-msgstr "Cod Domeniu Tip ridicare"
+msgstr "Domeniul codului tipului de transfer"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Picking list"
-msgstr "Listă ridicare"
+msgstr "Listă de transfer"
 
 #. module: stock
 #. odoo-javascript
@@ -7209,7 +7185,8 @@ msgstr "Problemă de planificare"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Please contact your administrator to configure your warehouse."
-msgstr "Vă rugăm să contactați administratorul pentru a vă configura depozitul."
+msgstr ""
+"Vă rugăm să contactați administratorul pentru a vă configura depozitul."
 
 #. module: stock
 #. odoo-python
@@ -7425,6 +7402,7 @@ msgstr "Categorii de produse"
 
 #. module: stock
 #: model:ir.model,name:stock.model_product_category
+#: model:ir.model.fields,field_description:stock.field_stock_move__product_category_id
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__product_category_name
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__category_id
 #: model:ir.model.fields,field_description:stock.field_stock_quant__product_categ_id
@@ -7473,12 +7451,14 @@ msgstr "Mișcări de produs (linie mișcare stoc)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "Cantitatea produsului confirmată"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "Cantitate produs actualizat"
 
@@ -7503,7 +7483,7 @@ msgstr "Mixin reaprovizionare produs"
 #: model:ir.actions.report,name:stock.action_report_stock_rule
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_rules_report
 msgid "Product Routes Report"
-msgstr "Raport rute produi"
+msgstr "Raportul rutelor produselor"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__product_tmpl_id
@@ -7558,8 +7538,8 @@ msgid ""
 "Product this lot/serial number contains. You cannot change it anymore if it "
 "has already been moved."
 msgstr ""
-"Produsul conține acest lot / număr de serie. Nu îl mai puteți schimba dacă a "
-"fost deja mutat."
+"Produsul aferent acestui lot/număr de serie. Nu îl mai puteți schimba după "
+"ce a fost mutat."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__product_uom_name
@@ -7760,14 +7740,17 @@ msgstr "Poziții de stoc"
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "Quant's creation is restricted, you can't do this operation."
-msgstr "Creare Poziții de stoc restricționată, nu puteți face această operație"
+msgstr ""
+"Crearea pozițiilor de stoc este restricționată, nu puteți efectua această "
+"operație."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "Quant's editing is restricted, you can't do this operation."
 msgstr ""
-"Modificare Poziții de stoc restricționată, nu puteți face această operație"
+"Editarea pozițiilor de stoc este restricționată, nu puteți efectua această "
+"operație."
 
 #. module: stock
 #. odoo-python
@@ -7854,7 +7837,7 @@ msgstr "Cantitatea a fost mutată de la ultima verificare"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__quantity_product_uom
 msgid "Quantity in Product UoM"
-msgstr "Cantitate UoM produs"
+msgstr "Cantitate în UM-ul produsului"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__availability
@@ -7916,8 +7899,8 @@ msgid ""
 "Quantity of products in this quant, in the default unit of measure of the "
 "product"
 msgstr ""
-"Cantitatea de produs din acestă poziție de stoc în unitatea de măsură a "
-"produsului."
+"Cantitatea de produse din această poziție de stoc, în unitatea de măsură "
+"implicită a produsului"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__reserved_quantity
@@ -8183,7 +8166,7 @@ msgstr "Relocați stocul"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Remaining parts of picking partially processed"
-msgstr "Părțile rămase de cules parțial prelucrate"
+msgstr "Cantități rămase din transferul procesat parțial"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_removal
@@ -8351,7 +8334,7 @@ msgstr "Solicită inventarierea"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Request your vendors to deliver to your customers"
-msgstr "Solicitați furnizorilor să livreze clienților dvs."
+msgstr "Solicitați furnizorilor să livreze către clienții dumneavoastră"
 
 #. module: stock
 #: model:res.groups,name:stock.group_stock_sign_delivery
@@ -8440,7 +8423,7 @@ msgstr "Reaprovizionare din"
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_info__warehouseinfo_ids
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__resupply_route_ids
 msgid "Resupply Routes"
-msgstr "Rute reapovizionare"
+msgstr "Rute de reaprovizionare"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.act_stock_return_picking
@@ -8457,12 +8440,12 @@ msgstr "Retur toate"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_return_picking
 msgid "Return Picking"
-msgstr "Retur Ridicare"
+msgstr "Transfer de retur"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_return_picking_line
 msgid "Return Picking Line"
-msgstr "Linie Ridicare Retur"
+msgstr "Linie de transfer de retur"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -8483,7 +8466,7 @@ msgstr "Retur al"
 #. odoo-python
 #: code:addons/stock/wizard/stock_picking_return.py:0
 msgid "Return of %(picking_name)s"
-msgstr "Retur al %(picking_name)s"
+msgstr "Retur pentru transferul %(picking_name)s"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.return_label_report
@@ -8494,7 +8477,7 @@ msgstr "Borderou de returnare"
 #. odoo-python
 #: code:addons/stock/wizard/stock_picking_return.py:0
 msgid "Returned Picking"
-msgstr "Ridicare Returnata"
+msgstr "Transfer returnat"
 
 #. module: stock
 #. odoo-python
@@ -8502,7 +8485,7 @@ msgstr "Ridicare Returnata"
 #: model:ir.model.fields,field_description:stock.field_stock_picking__return_ids
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Returns"
-msgstr "Se intoarce"
+msgstr "Retururi"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -8704,6 +8687,11 @@ msgid "Sample data"
 msgstr "Eșantion de date"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
+msgid "Save"
+msgstr "Salvează"
+
+#. module: stock
 #. odoo-python
 #: code:addons/stock/models/product.py:0
 msgid "Save the product form before updating the Quantity On Hand."
@@ -8775,19 +8763,19 @@ msgstr "Rebut"
 #: model:ir.model.fields,field_description:stock.field_stock_scrap__scrap_location_id
 #: model_terms:ir.ui.view,arch_db:stock.stock_scrap_search_view
 msgid "Scrap Location"
-msgstr "Locație rebuturi"
+msgstr "Locație pentru rebuturi"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_stock_scrap
 msgid "Scrap Orders"
-msgstr "Declarare rebut"
+msgstr "Comenzi de rebut"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 #: model_terms:ir.ui.view,arch_db:stock.stock_scrap_form_view2
 msgid "Scrap Products"
-msgstr "Produse rebutate"
+msgstr "Rebutați produsele"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_scrap__scrap_reason_tag_ids
@@ -8797,7 +8785,7 @@ msgstr "Motivul rebutului"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_scrap_reason_tag
 msgid "Scrap Reason Tag"
-msgstr "Etichetă motiv rebut"
+msgstr "Etichetă pentru motivul rebutului"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__scrap_id
@@ -8808,7 +8796,7 @@ msgstr "Operațiune de rebut"
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_stock_scrap
 msgid "Scrap products"
-msgstr "Produse Rebut"
+msgstr "Produse rebutate"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_stock_scrap
@@ -8817,9 +8805,8 @@ msgid ""
 "                end up in a scrap location that can be used for reporting "
 "purpose."
 msgstr ""
-"Prin declararea de rebut a unui produs acesta sa va elimina din stoc. "
-"Produsul va ajunge la final într-o locație de rebuturi care poate fi "
-"utilizată în scopuri de raportare."
+"Rebutarea unui produs îl elimină din stoc. Produsul ajunge într-o locație "
+"pentru rebuturi, care poate fi folosită în scopuri de raportare."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -8839,7 +8826,7 @@ msgstr "Caută referință"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_scrap_search_view
 msgid "Search Scrap"
-msgstr "Caută rebut"
+msgstr "Caută rebuturi"
 
 #. module: stock
 #. odoo-python
@@ -8878,8 +8865,8 @@ msgid ""
 "Selected storage category does not exist in the 'store to' location or any "
 "of its sublocations"
 msgstr ""
-"Categoria de stocare selectată nu există în locația 'stocați la' sau în "
-"nicio sublocație a acesteia"
+"Categoria de depozitare selectată nu există în locația de destinație sau în "
+"niciuna dintre sublocațiile acesteia"
 
 #. module: stock
 #. odoo-python
@@ -8898,6 +8885,8 @@ msgstr ""
 msgid ""
 "Send an automatic confirmation Text Message when Delivery Orders are done"
 msgstr ""
+"Trimiteți un mesaj text automat de confirmare atunci când comenzile de "
+"livrare sunt finalizate"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -9056,7 +9045,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Set expiration dates on lots & serial numbers"
-msgstr "Setați date de expirare pe loturi & numere de serie"
+msgstr "Setați datele de expirare pentru loturi și numere de serie"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -9185,7 +9174,7 @@ msgstr "Afișare Loturi Text"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__show_next_pickings
 msgid "Show Next Pickings"
-msgstr "Afișează următoarele ridicări"
+msgstr "Afișează transferurile următoare"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__show_on_hand_qty_status_button
@@ -9201,7 +9190,7 @@ msgstr "Afișează operațiunea în prezentare generală"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__show_picking_type
 msgid "Show Picking Type"
-msgstr "Arată tipul ridicării"
+msgstr "Afișează tipul de transfer"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__show_qty_update_button
@@ -9270,7 +9259,7 @@ msgstr "Semnătură"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Signed"
-msgstr "Semnat."
+msgstr "Semnat"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_type_form
@@ -9422,8 +9411,8 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
+"Întârziată: termenul scadent a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
 "Planificate: activități viitoare."
 
 #. module: stock
@@ -9505,7 +9494,7 @@ msgstr "Istoricul pachetului de stoc"
 #: model:ir.model.fields,field_description:stock.field_product_product__stock_quant_ids
 #: model_terms:ir.ui.view,arch_db:stock.stock_quant_view_graph
 msgid "Stock Quant"
-msgstr "Cantintate Stoc"
+msgstr "Cantitate în stoc"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_quantity_history
@@ -9552,12 +9541,12 @@ msgstr "Regulă stoc"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_stock_rules_report
 msgid "Stock Rules Report"
-msgstr "Raport Reguli Stoc"
+msgstr "Raportul regulilor de stoc"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_rules_report
 msgid "Stock Rules report"
-msgstr "Stock Rules Report"
+msgstr "Raportul regulilor de stoc"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_company__stock_text_confirmation
@@ -9681,8 +9670,8 @@ msgid ""
 "Store and retrieve information regarding every Lot/Serial Number (condition, "
 "product info, ...)."
 msgstr ""
-"Stocați și regăsiți informații despre fiecare lot/număr de serie (stare, "
-"informații produs etc.)."
+"Stocați și regăsiți informații despre fiecare lot/serie (stare, informații "
+"despre produs etc.)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_config_settings__group_stock_multi_locations
@@ -9697,12 +9686,12 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
 msgid "Store to"
-msgstr "Stochează la"
+msgstr "Depozitare în"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__location_out_id
 msgid "Store to sublocation"
-msgstr "Stocare în sublocația"
+msgstr "Depozitare în sublocație"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_putaway_rule__sublocation
@@ -9823,7 +9812,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_quant.py:0
 msgid "The Lot/Serial number (%s) is linked to another product."
-msgstr "Numărul de lot/serie (%s) este asociat cu alt produs."
+msgstr "Numărul de lot/serie (%s) este asociat altui produs."
 
 #. module: stock
 #. odoo-python
@@ -9856,7 +9845,7 @@ msgstr "Data efectivă când transferul a fost procesat."
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "The backorder %s has been created."
-msgstr "În urma comenzii %s a fost creată o comandă nouă."
+msgstr "Comanda restantă %s a fost creată."
 
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_location_barcode_company_uniq
@@ -9886,7 +9875,7 @@ msgid ""
 "The following combinations contain duplicates:\n"
 "%(error_lines)s"
 msgstr ""
-"Combinarea dintre lot/număr de serie și produs trebuie să fie unică în "
+"Combinația dintre numărul de lot/serie și produs trebuie să fie unică în "
 "cadrul unei companii, inclusiv când nu este definită nicio companie.\n"
 "Următoarele combinații conțin duplicate:\n"
 "%(error_lines)s"
@@ -10029,8 +10018,8 @@ msgid ""
 "The procurement quantity will be rounded up to a multiple of this unit/"
 "packaging. If it is not set, it is not rounded."
 msgstr ""
-"Cantitatea de aprovizionare va fi rotunjită la un multiplu al acestei unităț"
-"i/ambalaj. Dacă nu este setat, nu este rotunjit."
+"Cantitatea de aprovizionare va fi rotunjită la un multiplu al acestei "
+"unități/ambalaj. Dacă nu este setat, nu este rotunjit."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -10188,7 +10177,9 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__name
 msgid "This field will fill the packing origin and the name of its moves"
-msgstr "Acest câmp va completa cu originea ridicării și numele de mișcari sale"
+msgstr ""
+"Acest câmp completează originea transferului și denumirea mișcărilor de stoc "
+"asociate"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__default_location_dest_id
@@ -10224,10 +10215,10 @@ msgid ""
 "quantity does not generate a backorder.Changing this quantity on assigned "
 "moves affects the product reservation, and should be done with care."
 msgstr ""
-"Aceasta este cantitatea de produs care este planificată să fie mutată. "
-"Scăzând cantitatea acestuia nu generează o restanță. Schimbarea acestei "
-"cantități pentru mutări atribuite afectează rezervarea produsului, și ar "
-"trebuie făcută cu grijă."
+"Aceasta este cantitatea de produs planificată pentru mutare. Reducerea "
+"acestei cantități nu generează o comandă restantă. Modificarea cantității în "
+"cazul mișcărilor alocate afectează rezervarea produsului și trebuie făcută "
+"cu atenție."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_location__child_internal_location_ids
@@ -10236,7 +10227,7 @@ msgid ""
 "type=Internal."
 msgstr ""
 "Această locație (dacă este internă) și toți descendenții săi sunt filtrați "
-"după tip=Intern"
+"după tip=Intern."
 
 #. module: stock
 #. odoo-python
@@ -10252,8 +10243,7 @@ msgstr ""
 #: code:addons/stock/models/stock_move_line.py:0
 msgid ""
 "This lot %(lot_name)s is incompatible with this product %(product_name)s"
-msgstr ""
-"Acest lot %(lot_name)seste incompatibil cu acest produs %(product_name)s"
+msgstr "Lotul %(lot_name)s este incompatibil cu produsul %(product_name)s"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_move_action
@@ -10378,8 +10368,8 @@ msgid ""
 "This stock location will be used, instead of the default one, as the source "
 "location for stock moves generated by manufacturing orders."
 msgstr ""
-"Aceasta locația a stocului va fi folosita, în locul celei implicite, drept "
-"locația sursa pentru mutările stocului generate de comenzile de producție."
+"Această locație de stoc va fi utilizată, în locul celei implicite, ca "
+"locație sursă pentru mișcările de stoc generate de comenzile de producție."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__property_stock_inventory
@@ -10388,9 +10378,9 @@ msgid ""
 "This stock location will be used, instead of the default one, as the source "
 "location for stock moves generated when you do an inventory."
 msgstr ""
-"Aceasta locație a stocului va fi folosita, in locul celei implicite, drept "
-"locația sursa pentru mutările stocului generate atunci când faceți un "
-"inventar."
+"Această locație de stoc va fi utilizată, în locul celei implicite, ca "
+"locație sursă pentru mișcările de stoc generate la efectuarea unei ajustări "
+"de inventar."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__responsible_id
@@ -10451,7 +10441,7 @@ msgstr "Pentru Aplicare"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_backorder_confirmation_line__to_backorder
 msgid "To Backorder"
-msgstr "Către Restanță"
+msgstr "Include în comanda restantă"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.quant_search_view
@@ -10512,7 +10502,7 @@ msgstr "De primit"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
 msgid "To Reorder"
-msgstr "Pentru a recoamda"
+msgstr "De reaprovizionat"
 
 #. module: stock
 #. odoo-javascript
@@ -10527,6 +10517,7 @@ msgid "Today"
 msgstr "Astăzi"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.search_product_lot_filter
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
 msgid "Today Activities"
 msgstr "Activitățile de astăzi"
@@ -10647,10 +10638,10 @@ msgid ""
 " Such dates are set automatically at lot/serial number creation based on "
 "values set on the product (in days)."
 msgstr ""
-"Urmăriți următoarele date pe loturi și numere de serie: cel mai bun înainte, "
-"eliminare, sfârșitul vieții, alertă. \n"
-" Astfel de date sunt setate automat la crearea numărului de lot / serie pe "
-"baza valorilor setate pe produs (în zile)."
+"Urmăriți următoarele date pentru loturi și numere de serie: data de consum "
+"de preferință, data eliminării, data expirării și data de alertă. \n"
+" Aceste date sunt setate automat la crearea numărului de lot/serie pe baza "
+"valorilor setate pe produs (în zile)."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -10659,15 +10650,15 @@ msgid ""
 "life, alert. Such dates are set automatically at lot/serial number creation "
 "based on values set on the product (in days)."
 msgstr ""
-"Urmăriți următoarele date pe loturi și numere de serie: cel mai bun înainte, "
-"eliminare, sfârșitul vieții, alertă. Astfel de date sunt setate automat la "
-"crearea numărului de lot / serie pe baza valorilor setate pe produs (în "
-"zile)."
+"Urmăriți următoarele date pentru loturi și numere de serie: data de consum "
+"de preferință, data eliminării, data expirării și data de alertă. Aceste "
+"date sunt setate automat la crearea numărului de lot/serie pe baza valorilor "
+"setate pe produs (în zile)."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Track product location in your warehouse"
-msgstr "Urmăriți locația produsului în depozitul dvs."
+msgstr "Urmăriți locația produsului în depozitul dumneavoastră"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.product_template_action_product
@@ -10775,7 +10766,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__trigger
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
 msgid "Trigger"
-msgstr "Declansati"
+msgstr "Declanșați"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_rule__procure_method__make_to_order
@@ -10865,7 +10856,7 @@ msgstr "Expandează"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_lot__name
 msgid "Unique Lot/Serial Number"
-msgstr "Număr serial unic"
+msgstr "Număr unic de lot/serie"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_replenish__forecast_uom_id
@@ -10881,7 +10872,7 @@ msgstr "Număr serial unic"
 #: model:ir.model.fields,field_description:stock.field_stock_warn_insufficient_qty_scrap__product_uom_name
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
 msgid "Unit"
-msgstr "buc"
+msgstr "Unitate"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_replenishment_option__uom
@@ -10892,7 +10883,7 @@ msgstr "Numele unității"
 #: model_terms:ir.ui.view,arch_db:stock.report_inventory
 #: model_terms:ir.ui.view,arch_db:stock.report_package_barcode_content
 msgid "Units"
-msgstr "Buc"
+msgstr "Unități"
 
 #. module: stock
 #: model:ir.ui.menu,name:stock.menu_stock_uom_form_action
@@ -10911,8 +10902,8 @@ msgid ""
 "Unless previously specified by the source document, this will be the default "
 "picking policy for this operation type."
 msgstr ""
-"Dacă nu este specificat anterior de documentul sursă, aceasta va fi politica "
-"de ridicare implicită pentru acest tip de operațiune."
+"Dacă documentul sursă nu specifică altfel, aceasta va fi politica implicită "
+"de transfer pentru acest tip de operațiune."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
@@ -10973,7 +10964,7 @@ msgstr "Urgent"
 #: model:ir.model.fields,field_description:stock.field_stock_picking__use_existing_lots
 #: model:ir.model.fields,field_description:stock.field_stock_picking_type__use_existing_lots
 msgid "Use Existing Lots/Serial Numbers"
-msgstr "Folosește loturi/numere seriale existente"
+msgstr "Utilizați loturi/numere de serie existente"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
@@ -11008,7 +10999,7 @@ msgstr "Utilizat de"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__sequence
 msgid "Used to order the 'All Operations' kanban view"
-msgstr "Utilizat pentru a ordona ”Toate operațiile” în vizualizarea kanban."
+msgstr "Folosit pentru ordonarea vizualizării kanban „Toate operațiunile”"
 
 #. module: stock
 #: model:ir.model,name:stock.model_res_users
@@ -11054,6 +11045,7 @@ msgstr "Locații furnizor"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
+#: model_terms:ir.ui.view,arch_db:stock.view_stock_package_history_list
 msgid "View"
 msgstr "Afișare"
 
@@ -11239,7 +11231,7 @@ msgstr "Avertizare cantitate insuficientă"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_warn_insufficient_qty_scrap
 msgid "Warn Insufficient Scrap Quantity"
-msgstr "Avertizare cantitate insuficientă de rebut"
+msgstr "Avertizare: cantitate insuficientă pentru rebutare"
 
 #. module: stock
 #. odoo-python
@@ -11396,8 +11388,8 @@ msgid ""
 "When set to True the destination location of the stock.move will be the "
 "rule.Otherwise, it takes it from the picking type."
 msgstr ""
-"Când este setat pe Adevărat, locația de destinație a mutării de stoc va fi "
-"cea din regulă. În caz contrar, va fi preluată din tipul de ridicare."
+"Când valoarea este True, locația de destinație a stock.move este determinată "
+"de regulă. În caz contrar, aceasta este preluată din tipul de transfer."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__is_locked
@@ -11405,8 +11397,8 @@ msgid ""
 "When the picking is not done this allows changing the initial demand. When "
 "the picking is done this allows changing the done quantities."
 msgstr ""
-"Când nu se face ridicarea, acest lucru permite modificarea cererii inițiale. "
-"Când se face ridicarea, acest lucru permite schimbarea cantităților făcute."
+"Când transferul nu este finalizat, puteți modifica cererea inițială. După "
+"finalizarea transferului, puteți modifica cantitățile efectuate."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
@@ -11436,10 +11428,10 @@ msgid ""
 " * Always: a backorder is automatically created for the remaining products\n"
 " * Never: remaining products are cancelled"
 msgstr ""
-"Când se validează o transferare:\n"
-" * Întreabă: utilizatorii sunt întrebați dacă vor să facă o comandă "
-"suplimentară pentru produsele rămase\n"
-" * Întotdeauna: o comandă suplimentară este creată automat pentru produsele "
+"La validarea unui transfer:\n"
+" * La cerere: utilizatorilor li se solicită să aleagă dacă doresc să creeze "
+"o comandă restantă pentru produsele rămase\n"
+" * Întotdeauna: se creează automat o comandă restantă pentru produsele "
 "rămase\n"
 " * Niciodată: produsele rămase sunt anulate"
 
@@ -11460,7 +11452,7 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__additional
 msgid "Whether the move was added after the picking's confirmation"
-msgstr "Dacă mutarea a fost adăugată după confirmarea ridicării"
+msgstr "Dacă mișcarea a fost adăugată după confirmarea transferului"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__width
@@ -11471,7 +11463,7 @@ msgstr "Lățime"
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_package_type_positive_width
 msgid "Width must be positive"
-msgstr "Lățimea trebuie sa fie pozitivă"
+msgstr "Lățimea trebuie să fie pozitivă"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_return_picking_line__wizard_id
@@ -11482,7 +11474,8 @@ msgstr "Asistent"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/lots_dialog.xml:0
 msgid "Write one lot/serial name per line, followed by the quantity."
-msgstr "Scrieți un lot/nume serial per linie, urmat de cantitate."
+msgstr ""
+"Scrieți câte un număr de lot/serie pe fiecare rând, urmat de cantitate."
 
 #. module: stock
 #. odoo-python
@@ -11516,7 +11509,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_orderpoint_replenish
 msgid "You are good, no replenishment to perform!"
-msgstr "Ești bun, nu ai nici o completare!"
+msgstr "Totul este în regulă, nu este necesară reaprovizionarea!"
 
 #. module: stock
 #. odoo-python
@@ -11584,7 +11577,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "You can not delete moves linked to another operation"
-msgstr "Nu puteți șterge mutările legate de altă operațiune."
+msgstr "Nu puteți șterge mișcările de stoc asociate unei alte operațiuni"
 
 #. module: stock
 #. odoo-python
@@ -11605,8 +11598,8 @@ msgid ""
 "You can only move a lot/serial to a new location if it exists in a single "
 "location."
 msgstr ""
-"Puteți muta un lot/serie într-o locație nouă doar dacă există într-o singură "
-"locație."
+"Puteți muta un lot/serie într-o locație nouă numai dacă se află într-o "
+"singură locație."
 
 #. module: stock
 #. odoo-python
@@ -11622,7 +11615,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_move_line.py:0
 msgid "You can only process 1.0 %s of products with unique serial number."
-msgstr "Puteți prelucra doar 1.0%s din produse cu număr de serie unic."
+msgstr ""
+"Puteți procesa doar câte 1,0 %s pentru produsele cu număr de serie unic."
 
 #. module: stock
 #. odoo-python
@@ -11698,8 +11692,8 @@ msgid ""
 "You cannot change the company of a lot/serial number currently in a location "
 "belonging to another company."
 msgstr ""
-"Nu puteți schimba compania unui lot/număr de serie care se află într-o "
-"locație aparținând altei companii."
+"Nu puteți schimba compania unui număr de lot/serie aflat într-o locație care "
+"aparține altei companii."
 
 #. module: stock
 #. odoo-python
@@ -11708,8 +11702,9 @@ msgid ""
 "You cannot change the ratio of this unit of measure as some products with "
 "this UoM have already been moved or are currently reserved."
 msgstr ""
-"Nu puteți modifica raportul acestei unități de măsură, deoarece unele "
-"produse cu acest UoM au fost deja mutate sau sunt în prezent rezervate."
+"Nu puteți modifica raportul de conversie al acestei unități de măsură, "
+"deoarece unele produse care o folosesc au fost deja mutate sau sunt "
+"rezervate."
 
 #. module: stock
 #. odoo-python
@@ -11812,7 +11807,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_backorder_confirmation
 msgid "You have processed less products than the initial demand."
-msgstr "Procesați o cantitate mai mică decât cerința inițială"
+msgstr "Ați procesat mai puține produse decât cantitatea solicitată inițial."
 
 #. module: stock
 #. odoo-python
@@ -11821,8 +11816,8 @@ msgid ""
 "You have product(s) in stock that have lot/serial number tracking enabled. \n"
 "Switch off tracking on all the products before switching off this setting."
 msgstr ""
-"Aveți produs(e) în stoc care au activată urmărirea numărului de lot/număr de "
-"serie.\n"
+"Aveți produse în stoc pentru care este activată urmărirea loturilor/"
+"seriilor. \n"
 "Dezactivați urmărirea tuturor produselor înainte de a dezactiva această "
 "setare."
 
@@ -11833,20 +11828,20 @@ msgid ""
 "You have product(s) in stock that have no lot/serial number. You can assign "
 "lot/serial numbers by doing an inventory adjustment."
 msgstr ""
-"Aveți produse în stoc care nu are lot / număr de serie. Puteți atribui "
-"numere de lot / serie efectuând o ajustare a inventarului."
+"Aveți produse în stoc fără număr de lot/serie. Puteți atribui numere de lot/"
+"serie printr-o ajustare a inventarului."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_picking_return.py:0
 msgid "You may only return Done pickings."
-msgstr "Puteți returna doar ridicările efectuate."
+msgstr "Puteți returna doar transferuri finalizate."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_picking_return.py:0
 msgid "You may only return one picking at a time."
-msgstr "Puteți returna o singură ridicare pe rând."
+msgstr "Puteți returna doar câte un transfer odată."
 
 #. module: stock
 #. odoo-python
@@ -11861,8 +11856,8 @@ msgid ""
 "You need to activate storage locations to be able to do internal operation "
 "types."
 msgstr ""
-"Trebuie să activați locațiile de stocare pentru a putea face tipuri de "
-"operare internă."
+"Pentru a putea utiliza tipurile de operațiuni interne, trebuie să activați "
+"locațiile de stocare."
 
 #. module: stock
 #. odoo-python
@@ -11878,8 +11873,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "You need to supply a Lot/Serial number for products %s."
-msgstr ""
-"Este necesar să specificați un nr de Lot/Număr serial pentru produse %s."
+msgstr "Trebuie să furnizați un număr de lot/serie pentru produsele %s."
 
 #. module: stock
 #: model_terms:res.company,invoice_terms_html:stock.res_company_1
@@ -11928,8 +11922,8 @@ msgid ""
 "Your lunch has been delivered.\n"
 "Enjoy your meal!"
 msgstr ""
-"Your lunch has been delivered.\n"
-"Enjoy your meal!"
+"Prânzul a fost livrat. Poftă\n"
+"bună!"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
@@ -11992,52 +11986,52 @@ msgstr "]<br/>min:"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.small_zpl_label
 msgid "^FO150,165 ^A0N,25^FH ^FD"
-msgstr ""
+msgstr "^FO150,165 ^A0N,25^FH ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.normal_zpl_label
 msgid "^FO150,210 ^A0N,25^FH ^FD("
-msgstr ""
+msgstr "^FO150,210 ^A0N,25^FH ^FD("
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.alternative_zpl_label
 msgid "^FO160,185 ^A0N,18^FH ^FD("
-msgstr ""
+msgstr "^FO160,185 ^A0N,18^FH ^FD("
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.alternative_zpl_label
 msgid "^FO290,165 ^A0N,30^FH ^FD"
-msgstr ""
+msgstr "^FO290,165 ^A0N,30^FH ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.jewelry_zpl_label
 msgid "^FO290,50 ^A0N,30^FH ^FD"
-msgstr ""
+msgstr "^FO290,50 ^A0N,30^FH ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.normal_zpl_label
 msgid "^FO300,200 ^A0N,40^FH ^FD"
-msgstr ""
+msgstr "^FO300,200 ^A0N,40^FH ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.small_zpl_label
 msgid "^FO35,50^BY1 ^BCN,80,Y,N,N ^FD"
-msgstr ""
+msgstr "^FO35,50^BY1 ^BCN,80,Y,N,N ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.alternative_zpl_label
 msgid "^FO35,55^BY2 ^BCN,100,Y,N,N ^FD"
-msgstr ""
+msgstr "^FO35,55^BY2 ^BCN,100,Y,N,N ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.jewelry_zpl_label
 msgid "^FO35,5^BY1 ^BCN,80,Y,N,N ^FD"
-msgstr ""
+msgstr "^FO35,5^BY1 ^BCN,80,Y,N,N ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.normal_zpl_label
 msgid "^FO35,77^BY2 ^BCN,100,Y,N,N ^FD"
-msgstr ""
+msgstr "^FO35,77^BY2 ^BCN,100,Y,N,N ^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.alternative_zpl_label
@@ -12053,6 +12047,8 @@ msgid ""
 "^FS\n"
 "^FT35,48^A0N,15^FD"
 msgstr ""
+"^FS\n"
+"^FT35,48^A0N,15^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.normal_zpl_label
@@ -12060,22 +12056,24 @@ msgid ""
 "^FS\n"
 "^FT35,65^A0N,20^FD"
 msgstr ""
+"^FS\n"
+"^FT35,65^A0N,20^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.jewelry_zpl_label
 msgid "^FT210,30^A0N,25^FD"
-msgstr ""
+msgstr "^FT210,30^A0N,25^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.alternative_zpl_label
 #: model_terms:ir.ui.view,arch_db:stock.small_zpl_label
 msgid "^FT35,30^A0N,20^FD"
-msgstr ""
+msgstr "^FT35,30^A0N,20^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.normal_zpl_label
 msgid "^FT35,40^A0N,25^FD"
-msgstr ""
+msgstr "^FT35,40^A0N,25^FD"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -12145,7 +12143,7 @@ msgstr "ex. LOT/0001/20121"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "e.g. Lumber Inc"
-msgstr "e.g. Lumber Inc"
+msgstr "de ex., Lumber Inc"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
@@ -12204,13 +12202,6 @@ msgid "from location"
 msgstr "din locație"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "id"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "în"
@@ -12264,17 +12255,17 @@ msgstr "stoc.click_dashboard_grafic"
 #. module: stock
 #: model:ir.actions.server,name:stock.method_action_picking_tree_incoming
 msgid "stock.method_action_picking_tree_incoming"
-msgstr "stoc.metoda_actiune_arbore_ridicare_intrare"
+msgstr "stock.method_action_picking_tree_incoming"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.method_action_picking_tree_internal
 msgid "stock.method_action_picking_tree_internal"
-msgstr "stoc.metoda_actiune_arbore_ridicare_intern"
+msgstr "stock.method_action_picking_tree_internal"
 
 #. module: stock
 #: model:ir.actions.server,name:stock.method_action_picking_tree_outgoing
 msgid "stock.method_action_picking_tree_outgoing"
-msgstr "stoc.metoda_actiune_arbore_ridicare_iesire"
+msgstr "stock.method_action_picking_tree_outgoing"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__filter_for_stock_putaway_rule
@@ -12302,12 +12293,53 @@ msgid "units"
 msgstr "unități"
 
 #. module: stock
+#: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
+msgid "x"
+msgstr "x"
+
+#. module: stock
 #: model:mail.template,subject:stock.mail_template_data_delivery_confirmation
 msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} Comanda de livrare (Ref {{ object.name or 'n/"
 "a' }})"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "1.00"
+#~ msgstr "1.00"
+
+#~ msgid "12.0"
+#~ msgstr "12.0"
+
+#~ msgid "1234567890"
+#~ msgstr "1234567890"
+
+#~ msgid "12345678901"
+#~ msgstr "12345678901"
+
+#~ msgid "2021-09-01"
+#~ msgstr "2021-09-01"
+
+#~ msgid "2023-01-01"
+#~ msgstr "2023-01-01"
+
+#~ msgid "2023-09-24"
+#~ msgstr "2023-09-24"
+
+#~ msgid "3.00"
+#~ msgstr "3.00"
+
+#~ msgid "54326786758"
+#~ msgstr "54326786758"
+
+#~ msgid "<span groups=\"!uom.group_uom\">On Hand</span>"
+#~ msgstr "<span groups=\"!uom.group_uom\">În stoc</span>"
+
+#~ msgid "<strong>Customer Address</strong>"
+#~ msgstr "<strong>Adresă client</strong>"
 
 #~ msgid "If ticked, you will be able to select entire packages to move"
 #~ msgstr "Dacă bifați, veți putea selecta pachete întregi de mutat"

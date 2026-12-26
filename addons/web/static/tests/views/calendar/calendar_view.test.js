@@ -13,6 +13,7 @@ import {
     queryFirst,
     queryOne,
     queryRect,
+    resize,
     runAllTimers,
 } from "@odoo/hoot-dom";
 import { mockDate, mockTimeZone } from "@odoo/hoot-mock";
@@ -924,6 +925,49 @@ test(`add a filter with the search more dialog (field with a context)`, async ()
     expect.verifySteps(["get_views"]);
 });
 
+test.tags("desktop");
+test(`add a filter with the search more dialog (field with a relation option)`, async () => {
+    CalendarPartner._views = {
+        list: `<list><field name="name"/></list>`,
+    };
+    CalendarPartner._records.push(
+        { id: 5, name: "foo partner 5" },
+        { id: 6, name: "foo partner 6" },
+        { id: 7, name: "foo partner 7" },
+        { id: 8, name: "foo partner 8" },
+        { id: 9, name: "foo partner 9" },
+        { id: 10, name: "foo partner 10" },
+        { id: 11, name: "foo partner 11" },
+        { id: 12, name: "foo partner 12" },
+        { id: 13, name: "foo partner 13" },
+        { id: 14, name: "foo partner 14" }
+    );
+
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `
+            <calendar date_start="start" date_stop="stop">
+                <field filters="1" name="user_id" write_model="filter.partner" write_field="partner_id" options="{'relation': 'calendar.partner'}"/>
+            </calendar>
+        `,
+    });
+
+    onRpc("web_search_read", ({ model }) => {
+        expect.step(model);
+    });
+    await contains(`.o_calendar_filter[data-name="user_id"] .o-autocomplete--input`).click();
+    await advanceTime(500);
+    expect(
+        `.o_calendar_filter[data-name="user_id"] .o-autocomplete--dropdown-item:last-child`
+    ).toHaveText("Search More...");
+    await contains(
+        `.o_calendar_filter[data-name="user_id"] .o-autocomplete--dropdown-item:last-child`
+    ).click();
+    expect(`.modal`).toHaveCount(1);
+    expect.verifySteps(["calendar.partner"]);
+});
+
 test.tags("mobile");
 test(`add a filter with the search more dialog on mobile`, async () => {
     CalendarPartner._views = {
@@ -1533,6 +1577,7 @@ test(`week numbering`, async () => {
 
 test.tags("desktop");
 test(`render popover`, async () => {
+    onRpc("write", () => expect.step("write"));
     await mountView({
         resModel: "event",
         type: "calendar",
@@ -1573,6 +1618,13 @@ test(`render popover`, async () => {
     ).toHaveText("Partner");
 
     await contains(`.o_cw_popover .o_cw_popover_close`).click();
+    expect(`.o_cw_popover`).toHaveCount(0);
+
+    // Drag and drop with opened popover should work and close popover
+    await clickEvent(2);
+    expect(`.o_cw_popover`).toHaveCount(1);
+    await moveEventToTime(2, "2016-12-13 08:00:00");
+    expect.verifySteps(["write"]);
     expect(`.o_cw_popover`).toHaveCount(0);
 });
 
@@ -1677,6 +1729,7 @@ test(`attributes hide_date and hide_time`, async () => {
 
 test(`create event with timezone in week mode with formViewDialog`, async () => {
     mockTimeZone(2);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
 
     Event._records = [];
     Event._onChanges.is_all_day = (record) => {
@@ -2201,6 +2254,51 @@ test(`set filter with many2many field on mobile`, async () => {
     await toggleFilter("attendee_ids", "1");
     expect(`.o_event[data-event-id="1"] .fc-event-main`).toHaveCount(1);
     expect(`.o_event[data-event-id="5"] .fc-event-main`).toHaveCount(0);
+});
+
+test.tags("desktop");
+test("many2many filter handles archived records without crashing on desktop", async () => {
+    CalendarPartner._fields.active = fields.Boolean({ default: true });
+    CalendarPartner._records.push({
+        id: 99,
+        name: "Joni",
+        active: false,
+    });
+    Event._records[0].attendee_ids = [99];
+
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `
+            <calendar date_start="start">
+                <field name="attendee_ids" filters="1"/>
+            </calendar>
+        `,
+    });
+    expect(`.o_calendar_filter_item`).toHaveCount(4);
+});
+
+test.tags("mobile");
+test("many2many filter handles archived records without crashing on mobile", async () => {
+    CalendarPartner._fields.active = fields.Boolean({ default: true });
+    CalendarPartner._records.push({
+        id: 99,
+        name: "Joni",
+        active: false,
+    });
+    Event._records[0].attendee_ids = [99];
+
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `
+            <calendar date_start="start">
+                <field name="attendee_ids" filters="1"/>
+            </calendar>
+        `,
+    });
+    await contains(`.o_filter`).click();
+    expect(`.o_calendar_filter_item`).toHaveCount(4);
 });
 
 test.tags("desktop");
@@ -3710,6 +3808,7 @@ test(`timezone does not affect current day`, async () => {
 test.tags("desktop");
 test(`timezone does not affect drag and drop on desktop`, async () => {
     mockTimeZone(-40);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
 
     onRpc("write", ({ args }) => {
         expect.step("write");
@@ -3728,28 +3827,30 @@ test(`timezone does not affect drag and drop on desktop`, async () => {
     });
 
     await clickEvent(1);
-    expect(`.o_event[data-event-id="1"]`).toHaveText("08:00\nevent 1");
+    expect(`.o_event[data-event-id="1"]`).toHaveText("08:00 AM\nevent 1");
     expect(`.o_field_widget[name="start"]`).toHaveText("Dec 9, 8:00 AM");
 
     await clickEvent(6);
-    expect(`.o_event[data-event-id="6"]`).toHaveText("16:00\nevent 6");
+    expect(`.o_event[data-event-id="6"]`).toHaveText("04:00 PM\nevent 6");
     expect(`.o_field_widget[name="start"]`).toHaveText("Dec 16, 4:00 PM");
 
     await closeCwPopOver();
     await moveEventToDate(6, "2016-11-27");
     await clickEvent(6);
-    expect(`.o_event[data-event-id="6"]`).toHaveText("16:00\nevent 6");
+    expect(`.o_event[data-event-id="6"]`).toHaveText("04:00 PM\nevent 6");
     expect(`.o_field_widget[name="start"]`).toHaveText("Nov 27, 4:00 PM");
     expect.verifySteps(["write"]);
 
     await clickEvent(1);
-    expect(`.o_event[data-event-id="1"]`).toHaveText("08:00\nevent 1");
+    expect(`.o_event[data-event-id="1"]`).toHaveText("08:00 AM\nevent 1");
     expect(`.o_field_widget[name="start"]`).toHaveText("Dec 9, 8:00 AM");
 });
 
 test.tags("mobile");
 test(`timezone does not affect drag and drop on mobile`, async () => {
     mockTimeZone(-40);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
+
     patchWithCleanup(CalendarRenderer.prototype, {
         get actionSwiperProps() {
             const props = super.actionSwiperProps;
@@ -5039,6 +5140,29 @@ test(`calendar with custom quick create view`, async () => {
     expect.verifySteps(["add dialog 2"]);
 });
 
+test(`calendar with custom quick create view: reload after save`, async () => {
+    Event._views["form,2"] = /* xml */ `<form><field name="name"/></form>`;
+
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `
+            <calendar date_start="start" date_stop="stop" all_day="is_all_day" mode="month" quick_create="1" quick_create_view_id="2">
+                <field name="name"/>
+            </calendar>
+        `,
+    });
+    expect(`.fc-event:contains("new event")`).toHaveCount(0);
+
+    await clickAllDaySlot("2016-12-14");
+    expect(`.modal .o_form_view`).toHaveCount(1);
+
+    await contains(`.modal .o_field_widget[name=name] input`).edit("new event");
+    await contains(`.modal-footer .o_form_button_save`).click();
+    expect(`.modal`).toHaveCount(0);
+    expect(`.fc-event:contains("new event")`).toHaveCount(1);
+});
+
 test(`check apply default record label`, async () => {
     class TestCalendarController extends CalendarController {
         get editRecordDefaultDisplayText() {
@@ -5201,6 +5325,66 @@ test(`calendar sidebar state is saved on session storage`, async () => {
     await contains(`.o_sidebar_toggler .oi-panel-right`).click();
     expect(`.o_calendar_sidebar`).toHaveCount(1);
     expect.verifySteps(["calendar.showSideBar-read", "calendar.showSideBar-true"]);
+});
+
+test.tags("desktop");
+test("calendar sidebar reacts to isSmall changes", async () => {
+    patchWithCleanup(sessionStorage, {
+        getItem(key) {
+            if (key === "calendar.showSideBar") {
+                return null;
+            }
+        },
+        setItem() {},
+    });
+
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `<calendar date_start="start" mode="week"/>`,
+    });
+    expect(".o_calendar_renderer").toHaveCount(1);
+    expect(".o_calendar_sidebar").toHaveCount(1);
+    expect(".o_sidebar_toggler").toHaveCount(1);
+    expect(".o_other_calendar_panel").toHaveCount(0);
+
+    // Reduce the viewport to a mobile size (isSmall = true)
+    // The sidebar (which actually takes the entire screen) should be hidden without interaction,
+    // and swapped for the mobile filter panel's toggle bar instead of the desktop sidebar.
+    await resize({ width: 500 });
+    await animationFrame();
+    expect(".o_calendar_renderer").toHaveCount(1);
+    expect(".o_calendar_sidebar").toHaveCount(0);
+    expect(".o_sidebar_toggler").toHaveCount(0);
+    expect(".o_other_calendar_panel").toHaveCount(1);
+
+    // Expand the viewport to desktop size, the sidebar should show (unless previously hidden),
+    // and the mobile filter panel's should be removed.
+    await resize({ width: 1200 });
+    await animationFrame();
+    expect(".o_calendar_renderer").toHaveCount(1);
+    expect(".o_calendar_sidebar").toHaveCount(1);
+    expect(".o_sidebar_toggler").toHaveCount(1);
+    expect(".o_other_calendar_panel").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("calendar should keep displaying its content after widening from a mobile viewport", async () => {
+    // Reduce the viewport to a mobile size (isSmall = true)
+    await resize({ width: 500 });
+
+    await mountView({
+        resModel: "event",
+        type: "calendar",
+        arch: `<calendar date_start="start" mode="week"/>`,
+    });
+    expect(".o_calendar_renderer").toHaveCount(1);
+
+    await resize({ width: 1200 });
+    await animationFrame();
+
+    expect(".o_calendar_renderer").toHaveCount(1);
+    expect(".fc-view-harness").toBeVisible();
 });
 
 test(`calendar should show date information on header`, async () => {
@@ -5451,6 +5635,8 @@ test(`check if active fields are fetched in addition to field names in record da
 });
 
 test("update time while drag and drop on month mode", async () => {
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
+
     patchWithCleanup(CalendarRenderer.prototype, {
         get actionSwiperProps() {
             const props = super.actionSwiperProps;
@@ -5485,7 +5671,7 @@ test("update time while drag and drop on month mode", async () => {
     expect(".o_field_widget[name='stop']").toHaveText("Dec 29, 10:00 AM");
 });
 
-test("html field on calendar shouldn't have a tooltip", async () => {
+test("html and boolean fields on calendar shouldn't have a tooltip", async () => {
     Event._fields.description = fields.Html();
     Event._records[0].description = "<p>test html field</p>";
     await mountView({
@@ -5494,13 +5680,17 @@ test("html field on calendar shouldn't have a tooltip", async () => {
         arch: `
             <calendar date_start="start">
                 <field name="description"/>
+                <field name="is_all_day"/>
             </calendar>
         `,
     });
 
     await clickEvent(MockServer.env["event"][0].id);
     const descriptionField = queryFirst('.o_cw_popover_field .o_field_widget[name="description"]');
-    const parentLi = descriptionField.closest("li");
+    let parentLi = descriptionField.closest("li");
+    expect(parentLi).toHaveAttribute("data-tooltip", "");
+    const isAllDayField = queryFirst('.o_cw_popover_field .o_field_widget[name="is_all_day"]');
+    parentLi = isAllDayField.closest("li");
     expect(parentLi).toHaveAttribute("data-tooltip", "");
 });
 

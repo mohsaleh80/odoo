@@ -146,9 +146,9 @@ test("display error message", async () => {
     await createSpreadsheetDashboard();
     expect(".o-spreadsheet").toHaveCount(1, { message: "It should display the spreadsheet" });
     await contains(".o_search_panel li:eq(1)").click();
-    expect(".o_spreadsheet_dashboard_action .dashboard-loading-status.error").toHaveCount(1, {
-        message: "It should display an error",
-    });
+    expect(".o_spreadsheet_dashboard_action .dashboard-loading-status.error").toHaveText(
+        "An error occured while loading the dashboard"
+    );
     await contains(".o_search_panel li:eq(0)").click();
     expect(".o-spreadsheet").toHaveCount(1, { message: "It should display the spreadsheet" });
     expect(".o_renderer .error").toHaveCount(0, { message: "It should not display an error" });
@@ -160,10 +160,23 @@ test("load dashboard that doesn't exist", async () => {
     await createSpreadsheetDashboard({
         spreadsheetId: 999,
     });
+    await animationFrame();
     expect(".o_spreadsheet_dashboard_action .dashboard-loading-status.error").toHaveCount(1, {
         message: "It should display an error",
     });
     expect.verifyErrors(["RPC_ERROR"]);
+});
+
+test("display the message of a known loading error", async () => {
+    onRpc("/spreadsheet/dashboard/data/*", () => ({
+        snapshot: { version: "999.0" },
+        revisions: [],
+    }));
+    await createSpreadsheetDashboard();
+    await animationFrame();
+    expect(".o_spreadsheet_dashboard_action .dashboard-loading-status.error").toHaveText(
+        /postdates the current version of o-spreadsheet/
+    );
 });
 
 test("Last selected spreadsheet is kept when go back from breadcrumb", async function () {
@@ -187,6 +200,14 @@ test("Last selected spreadsheet is kept when go back from breadcrumb", async fun
         },
     };
     const serverData = getServerData(spreadsheetData);
+    serverData.models["spreadsheet.dashboard"].records.push({
+        id: 790,
+        name: "Second dashboard",
+        json_data: JSON.stringify(spreadsheetData),
+        spreadsheet_data: JSON.stringify(spreadsheetData),
+        dashboard_group_id: 1,
+    });
+    serverData.models["spreadsheet.dashboard.group"].records[0].published_dashboard_ids.push(790);
     await createSpreadsheetDashboard({ serverData });
     await contains(".o_search_panel li:last-child").click();
     await contains(".o-dashboard-clickable-cell").click();

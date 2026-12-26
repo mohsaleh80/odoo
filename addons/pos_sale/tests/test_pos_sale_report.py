@@ -2,12 +2,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import odoo
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
+from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
 @odoo.tests.tagged('post_install', '-at_install')
-class TestPoSSaleReport(TestPoSCommon):
+class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
 
     def setUp(self):
         super(TestPoSSaleReport, self).setUp()
@@ -50,6 +51,30 @@ class TestPoSSaleReport(TestPoSCommon):
         self.assertEqual(reports[0].volume, 4)
         self.assertEqual(reports[1].weight, 18)
         self.assertEqual(reports[1].volume, 24)
+
+    def test_refund_line_report_prices_sign(self):
+        test_product = self.env['product.product'].create({
+            'name': 'Test Product',
+            'list_price': 10.00,
+            'taxes_id': False,
+            'available_in_pos': True,
+        })
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        current_session = self.main_pos_config.current_session_id
+
+        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'refund_multiple_products_amounts_compliance', login="pos_user")
+
+        total_cash_payment = sum(current_session.mapped('order_ids.payment_ids').filtered(
+            lambda payment: payment.payment_method_id.type == 'cash').mapped('amount')
+        )
+        current_session.post_closing_cash_details(total_cash_payment)
+        current_session.close_session_from_ui()
+        self.assertEqual(current_session.state, 'closed')
+
+        report = self.env['sale.report'].sudo().search([('product_id', '=', test_product.id), ('name', 'ilike', '% REFUND')], order='id', limit=1)
+        self.assertEqual(report.product_uom_qty, -2)
+        self.assertEqual(report.price_subtotal, report.product_uom_qty * test_product.list_price)
+        self.assertEqual(report.price_total, report.price_subtotal)
 
     def test_weight_and_volume_product_variant(self):
         colors = ['red', 'blue']
@@ -163,3 +188,29 @@ class TestPoSSaleReport(TestPoSCommon):
 
         self.assertEqual(sum(report.mapped('qty_to_deliver')), 0)
         self.assertEqual(sum(report.mapped('qty_delivered')), 8)
+
+    def test_refund_and_resettle_sale_order_qty(self):
+        """ Settling a SO in PoS, refunding it and settling it again must not
+        cancel out the SO quantity in the sales report.
+        """
+
+        def get_pos_order_with_so(sale_order):
+            data = self.create_ui_order_data([(self.product0, 1)])
+            data['lines'][0][2]['sale_order_origin_id'] = sale_order.id
+            data['lines'][0][2]['sale_order_line_id'] = sale_order.order_line[0].id
+            order_ids = self.env['pos.order'].sync_from_ui([data])
+            return self.env['pos.order'].browse(order_ids['pos.order'][0]['id'])
+
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_1.id,
+            'order_line': [Command.create({'product_id': self.product0.id, 'product_uom_qty': 1})],
+        })
+        sale_order.action_confirm()
+        self.open_new_session()
+        pos_order = get_pos_order_with_so(sale_order)
+        refund_order = self.env['pos.order'].browse(pos_order.refund()['res_id'])
+        self.assertFalse(refund_order.lines.sale_order_line_id)
+
+        get_pos_order_with_so(sale_order)
+        reports = self.env['sale.report'].sudo().search([('product_id', '=', self.product0.id)])
+        self.assertEqual(sum(reports.mapped('product_uom_qty')), 1)

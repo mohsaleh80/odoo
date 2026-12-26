@@ -2,16 +2,16 @@
 # This file contains the translation of the following modules:
 # * spreadsheet
 #
-# "Tiffany Chang (tic)" <tic@odoo.com>, 2025.
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
-# "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2025.
+# "Tiffany Chang (tic)" <tic@odoo.com>, 2025, 2026.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-07 18:37+0000\n"
-"PO-Revision-Date: 2025-11-20 22:52+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
+"PO-Revision-Date: 2026-09-07 08:11+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-19/"
 "spreadsheet/ar/>\n"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 5.12.2\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -149,13 +149,13 @@ msgstr "%s (نسخة)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%s (exclude manually-hidden rows)"
-msgstr ""
+msgstr "%s (استبعاد الصفوف التي تم إخفاؤها يدويًا)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%s (include manually-hidden rows)"
-msgstr ""
+msgstr "%s (تضمين الصفوف التي تم إخفاؤها يدويًا)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -259,6 +259,12 @@ msgstr "%s مطابق في كافة الأوراق"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "'${str}'"
+msgstr "'${str}'"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "(Blanks)"
 msgstr "(فراغات)"
@@ -285,7 +291,7 @@ msgstr "(السابق)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "+ \"Others\" group"
-msgstr ""
+msgstr "+ مجموعة \"آخرون\""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -297,13 +303,13 @@ msgstr "+ إضافة قاعدة أخرى"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "+ Add chart"
-msgstr ""
+msgstr "+ إضافة مخطط بياني"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "+ Add data view"
-msgstr ""
+msgstr "+ إضافة عرض للبيانات"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -318,6 +324,8 @@ msgid ""
 "0 = first match, 1 = all matches as an array, 2 = capturing groups from the "
 "first match as an array."
 msgstr ""
+"0 = المطابقة الأولى، 1 = جميع المطابقات على شكل مصفوفة، 2 = التقاط المجموعات "
+"من المطابقة الأولى على شكل مصفوفة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -351,6 +359,12 @@ msgstr "=PIVOT(${"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+msgid "A"
+msgstr "A"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "A boolean indicating whether to use A1 style notation (TRUE) or R1C1 style "
@@ -365,6 +379,7 @@ msgstr ""
 msgid ""
 "A boolean indicating whether to use A1 style notation or R1C1 style notation."
 msgstr ""
+"قيمة منطقية تشير إلى ما إذا كان يجب استخدام ترميز نمط A1 أو ترميز نمط R1C1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -408,7 +423,7 @@ msgstr "عَلَم كبير يحدد ما إذا كان يجب حساب التق
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A flag specifying whether to compute the slope or not"
-msgstr ""
+msgstr "عَلَم كبير يحدد ما إذا كان يجب حساب المنحنى أم لا "
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -520,6 +535,12 @@ msgstr "نطاق أو ثابت مجموعة يحتوي على التواريخ �
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "A reference to a cell."
+msgstr "إشارة إلى خلية."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A segment of a string."
 msgstr "جزء من سلسلة."
 
@@ -564,13 +585,13 @@ msgstr "يمكن إنشاء جدول فقط في مجموعة خيارات مس�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A text abbreviation for unit of time."
-msgstr ""
+msgstr "اختصار نصي لوحدة الزمن."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A1 style (default)"
-msgstr ""
+msgstr "نمط A1 (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -588,13 +609,13 @@ msgstr "المتوسط"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Absolute row and column (e.g. $A$1)"
-msgstr ""
+msgstr "الصفوف والأعمدة المطلقة (على سبيل المثال $A$1)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Absolute row, relative column (e.g. A$1)"
-msgstr ""
+msgstr "الصف المطلق، العمود النسبي (على سبيل المثال A$1)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -607,6 +628,12 @@ msgstr "القيمة المطلقة"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Absolute value of a number."
 msgstr "القيمة المطلقة لرقم."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/actions/spreadsheet_download_action.js:0
+msgid "Access Error"
+msgstr "خطأ في الوصول"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -646,19 +673,19 @@ msgstr "عوامل التصفية النشطة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Actual/360"
-msgstr ""
+msgstr "Actual/360"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Actual/365"
-msgstr ""
+msgstr "Actual/365"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Actual/Actual"
-msgstr ""
+msgstr "Actual/Actual"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -670,13 +697,13 @@ msgstr "إضافة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Add a Title"
-msgstr ""
+msgstr "أضف عنوانًا"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Add a baseline description"
-msgstr ""
+msgstr "أضف وصفًا أساسيًا"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -685,12 +712,14 @@ msgid ""
 "Add a chart to the carousel. You can also add a chart by dragging and "
 "dropping it over the carousel figure."
 msgstr ""
+"أضف مخططًا إلى منصة العرض الدوارة. يمكنك أيضًا إضافة مخطط عن طريق سحبه وإفلاته "
+"فوق منصة العرض الدوارة."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Add a key value description"
-msgstr ""
+msgstr "أضف وصفًا للقيمة الرئيسية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -715,6 +744,24 @@ msgstr "إضافة قياس محسوب"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Add filters"
 msgstr "إضافة فلاتر"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Add missing columns"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Add missing columns and rows"
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Add missing rows"
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -774,7 +821,7 @@ msgstr "الأرقام الإضافية أو النطاقات لإضافتها �
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Additional ranges or references for which you want the subtotal."
-msgstr ""
+msgstr "النطاقات أو المراجع الإضافية التي تريد حساب المجموع الفرعي لها."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -931,7 +978,7 @@ msgstr "الكل"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "All matches"
-msgstr ""
+msgstr "جميع النتائج المطابقة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -990,6 +1037,14 @@ msgstr ""
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid ""
+"An error occurred while converting the XLSX file. The file may be corrupted "
+"or invalid."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "An error occurred while uploading the image. %s"
 msgstr "حدث خطأ أثناء رفع الصورة. %s"
 
@@ -1043,7 +1098,7 @@ msgstr "مؤشر لنوع طريقة حساب الأيام لاستخدامها.
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "An indicator of whether the reference is row/column absolute."
-msgstr ""
+msgstr "مؤشر يحدد ما إذا كان المرجع مطلقًا بالنسبة للصف أو العمود."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1101,26 +1156,6 @@ msgstr "نطاق من التواريخ المقابلة للتدفقات الن�
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "An unexpected error occurred during the image transfer"
 msgstr "حدث خطأ غير متوقع أثناء نقل الصورة."
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid ""
-"An unexpected error occurred while pasting content.\n"
-"          Additional information can be found in the browser console."
-msgstr ""
-"حدث خطأ غير متوقع أثناء لصق المحتوى.\n"
-"          يمكنك العثور على المزيد من المعلومات في وحدة تحكم المتصفح."
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid ""
-"An unexpected error occurred while pasting content.\n"
-"          This is probably due to a spreadsheet version mismatch."
-msgstr ""
-"حدث خطأ غير متوقع أثناء لصق المحتوى.\n"
-"          ربما يرجع ذلك إلى عدم تطابق إصدار جدول البيانات."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1265,7 +1300,7 @@ msgstr "التطبيق على النطاق"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Approximate match (default)"
-msgstr ""
+msgstr "مطابقة تقريبية (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1331,8 +1366,8 @@ msgstr "مجموعة أو نطاق يحتوي على مجموعة البيانا
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid "Array result was not expanded because it would overwrite data in %s."
-msgstr "تعذر توسيع نتيجة المجال لأنه سيقوم بالكتابة فوق البيانات في %s."
+msgid "Array result was not expanded because it would overwrite data."
+msgstr "لم يتم توسيع المصفوفة لأن ذلك سيؤدي إلى استبدال البيانات."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1357,7 +1392,7 @@ msgstr "تصاعدي (A ⟶ Z)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Ascending order (default)"
-msgstr ""
+msgstr "ترتيب تصاعدي (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1369,7 +1404,7 @@ msgstr "آسيا"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "At least one delimiter must be provided."
-msgstr ""
+msgstr "يجب توفير فاصل واحد على الأقل."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1505,7 +1540,7 @@ msgstr "الخط الرئيسي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Baseline Style"
-msgstr ""
+msgstr "النمط الأساسي"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1523,25 +1558,25 @@ msgstr "تهيئة الخط الرئيسي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Beginning of period"
-msgstr ""
+msgstr "بداية الفترة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Billion"
-msgstr ""
+msgstr "مليار"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Binary search (sorted ascending order)"
-msgstr ""
+msgstr "البحث الثنائي (بترتيب تصاعدي)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Binary search (sorted descending order)"
-msgstr ""
+msgstr "البحث الثنائي (بترتيب تنازلي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1819,6 +1854,13 @@ msgstr "لا يمكن فتح الرابط لأن الورقة المرتبطة �
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid ""
+"Cannot perform this action on merged cells. Unmerge the cells and try again."
+msgstr ""
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Cannot remove duplicates for an unknown reason"
 msgstr "لا يمكن إزالة النسخ المكررة لسبب غير معروف."
 
@@ -1826,7 +1868,7 @@ msgstr "لا يمكن إزالة النسخ المكررة لسبب غير مع�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Cannot sort a zone with array formulas."
-msgstr ""
+msgstr "لا يمكن فرز منطقة باستخدام صيغ المصفوفات."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1848,7 +1890,7 @@ msgstr "لا يمكن تقسيم الخيار لسبب غير معروف."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/pivot/pivot_model.js:0
 msgid "Cannot use custom pivot groups with \"Count Distinct\" measure"
-msgstr ""
+msgstr "لا يمكن استخدام مجموعات محورية مخصصة مع مقياس \"Count Distinct\""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1860,7 +1902,7 @@ msgstr "يستخدم الأحرف الكبيرة في كل كلمة في جمل�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Capture groups of first match"
-msgstr ""
+msgstr "استخراج المجموعات التي تتطابق في أول ظهور"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1872,37 +1914,37 @@ msgstr "منصّة عرض بعناصر متغيّرة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Carousel Sections"
-msgstr ""
+msgstr "أقسام الكاروسيل"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Carousel Title"
-msgstr ""
+msgstr "عنوان الكاروسيل"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Carousel copied to clipboard"
-msgstr ""
+msgstr "تم نسخ الكاروسيل إلى الحافظة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Case-insensitive"
-msgstr ""
+msgstr "لا يراعي التمييز بين الأحرف الكبيرة والصغيرة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Case-sensitive"
-msgstr ""
+msgstr "يراعي التمييز بين الأحرف الكبيرة والصغيرة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Case-sensitive (default)"
-msgstr ""
+msgstr "يراعي التمييز بين الأحرف الكبيرة والصغيرة (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1964,13 +2006,13 @@ msgstr "يتطلب تغيير تعريف المحور رفع البيانات. �
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Character or string to split columns by."
-msgstr ""
+msgstr "الحرف أو السلسلة التي سيتم تقسيم الأعمدة بناءً عليها."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Character or string to split rows by."
-msgstr ""
+msgstr "الحرف أو السلسلة التي سيتم تقسيم الصفوف بناءً عليها."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1988,7 +2030,7 @@ msgstr "المخطط - %(chart_model)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Chart copied to clipboard"
-msgstr ""
+msgstr "تم نسخ المخطط البياني إلى الحافظة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2010,9 +2052,19 @@ msgstr "صندوق الاختيار"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid ""
+"Checks whether there is a reference to a cell that contains a formula, and "
+"returns TRUE or FALSE."
+msgstr ""
+"يتحقق مما إذا كانت هناك إشارة إلى خلية تحتوي على صيغة، ويعرض القيمة TRUE أو "
+"FALSE."
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Chip"
-msgstr ""
+msgstr "رقاقة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2091,7 +2143,7 @@ msgstr "Clip"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Close menu bar"
-msgstr ""
+msgstr "إغلاق شريط القوائم"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2278,15 +2330,25 @@ msgstr "مقارنة قيمتين عدديتين ببعضهما، تكون ال�
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/pivot/pivot_functions.js:0
+msgid ""
+"Compatibility version of ODOO.FILTER.VALUE for v18 spreadsheets. Required "
+"for date filters. Optional for others."
+msgstr ""
+"الإصدار المتوافق من ODOO.FILTER.VALUE مع جداول البيانات في إصدار أودو 18. "
+"وهو مطلوب لتصفية التواريخ، واختياري في الحالات الأخرى."
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Compute from totals"
-msgstr ""
+msgstr "الحساب من المجاميع الإجمالية"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Compute intercept"
-msgstr ""
+msgstr "حساب نقطة التقاطع"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2497,13 +2559,13 @@ msgstr "نسخ كصورة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Copy carousel"
-msgstr ""
+msgstr "نسخ الكاروسيل"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Copy chart as image"
-msgstr ""
+msgstr "نسخ المخطط البياني كصورة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2541,7 +2603,7 @@ msgstr "التعداد"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 #: code:addons/spreadsheet/static/src/pivot/pivot_helpers.js:0
 msgid "Count Distinct"
-msgstr ""
+msgstr "عدد القيم الفريدة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2761,7 +2823,7 @@ msgstr "قص"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Cut carousel"
-msgstr ""
+msgstr "قطع الكاروسيل"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3044,7 +3106,7 @@ msgstr "ديسمبر"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Decimal (default)"
-msgstr ""
+msgstr "نظام العلامة العشرية (الافتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3075,7 +3137,7 @@ msgstr "حذف"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Delete carousel"
-msgstr ""
+msgstr "حذف الكاروسيل"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3099,7 +3161,7 @@ msgstr "حذف الخلايا"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Delete chart"
-msgstr ""
+msgstr "حذف المخطط البياني"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3123,7 +3185,7 @@ msgstr "حذف الأعمدة %s - %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Delete data view"
-msgstr ""
+msgstr "حذف طريقة عرض البيانات"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3215,7 +3277,7 @@ msgstr "تنازلي (Z ⟶ A)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Descending order"
-msgstr ""
+msgstr "ترتيب تنازلي"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3489,19 +3551,19 @@ msgstr "المسافة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Division by zero"
-msgstr ""
+msgstr "القسمة على صفر"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Do not switch to straight-line depreciation"
-msgstr ""
+msgstr "لا تنتقل إلى نظام الاستهلاك الخطي"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Don't match to end (default)"
-msgstr ""
+msgstr "لا تتم المطابقة حتى النهاية (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3522,7 +3584,7 @@ msgstr "تنزيل"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Download chart"
-msgstr ""
+msgstr "تنزيل المخطط البياني"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3546,7 +3608,7 @@ msgstr "المدة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "E.g. 1234567 -> %(value)s"
-msgstr ""
+msgstr "على سبيل المثال 1234567 -> %(value)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3559,13 +3621,13 @@ msgstr "تحرير"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Edit carousel"
-msgstr ""
+msgstr "تحرير الكاروسيل"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Edit chart"
-msgstr ""
+msgstr "تحرير المخطط البياني"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3602,7 +3664,7 @@ msgstr "آخر"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "End of period (default)"
-msgstr ""
+msgstr "نهاية الفترة (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3657,13 +3719,13 @@ msgstr "أوروبا"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "European 30/360"
-msgstr ""
+msgstr "الطريقة الأوروبية 30/360"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "European method"
-msgstr ""
+msgstr "الطريقة الأوروبية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3675,25 +3737,25 @@ msgstr "تسبب تقييم الوظيفة [[FUNCTION_NAME]] بوقوع خطأ �
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Exact match"
-msgstr ""
+msgstr "التطابق التام"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Exact match (default)"
-msgstr ""
+msgstr "التطابق التام (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Exact match or next larger item"
-msgstr ""
+msgstr "المطابقة التامة أو العنصر الأكبر التالي"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Exact match or next smaller item"
-msgstr ""
+msgstr "المطابقة التامة أو العنصر الأصغر التالي"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3759,7 +3821,7 @@ msgstr "أسّي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Extract text from a string based on the supplied regular expression."
-msgstr ""
+msgstr "قم باستخراج النص من سلسلة بناءً على التعبير النمطي المحدد."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3835,7 +3897,7 @@ msgstr "ملء اللون"
 #: code:addons/spreadsheet/static/src/chart/index.js:0
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Filled Radar"
-msgstr ""
+msgstr "مخطط رادار ممتلئ"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3860,13 +3922,13 @@ msgstr "زر الفلتر"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Filter by criterion"
-msgstr ""
+msgstr "التصفية حسب المعيار"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Filter by values"
-msgstr ""
+msgstr "التصفية حسب القيم"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3932,7 +3994,7 @@ msgstr "أول يوم في الأسبوع:"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "First match"
-msgstr ""
+msgstr "أول تطابق"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3950,7 +4012,7 @@ msgstr "الوضع الأول للسلسلة الموجود في النص، بغ
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "First quartile (25th percentile)"
-msgstr ""
+msgstr "الربع الأول (الشريحة المئوية 25)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4010,7 +4072,7 @@ msgstr "فرض"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Force intercept to 0"
-msgstr ""
+msgstr "فرض التقاطع عند 0"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4072,13 +4134,13 @@ msgstr "الجمعة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Friday is the only weekend"
-msgstr ""
+msgstr "يوم الجمعة هو يوم العطلة الوحيد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Friday/Saturday are weekends"
-msgstr ""
+msgstr "الجمعة/السبت هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #: model_terms:ir.ui.view,arch_db:spreadsheet.public_spreadsheet_layout
@@ -4164,24 +4226,10 @@ msgstr "لم تعثر الوظيفة [[FUNCTION_NAME]] على أي نتائج."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
-"Function [[FUNCTION_NAME]] expects criteria_range and criterion to be in "
-"pairs."
-msgstr ""
-"تتوقع الدالة  [[FUNCTION_NAME]] من criteria_range والفئة أن يكونوا في أزواج."
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid ""
-"Function [[FUNCTION_NAME]] expects criteria_range to have the same dimension"
-msgstr "تتوقع الدالة [[FUNCTION_NAME]] أن يكون لـ criteria_range نفس الأبعاد"
-
-#. module: spreadsheet
-#. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
-msgid ""
 "Function [[FUNCTION_NAME]] expects number values for %s, but got a boolean."
 msgstr ""
+"تتوقع الدالة [[FUNCTION_NAME]] قيمًا رقمية لـ %s ، ولكنها حصلت على قيمة "
+"منطقية."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4189,6 +4237,7 @@ msgstr ""
 msgid ""
 "Function [[FUNCTION_NAME]] expects number values for %s, but got a string."
 msgstr ""
+"تتوقع الدالة [[FUNCTION_NAME]] قيمًا رقمية لـ %s ، ولكنها حصلت على سلسلة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4197,6 +4246,7 @@ msgid ""
 "Function [[FUNCTION_NAME]] expects number values for %s, but got an empty "
 "value."
 msgstr ""
+"تتوقع الدالة [[FUNCTION_NAME]] قيمًا رقمية لـ %s ، ولكنها حصلت على قيمة فارغة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4384,19 +4434,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Go to %(label)s"
-msgstr ""
+msgstr "انتقل إلى %(label)s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Go to previous menu"
-msgstr ""
+msgstr "انتقل إلى القائمة السابقة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Go to url: %(url)s"
-msgstr ""
+msgstr "انتقل إلى الرابط: %(url)s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4444,7 +4494,7 @@ msgstr "المجموعة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Group all remaining dimensions"
-msgstr ""
+msgstr "تجميع جميع الأبعاد المتبقية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4462,7 +4512,7 @@ msgstr "تجميع محتوى الأعمدة %s - %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Group pivot dimensions"
-msgstr ""
+msgstr "تجميع أبعاد الجدول المحوري"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4682,13 +4732,13 @@ msgstr "تاريخ ISO"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "ISO Date time"
-msgstr ""
+msgstr "تاريخ ووقت ISO"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "ISO week number (Monday as first day of the week)"
-msgstr ""
+msgstr "رقم الأسبوع وفقًا لمعيار ISO (الاثنين هو أول أيام الأسبوع)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4744,25 +4794,25 @@ msgstr "إذا كانت البيانات غير صالحة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Ignore blanks"
-msgstr ""
+msgstr "تجاهل الفراغات"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Ignore blanks and errors"
-msgstr ""
+msgstr "تجاهل الفراغات والأخطاء"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Ignore empty cells"
-msgstr ""
+msgstr "تجاهل الخلايا الفارغة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Ignore errors"
-msgstr ""
+msgstr "تجاهل الأخطاء"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4774,7 +4824,7 @@ msgstr "صورة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Image copied to clipboard"
-msgstr ""
+msgstr "تم نسخ الصورة إلى الحافظة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4787,12 +4837,10 @@ msgstr "في تقييم [[FUNCTION_NAME]] لم نتمكن من العثور عل
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "In [[FUNCTION_NAME]], the number of columns of the first matrix (%s) must be "
-"equal to the \n"
-"          number of rows of the second matrix (%s)."
+"equal to the           number of rows of the second matrix (%s)."
 msgstr ""
-"في [[FUNCTION_NAME]]، يجب أن يكون عدد الأعمدة في المصفوفة الأولى (%s) مساوياً "
-"لعدد\n"
-"          الصفوف ف يالمصفوفة الثانية (%s)."
+"في [[FUNCTION_NAME]]، يجب أن يكون عدد أعمدة المصفوفة الأولى (%s) مساوياً لعدد "
+"صفوف المصفوفة الثانية (%s)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4808,13 +4856,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Inaccessible/missing record ID"
-msgstr ""
+msgstr "معرّف السجل لا يمكن الوصول إليه/غير موجود"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Include empty cells (default)"
-msgstr ""
+msgstr "تضمين الخلايا الفارغة (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5115,6 +5163,12 @@ msgstr "المرجع غير صحيح"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid "Invalid regular expression"
+msgstr "التعبير النمطي غير صالح"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Invalid sheet"
 msgstr "الورقة غير صحيحة"
 
@@ -5286,13 +5340,13 @@ msgstr "يونيو"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Keep all values (default)"
-msgstr ""
+msgstr "الاحتفاظ بجميع القيم (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Key Value Style"
-msgstr ""
+msgstr "مظهر القيم الرئيسية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5607,7 +5661,7 @@ msgstr "مطابقة محتوى الخلية بأكمله"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Match to end"
-msgstr ""
+msgstr "تطابق حتى النهاية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5704,7 +5758,7 @@ msgstr "المقاييس"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Median value (50th percentile)"
-msgstr ""
+msgstr "القيمة المتوسطة (الشريحة المئوية 50)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5787,7 +5841,7 @@ msgstr "يجب أن تكون النقطة الوسطى أصغر من القصو�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Million"
-msgstr ""
+msgstr "مليون"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5919,13 +5973,13 @@ msgstr "الاثنين"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Monday is the only weekend"
-msgstr ""
+msgstr "يوم الاثنين هو يوم العطلة الوحيد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Monday/Tuesday are weekends"
-msgstr ""
+msgstr "الاثنين/الثلاثاء هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5950,7 +6004,7 @@ msgstr "الشهر من السنة الذي يقع فيه تاريخ معين"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Month to Date"
-msgstr ""
+msgstr "منذ بداية الشهر"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6074,6 +6128,12 @@ msgstr "تاريخ الكوبون التالي بعد تاريخ التسوية.
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/hooks.js:0
+msgid "No"
+msgstr "لا"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "No Color"
 msgstr "بلا لون"
@@ -6094,7 +6154,7 @@ msgstr "لا توجد عمليات حساب"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No capturing groups found."
-msgstr ""
+msgstr "لم يتم العثور على مجموعات التقاط."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6118,7 +6178,7 @@ msgstr "لا يوجد أي تطابق."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No matches found."
-msgstr ""
+msgstr "لم يتم العثور على نتائج مطابقة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6160,7 +6220,7 @@ msgstr "بلا فرز"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "No text to split."
-msgstr ""
+msgstr "لا يوجد نص لتقسيمه."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6279,49 +6339,49 @@ msgstr "الرقم:"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 0 (Monday) trough 6 (Sunday)"
-msgstr ""
+msgstr "الأرقام من 0 (الاثنين) إلى 6 (الأحد)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Friday) trough 7 (Thursday)"
-msgstr ""
+msgstr "الأرقام من 1 (الجمعة) إلى 7 (الخميس)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Monday) trough 7 (Sunday)"
-msgstr ""
+msgstr "الأرقام من 1 (الاثنين) إلى 7 (الأحد)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Saturday) trough 7 (Friday)"
-msgstr ""
+msgstr "الأرقام من 1 (السبت) إلى 7 (الجمعة)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Sunday) trough 7 (Saturday)"
-msgstr ""
+msgstr "الأرقام من 1 (الأحد) إلى 7 (السبت)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Thursday) trough 7 (Wednesday)"
-msgstr ""
+msgstr "الأرقام من 1 (الخميس) إلى 7 (الأربعاء)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Tuesday) trough 7 (Monday)"
-msgstr ""
+msgstr "الأرقام من 1 (الثلاثاء) إلى 7 (الاثنين)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Numbers 1 (Wednesday) trough 7 (Tuesday)"
-msgstr ""
+msgstr "الأرقام من 1 (الأربعاء) إلى 7 (الثلاثاء)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6343,6 +6403,12 @@ msgstr "تقوم الدالة \"OFFSET\" بالتقييم إلى نطاق خار
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/helpers/geo_json_service.js:0
+msgid "Oceania"
+msgstr "أوقيانوسيا"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "October"
 msgstr "أكتوبر"
@@ -6352,6 +6418,24 @@ msgstr "أكتوبر"
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Bar Chart"
 msgstr "مخطط أودو الشريطي"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Combo Chart"
+msgstr "مخطط البيانات المركب"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Funnel Chart"
+msgstr "مخطط قمعي"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Geo Chart"
+msgstr "مخطط جغرافي"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6368,14 +6452,44 @@ msgstr "مخطط أودو الدائري"
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Pyramid Chart"
+msgstr "مخطط هرمي"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
 msgid "Odoo Radar Chart"
 msgstr "مخطط رادار أودو البياني"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Scatter Chart"
+msgstr "مخطط انتشار"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/hooks.js:0
 msgid "Odoo Spreadsheet"
 msgstr "جداول بيانات أودو"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Sunburst Chart"
+msgstr "مخطط شمسي"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Treemap Chart"
+msgstr "مخطط شجري"
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/chart/plugins/odoo_chart_core_plugin.js:0
+msgid "Odoo Waterfall Chart"
+msgstr "مخطط الشلال"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6429,6 +6543,8 @@ msgid ""
 "Oops—this pivot table is quite large (%s cells). Try simplifying it using "
 "the side panel."
 msgstr ""
+"عفوًا — هذا الجدول المحوري كبير جدًا (%s خلية). حاول تبسيطه باستخدام اللوحة "
+"الجانبية."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6655,14 +6771,14 @@ msgstr "متعدد الحدود"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Pop out chart"
-msgstr ""
+msgstr "إبراز الرسم البياني في نافذة مستقلة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/chart/index.js:0
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Population Pyramid"
-msgstr ""
+msgstr "الهرم السكاني"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6856,7 +6972,7 @@ msgstr "ترميز R1C1 غير مدعوم."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "R1C1 style"
-msgstr ""
+msgstr "نمط R1C1"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6966,13 +7082,13 @@ msgstr "رفض المدخلات"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Relative row and column (e.g. A1)"
-msgstr ""
+msgstr "الصفوف والأعمدة النسبية (مثل A1)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Relative row, absolute column (e.g. $A1)"
-msgstr ""
+msgstr "الصف النسبي، العمود المطلق (على سبيل المثال $A1)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7107,13 +7223,13 @@ msgstr "إحضار رقم كامل أو قيمة عشرية."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Return every distinct item"
-msgstr ""
+msgstr "عرض كل عنصر فريد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Return items that appear exactly once"
-msgstr ""
+msgstr "عرض العناصر التي تظهر مرة واحدة فقط"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7123,15 +7239,21 @@ msgstr "إظهار القيمة الحالية لعامل تصفية جدول ا
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/pivot/pivot_functions.js:0
+msgid "Return the label of the current value of a spreadsheet filter."
+msgstr "إرجاع اسم التسمية الخاصة بقيمة الفلتر الحالية."
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Return unique columns"
-msgstr ""
+msgstr "عرض الأعمدة الفريدة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Return unique rows"
-msgstr ""
+msgstr "عرض الصفوف الفريدة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7189,13 +7311,13 @@ msgstr "يُظهر تسلسلًا من الأرقام."
 msgid ""
 "Returns a subtotal for a vertical range of cells using a specified "
 "aggregation function."
-msgstr ""
+msgstr "يُظهِر المجموع الفرعي لنطاق عمودي من الخلايا باستخدام دالة تجميع محددة."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns a value by comparing cases to an expression."
-msgstr ""
+msgstr "يعرض قيمة من خلال مقارنة الحالات بتعبير ما."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7209,7 +7331,7 @@ msgstr "يُظهر قيمةً بناءً على عدة تعبيرات منطقي
 msgid ""
 "Returns an absolute reference as plain text of the top left cell in "
 "reference."
-msgstr ""
+msgstr "يعرض مرجعًا مطلقًا كنص عادي للخلية العلوية اليسرى في المرجع."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7221,19 +7343,19 @@ msgstr "يُظهر عكس القيمة المنطقية الموجودة."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns text that occurs after a given substring or delimiter."
-msgstr ""
+msgstr "يعرض النص الذي يأتي بعد سلسلة فرعية أو فاصل معين."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns text that occurs before a given substring or delimiter."
-msgstr ""
+msgstr "يعرض النص الذي يأتي قبل سلسلة فرعية أو فاصل معين."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns the column number of the cell in reference."
-msgstr ""
+msgstr "يعرض رقم العمود الخاص بالخلية المشار إليها."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7263,7 +7385,7 @@ msgstr "يقوم بجلب العناصر الأولى في مجموعة البي
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns the format of the top left cell in reference."
-msgstr ""
+msgstr "يعرض تنسيق الخلية الموجودة في أعلى اليسار في المرجع."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7307,7 +7429,7 @@ msgstr "يقوم بجلب ترتيب قيمة محددة في مجموعة بي�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns the row number of the top left cell in reference."
-msgstr ""
+msgstr "يعرض رقم الصف الخاص بالخلية الموجودة أعلى يسار المرجع."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7318,12 +7440,15 @@ msgid ""
 "plain text, and \"v\" (for value) if the cell contains any other type of "
 "data."
 msgstr ""
+"يُظهر نوع البيانات الموجودة في الخلية المشار إليها. يتم إظهار القيم التالية: "
+"\"b\" للخلية الفارغة، و\"l\" (للعلامة) إذا كانت الخلية تحتوي على نص عادي، "
+"و\"v\" (للقيمة) إذا كانت الخلية تحتوي على أي نوع آخر من البيانات."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Returns the value contained in the top left cell in reference."
-msgstr ""
+msgstr "يُظهِر القيمة الموجودة في الخلية العلوية اليسرى في المرجع."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7439,13 +7564,13 @@ msgstr "السبت"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Saturday is the only weekend"
-msgstr ""
+msgstr "يوم السبت هو يوم العطلة الوحيد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Saturday/Sunday are weekends"
-msgstr ""
+msgstr "السبت/الأحد هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7457,19 +7582,21 @@ msgstr "حفظ"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Scan by column"
-msgstr ""
+msgstr "المسح حسب العمود"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Scan by row (default)"
-msgstr ""
+msgstr "المسح حسب الصف (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Scan the array by column. By default, the array is scanned by row."
 msgstr ""
+"قم بمسح المصفوفة عمودًا تلو الآخر. يقوم البرنامج افتراضيًا بمسح المصفوفة صفًا "
+"تلو الآخر."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7503,7 +7630,7 @@ msgstr "البحث في نطاق عن قيمة مطابقة وإحضار الع�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Search first to last (default)"
-msgstr ""
+msgstr "البحث من الأول إلى الأخير (افتراضي)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7515,7 +7642,7 @@ msgstr "البحث في المعادلات"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Search last to first"
-msgstr ""
+msgstr "البحث من الأخير إلى الأول"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7530,6 +7657,8 @@ msgid ""
 "Searches the text for a delimiter match. By default, a case-sensitive match "
 "is done."
 msgstr ""
+"يبحث في النص عن تطابق مع الفاصل. بشكل افتراضي، يتم إجراء البحث مع مراعاة "
+"حالة الأحرف (كبيرة أم صغيرة)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7577,7 +7706,7 @@ msgstr "تحديد الكل"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Semi-annual"
-msgstr ""
+msgstr "نصف سنوي"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7716,7 +7845,7 @@ msgstr "إظهار خطوط الموّصِّل"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show data markers"
-msgstr ""
+msgstr "إظهار علامات البيانات"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7746,7 +7875,7 @@ msgstr "إظهار القياس كـ:"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Show slicer"
-msgstr ""
+msgstr "إظهار أداة التصفية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7892,7 +8021,7 @@ msgstr "نطاق محدد"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Specifies how to match search_key with the items in lookup_range. "
-msgstr ""
+msgstr "يحدد كيفية مطابقة search_key مع العناصر الموجودة في lookup_range. "
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7901,6 +8030,8 @@ msgid ""
 "Specifies the search mode to use. By default, a first to last search will be "
 "used."
 msgstr ""
+"يحدد وضع البحث المراد استخدامه. بشكل افتراضي، سيتم استخدام البحث من الأول "
+"إلى الأخير."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7912,19 +8043,19 @@ msgstr "السرعة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Spill range is not empty"
-msgstr ""
+msgstr "نطاق التمدد ليس فارغاً"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Split dataset by columns"
-msgstr ""
+msgstr "تقسيم مجموعة البيانات حسب الأعمدة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Split dataset by rows"
-msgstr ""
+msgstr "تقسيم مجموعة البيانات حسب الصفوف"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8205,19 +8336,19 @@ msgstr "الأحد"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sunday is the only weekend"
-msgstr ""
+msgstr "الأحد هو عطلة نهاية الأسبوع الوحيدة"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sunday/Monday are weekends"
-msgstr ""
+msgstr "الأحد والإثنين هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Switch to straight-line depreciation"
-msgstr ""
+msgstr "الانتقال إلى طريقة القسط الثابت للاستهلاك"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8231,6 +8362,8 @@ msgstr "الرمز"
 msgid ""
 "TRUE or FALSE indicating whether to sort sort_column in ascending order."
 msgstr ""
+"قيمة TRUE أو FALSE لتحديد ما إذا كان سيتم فرز عمود الفرز (sort_column) "
+"تصاعدياً."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8248,7 +8381,7 @@ msgstr "ظل زاوية بالتقدير الدائري."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/list_functions.js:0
 msgid "Technical field name."
-msgstr ""
+msgstr "اسم الحقل التقني"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8286,13 +8419,13 @@ msgstr "لون النص"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text begins with"
-msgstr ""
+msgstr "يبدأ النص بـ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text begins with \"%s\""
-msgstr ""
+msgstr "يبدأ النص بـ \"%s\""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8316,7 +8449,7 @@ msgstr "يحتوي النص على \"%s\""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text does not contain"
-msgstr ""
+msgstr "النص لا يتضمن "
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8328,13 +8461,13 @@ msgstr "لا يحتوي النص على \"%s\""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text ends with"
-msgstr ""
+msgstr "ينتهي النص بـ"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Text ends with \"%s\""
-msgstr ""
+msgstr "ينتهي النص بـ \"%s\""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8684,7 +8817,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The case_sensitivity (%s) must be 0 or 1."
-msgstr ""
+msgstr "قيمة case_sensitivity (%s) يجب أن تكون 0 أو 1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8876,6 +9009,7 @@ msgstr "البيانات لتتم تصفيتها حسب القيود الفري�
 msgid ""
 "The data view makes the carousel transparent, revealing the data underneath."
 msgstr ""
+"يتيح عرض البيانات جعل الشريط الدوار شفافاً لتوضيح البيانات الموجودة أسفله."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9025,13 +9159,13 @@ msgstr "يجب أن يكون day_count_convention (%s) بين 0 و4 شاملاً
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The delimiter (%s) must be not be empty."
-msgstr ""
+msgstr "الفاصل (%s) يجب ألا يكون فارغاً."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The delimiters cannot be empty values."
-msgstr ""
+msgstr "الفواصل/المحددات لا يمكن أن تكون فارغة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9052,6 +9186,8 @@ msgid ""
 "The desired instance of the delimiter after which we extract the text. A "
 "negative number searches from the end."
 msgstr ""
+"رقم تكرار المحدد المستهدف لاستخراج النص بعده. تبدأ الأرقام السالبة البحث من "
+"النهاية."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9060,6 +9196,8 @@ msgid ""
 "The desired instance of the delimiter before which we extract the text. A "
 "negative number searches from the end."
 msgstr ""
+"رقم تكرار المحدد المستهدف لاستخراج النص قبله. تبدأ الأرقام السالبة البحث من "
+"النهاية."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9125,7 +9263,7 @@ msgstr "نسبة الفائدة الفعلية في السنة."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The effective_rate (%s) must be strictly positive."
-msgstr ""
+msgstr "قيمة effective_rate (%s) يجب أن تكون أكبر من 0."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9184,7 +9322,7 @@ msgstr "يجب أن تكون end_period %(end)s أصغر من أو مساوية 
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The end_period (%s) must be positive or null."
-msgstr ""
+msgstr "المعامل end_period (%s) يجب أن يكون أكبر من أو يساوي الصفر أو فارغاً."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9260,7 +9398,7 @@ msgstr "يجب أن يكون الحقل رقماً أو سلسلة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/list/list_functions.js:0
 msgid "The field name should not be empty."
-msgstr ""
+msgstr "اسم الحقل مطلوب ولا يمكن أن يكون فارغاً."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9287,6 +9425,8 @@ msgid ""
 "The first and second arguments of [[FUNCTION_NAME]] must be non-empty "
 "matrices."
 msgstr ""
+"المعاملان الأول والثاني للدالة [[FUNCTION_NAME]] يجب أن يمثلا مصفوفتين غير "
+"فارغتين."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9567,13 +9707,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The function code (%s) must be between 1 to 11 or 101 to 111."
-msgstr ""
+msgstr "رمز الدالة (%s) غير صالح؛ اختر قيمة من (1-11) أو (101-111)."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The function to use in subtotal aggregation."
-msgstr ""
+msgstr "الدالة المستخدمة لتجميع المجموع الفرعي."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9597,7 +9737,7 @@ msgstr "يجب أن تكون future_value (%s) موجبة فقط."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The header row of a table can't be moved."
-msgstr ""
+msgstr "لا يمكن نقل صف الرأس في الجدول."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9687,7 +9827,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The instance_num (%s) must not be zero."
-msgstr ""
+msgstr "القيمة instance_num (%s) يجب ألا تكون 0."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9723,7 +9863,7 @@ msgstr "القيمة المرغوب بها في المستقبل للاستثم�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The issue (%s) must be positive or null."
-msgstr ""
+msgstr "المعامل issue (%s) يجب أن يكون أكبر من أو يساوي الصفر أو فارغاً."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9960,7 +10100,7 @@ msgstr "نسبة الفائدة الاسمية في السنة."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The nominal_rate (%s) must be strictly positive."
-msgstr ""
+msgstr "قيمة nominal_rate (%s) يجب أن تكون أكبر من 0."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10049,7 +10189,7 @@ msgstr "عدد الفترات المركبة في السنة."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number of days between start_date and end_date"
-msgstr ""
+msgstr "عدد الأيام بين تاريخي البداية والنهاية."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10058,6 +10198,7 @@ msgid ""
 "The number of days between start_date and end_date after subtracting whole "
 "months"
 msgstr ""
+"إجمالي عدد الأيام المتبقية بين تاريخي البدء والانتهاء بعد طرح الشهور الكاملة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10066,6 +10207,8 @@ msgid ""
 "The number of days between start_date and end_date, assuming start_date and "
 "end_date were no more than one year apart"
 msgstr ""
+"عدد الأيام بين start_date و end_date، بافتراض أن start_date و end_date لا "
+"يفصل بينهما أكثر من عام واحد"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10226,7 +10369,7 @@ msgstr "العدد المراد إرجاع القيمة المطلقة منه."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number of whole months between start_date and end_date"
-msgstr ""
+msgstr "إجمالي عدد الأشهر المكتملة المحصورة بين تاريخ البدء وتاريخ الانتهاء."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10235,12 +10378,14 @@ msgid ""
 "The number of whole months between start_date and end_date after subtracting "
 "whole years"
 msgstr ""
+"إجمالي عدد الأشهر المكتملة المتبقية بين تاريخي البدء والانتهاء بعد طرح "
+"الأعوام الكاملة."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number of whole years between start_date and end_date"
-msgstr ""
+msgstr "إجمالي عدد الأعوام المكتملة المحصورة بين تاريخ البدء وتاريخ الانتهاء."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10349,13 +10494,13 @@ msgstr "يجب أن يكون number_of_characters (%s) إيجابياً أو غ�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number_of_periods (%s) must be different from zero."
-msgstr ""
+msgstr "يجب أن تكون قيمة عدد الفترات (%s) مختلفة عن الصفر."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The number_of_periods (%s) must be strictly positive."
-msgstr ""
+msgstr "قيمة number_of_periods (%s) يجب أن تكون أكبر من 0."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10475,7 +10620,7 @@ msgstr "يجب أن تكون الفترة بين 1 و number_of_periods (%s)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The periods_by_year (%s) must be strictly positive."
-msgstr ""
+msgstr "قيمة periods_by_year (%s) يجب أن تكون أكبر من 0."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10562,6 +10707,8 @@ msgid ""
 "The purchase_date (%(purchaseDate)s) must be before the first_period_end (%"
 "(firstPeriodEnd)s)."
 msgstr ""
+"يجب أن يسبق تاريخ الشراء (%(purchaseDate)s) تاريخ نهاية الفترة الأولى (%"
+"(firstPeriodEnd)s)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10621,7 +10768,7 @@ msgstr "النطاق غير صالح."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range is out of bounds."
-msgstr ""
+msgstr "النطاق المحدد يتجاوز أبعاد ورقة العمل."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10670,7 +10817,7 @@ msgstr "نطاق الخلايا الذي سيتم تقييم المعيار1 ع�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range or reference for which you want the subtotal."
-msgstr ""
+msgstr "النطاق المرجعي أو الخلية المراد إجراء تجميع المجموع الفرعي عليها."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10864,7 +11011,7 @@ msgstr "المرجع إلى الخلية."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The regular expression pattern to match against the text."
-msgstr ""
+msgstr "نمط التعبير النمطي للمطابقة مع النص."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10887,6 +11034,7 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The return_mode (%s) must be 0, 1 or 2."
 msgstr ""
+"معامل وضع الإرجاع (%s) غير صالح؛ القيمة المسموح بها هي 0 أو 1 أو 2 فقط."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11100,7 +11248,7 @@ msgstr "الفترة الواحدة ضمن المدة (life) التي يجب ح�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The source text."
-msgstr ""
+msgstr "النص الأصل/المصدر."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11161,7 +11309,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The start_period (%s) must be positive or null."
-msgstr ""
+msgstr "القيمة start_period (%s) يجب أن تكون أكبر من أو تساوي 0 أو فارغة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11203,7 +11351,7 @@ msgstr "السلسلة التي سيتم إظهار القسم الأيمن من
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The string on which you want to extract text."
-msgstr ""
+msgstr "النص المطلوب اقتطاع أو استخراج جزء منه."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11263,7 +11411,7 @@ msgstr "السلسلة التي سيتم إظهار طولها."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The substring after which text will be returned."
-msgstr ""
+msgstr "السلسلة الفرعية التي سيتم إرجاع النص بعدها."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11311,7 +11459,7 @@ msgstr "النص للبحث عن أول ظهور في search_for."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The text to split."
-msgstr ""
+msgstr "النص المراد تقسيمه."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11381,7 +11529,7 @@ msgstr "لا يمكن تحليل time_string (%s) إلى التاريخ/الوق
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The timing of the payment payments are due for each period."
-msgstr ""
+msgstr "توقيت السداد: تستحق المدفوعات السداد في نهاية كل فترة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11393,13 +11541,13 @@ msgstr "النوع (%s) خارج النطاق."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The type (%s) must be between 1 and 3 or between 11 and 17."
-msgstr ""
+msgstr "يجب أن يكون النوع (%s) بين 1 و3 أو بين 11 و17."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The type of information requested."
-msgstr ""
+msgstr "نوع المعلومات المطلوبة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11690,7 +11838,7 @@ msgstr "يجب أن تكون القيمة بين %s و %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be empty"
-msgstr ""
+msgstr "يجب أن تكون القيمة فارغة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11967,7 +12115,7 @@ msgstr "القيمة لاختبار ما إذا كانت أصغر من القي�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value to use for padding empty cells."
-msgstr ""
+msgstr "القيمة المراد استخدامها لتعبئة الخلايا الفارغة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12114,7 +12262,7 @@ msgstr "يجب أن يكون هناك قيم موجبة وسالبة في cashfl
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Third quartile (75th percentile)"
-msgstr ""
+msgstr "الربع الثالث (الشريحة المئوية 75)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12123,6 +12271,8 @@ msgid ""
 "This dimension contains a lot of values (%s), and might slow down the pivot "
 "table."
 msgstr ""
+"يحتوي هذا البعد على العديد من القيم (%s)، وقد يؤدي ذلك إلى إبطاء أداء الجدول "
+"المحوري."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12131,6 +12281,8 @@ msgid ""
 "This formula has over 1000 parts. It can't be processed properly, consider "
 "splitting it into multiple cells"
 msgstr ""
+"تحتوي هذه المعادلة على أكثر من 1000 جزء. لا يمكن معالجتها بشكل سليم، ولذلك "
+"قم بتقسيمها إلى عدة خلايا "
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12158,11 +12310,9 @@ msgstr "لا يمكن إجراء عذه العملية عند تحديدك لأ�
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
-"This operation is not possible due to a merge. Please remove the merges "
-"first than try again."
+"This operation would cause tables to overlap. Move or remove the conflicting "
+"table and try again."
 msgstr ""
-"لا يمكن تنفيذ العملية بسبب الدمج. الرجاء إزالة الدمج أولاً ثم المحاولة من "
-"جديد."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12218,13 +12368,13 @@ msgstr "سيكتب ذلك فوق البيانات في الأعمدة اللاح
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Those settings affect all users."
-msgstr ""
+msgstr "تؤثر هذه الإعدادات على جميع المستخدمين."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Thousand"
-msgstr ""
+msgstr "ألف"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12247,13 +12397,13 @@ msgstr "الخميس"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Thursday is the only weekend"
-msgstr ""
+msgstr "الخميس هو يوم العطلة الوحيد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Thursday/Friday are weekends"
-msgstr ""
+msgstr "الخميس/الجمعة هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12303,7 +12453,7 @@ msgstr "صف الإجمالي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Trailing moving average"
-msgstr ""
+msgstr "المتوسط المتحرك للبيانات السابقة"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12346,7 +12496,7 @@ msgstr "ألوان الخريطة الشجرية"
 #: code:addons/spreadsheet/static/src/chart/index.js:0
 #: code:addons/spreadsheet/static/src/chart/odoo_chart/odoo_treemap_chart.js:0
 msgid "Treemap"
-msgstr ""
+msgstr "مخطط هيكلي"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12394,13 +12544,13 @@ msgstr "الثلاثاء"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Tuesday is the only weekend"
-msgstr ""
+msgstr "الثلاثاء هو يوم العطلة الوحيد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Tuesday/Wednesday are weekends"
-msgstr ""
+msgstr "الثلاثاء/الأربعاء هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12418,13 +12568,13 @@ msgstr "النوع"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "U.S. NASD method (default)"
-msgstr ""
+msgstr "طريقة NASD الأمريكية (الافتراضية)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "US (NASD) 30/360"
-msgstr ""
+msgstr "الولايات المتحدة (NASD) 30/360"
 
 #. module: spreadsheet
 #. odoo-python
@@ -12491,7 +12641,7 @@ msgstr "إلغاء تجميع محتوى الأعمدة %s - %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Ungroup pivot dimensions"
-msgstr ""
+msgstr "إلغاء تجميع أبعاد الجدول المحوري"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12555,6 +12705,12 @@ msgstr "وظيفة غير معروفة: \"%s\""
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/pivot/pivot_helpers.js:0
+msgid "Unnamed Field"
+msgstr "حقل غير مسمى"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Unsorted"
 msgstr "لم يتم فرزه"
@@ -12593,13 +12749,13 @@ msgstr "تحديث"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Use col %(column_name)s as headers"
-msgstr ""
+msgstr "استخدم الأعمدة %(column_name)s كعناوين"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Use compact format"
-msgstr ""
+msgstr "استخدم التنسيق المضغوط"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12611,7 +12767,7 @@ msgstr "استخدم القيمة الأولى كالإجمالي فرعي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Use row %(row_position)s as headers"
-msgstr ""
+msgstr "استخدم الصف %(row_position)s كعناوين"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12654,7 +12810,7 @@ msgstr "تغير القيمة من القيمة الأساسية"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value for parameter %s is missing in [[FUNCTION_NAME]]."
-msgstr ""
+msgstr "القيمة الخاصة بالمعيار %s مفقودة في [[FUNCTION_NAME]]."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12775,7 +12931,7 @@ msgstr "القيمة أو الصيغة"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value to return if the delimiter is not found."
-msgstr ""
+msgstr "القيمة المراد إرجاعها إذا لم يتم العثور على الفاصل."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12938,13 +13094,13 @@ msgstr "الأربعاء"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Wednesday is the only weekend"
-msgstr ""
+msgstr "الأربعاء هو يوم العطلة الوحيد"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Wednesday/Thursday are weekends"
-msgstr ""
+msgstr "الأربعاء/الخميس هما عطلة نهاية الأسبوع"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13066,20 +13222,18 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "Whether or not to remove empty text messages from the split results. The "
-"default behavior is to treat \n"
-"        consecutive delimiters as one (if TRUE). If FALSE, empty cells "
-"values are added between consecutive delimiters."
+"default behavior is to treat         consecutive delimiters as one (if "
+"TRUE). If FALSE, empty cells values are added between consecutive delimiters."
 msgstr ""
-"ما إذا كان يجب إزالة رسالة الرسالة النصية الفارغة من نتائج التقسيم. التصرف "
-"الافتراضي هو التعامل مع \n"
-"        المحددات المتتابعة كواحدة (إذا كانت القيمة صحيحة). إذا كانت القيمة "
-"خاطئة، تتم إضافة قيم الخلايا الفارغة بين المحددات المتتابعة."
+"ما إذا كان سيتم إزالة الرسائل النصية الفارغة من نتائج التقسيم أم لا. السلوك "
+"الافتراضي هو معاملة         الفواصل المتتالية كواحدة (إذا كان TRUE). إذا كان "
+"FALSE، تتم إضافة قيم الخلايا الفارغة بين الفواصل المتتالية."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Whether the match is case-sensitive."
-msgstr ""
+msgstr "ما إذا كانت المطابقة حساسة لحالة الأحرف أم لا."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13112,12 +13266,14 @@ msgstr "ما إذا كان يجب تصفية البيانات حسب الأعم�
 msgid ""
 "Whether to ignore certain types of values. By default, no values are ignored."
 msgstr ""
+"تحديد ما إذا كان سيتم تجاهل أنواع معينة من القيم. بشكل افتراضي، لا يتم تجاهل "
+"أي قيم."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Whether to ignore empty cells."
-msgstr ""
+msgstr "تحديد ما إذا كان يجب تجاهل الخلايا الفارغة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13129,7 +13285,7 @@ msgstr "ما إذا كان يجب تضمين عناوين الأعمدة أم ل
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Whether to include the measure titles row or not."
-msgstr ""
+msgstr "ما إذا كان يجب تضمين صف عناوين المقاييس أم لا."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13141,7 +13297,7 @@ msgstr "ما إذا كان يجب تضمين المجاميع الإجمالية
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Whether to match a delimiter against the end of the text."
-msgstr ""
+msgstr "ما إذا كان يجب مطابقة الفاصل مع نهاية النص أم لا."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13163,7 +13319,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Whether to treat the end of text as a delimiter."
-msgstr ""
+msgstr "ما إذا كان يجب اعتبار نهاية النص فاصلًا أم لا."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13187,7 +13343,7 @@ msgstr "قيمة العرض هي %(_width)s. يجب أن تكون القيمة �
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Wildcard character match"
-msgstr ""
+msgstr "مطابقة أرقام/رموز البدل"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13294,6 +13450,12 @@ msgstr "سنوات"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/hooks.js:0
+msgid "Yes"
+msgstr "نعم"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/global_filters/helpers.js:0
 msgid "Yesterday"
 msgstr "البارحة"
@@ -13309,6 +13471,22 @@ msgstr "لا يمكنك دمج خلايا ضمن عامل تصفية موجود 
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "You cannot create overlapping tables."
 msgstr "لا يمكنك إنشاء جداول متداخلة."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid ""
+"You copied content from a different version of the application. Only text "
+"and image content will be pasted."
+msgstr ""
+"لقد قمت بنسخ محتوى من إصدار مختلف من التطبيق. سيتم لصق النص والصور فقط."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/actions/spreadsheet_download_action.js:0
+msgid ""
+"You don't have the rights to export data. Please contact an Administrator."
+msgstr "لا تملك صلاحيات تصدير البيانات. يرجى التواصل مع أحد المدراء."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13347,6 +13525,8 @@ msgid ""
 "[[FUNCTION_NAME]] expects the provided values of %(argName)s to be a non-"
 "empty matrix."
 msgstr ""
+"تتوقع [[FUNCTION_NAME]] أن تكون القيم المقدمة لـ %(argName)s مصفوفة غير "
+"فارغة."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13388,13 +13568,13 @@ msgstr "تصاعدي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "b is calculated normally"
-msgstr ""
+msgstr "يتم حساب b بشكل عادي"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "b is forced to 1"
-msgstr ""
+msgstr "يتم تعيين b قسريًا إلى 1"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13436,7 +13616,7 @@ msgstr "تنازلي"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "do not return additional regression statistics"
-msgstr ""
+msgstr "يُظهر إحصائيات انحدار إضافية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13502,7 +13682,7 @@ msgstr "يجب أن يكون lookup_range إما صفاً واحداً أو عم
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "match_end should have a value of 0 or 1."
-msgstr ""
+msgstr "يجب أن تكون قيمة match_end إما 0 أو 1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13514,13 +13694,13 @@ msgstr "يجب أن يكون لـ match_mode قيمة في [-1, 0, 1, 2]."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "match_mode should be a value of 0 or 1."
-msgstr ""
+msgstr "يجب أن تكون قيمة match_mode إما 0 أو 1."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "match_mode should have a value of 0 or 1."
-msgstr ""
+msgstr "يجب أن تكون قيمة match_mode إما 0 أو 1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13580,37 +13760,37 @@ msgstr "أو"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 1 (Linear)"
-msgstr ""
+msgstr "الدرجة 1 (خطي)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 2 (Quadratic)"
-msgstr ""
+msgstr "الدرجة 2 (تربيعية)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 3 (Cubic)"
-msgstr ""
+msgstr "الدرجة 3 (مكعّب)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 4 (Quartic)"
-msgstr ""
+msgstr "الدرجة 4 (رباعي)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 5 (Quintic)"
-msgstr ""
+msgstr "الدرجة 5 (خماسية)"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 6 (Sextic)"
-msgstr ""
+msgstr "الدرجة 6 (سداسية)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13628,7 +13808,7 @@ msgstr "يمكن تكراره"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "return additional regression statistics"
-msgstr ""
+msgstr "يُرجع إحصائيات انحدار إضافية"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13692,6 +13872,12 @@ msgstr "غدًا"
 
 #. module: spreadsheet
 #. odoo-javascript
+#: code:addons/spreadsheet/static/src/public_readonly_app/public_readonly.xml:0
+msgid "x"
+msgstr "x"
+
+#. module: spreadsheet
+#. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "yesterday"
 msgstr "بالأمس"
@@ -13701,6 +13887,60 @@ msgstr "بالأمس"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "zero"
 msgstr "صفر"
+
+#~ msgid ""
+#~ "This operation is not possible due to a merge. Please remove the merges "
+#~ "first than try again."
+#~ msgstr ""
+#~ "لا يمكن تنفيذ العملية بسبب الدمج. الرجاء إزالة الدمج أولاً ثم المحاولة من "
+#~ "جديد."
+
+#~ msgid ""
+#~ "An unexpected error occurred while pasting content.\n"
+#~ "          Additional information can be found in the browser console."
+#~ msgstr ""
+#~ "حدث خطأ غير متوقع أثناء لصق المحتوى.\n"
+#~ "          يمكنك العثور على المزيد من المعلومات في وحدة تحكم المتصفح."
+
+#~ msgid ""
+#~ "An unexpected error occurred while pasting content.\n"
+#~ "          This is probably due to a spreadsheet version mismatch."
+#~ msgstr ""
+#~ "حدث خطأ غير متوقع أثناء لصق المحتوى.\n"
+#~ "          ربما يرجع ذلك إلى عدم تطابق إصدار جدول البيانات."
+
+#~ msgid ""
+#~ "Function [[FUNCTION_NAME]] expects criteria_range and criterion to be in "
+#~ "pairs."
+#~ msgstr ""
+#~ "تتوقع الدالة  [[FUNCTION_NAME]] من criteria_range والفئة أن يكونوا في "
+#~ "أزواج."
+
+#~ msgid ""
+#~ "Function [[FUNCTION_NAME]] expects criteria_range to have the same "
+#~ "dimension"
+#~ msgstr ""
+#~ "تتوقع الدالة [[FUNCTION_NAME]] أن يكون لـ criteria_range نفس الأبعاد"
+
+#~ msgid ""
+#~ "In [[FUNCTION_NAME]], the number of columns of the first matrix (%s) must "
+#~ "be equal to the \n"
+#~ "          number of rows of the second matrix (%s)."
+#~ msgstr ""
+#~ "في [[FUNCTION_NAME]]، يجب أن يكون عدد الأعمدة في المصفوفة الأولى (%s) "
+#~ "مساوياً لعدد\n"
+#~ "          الصفوف ف يالمصفوفة الثانية (%s)."
+
+#~ msgid ""
+#~ "Whether or not to remove empty text messages from the split results. The "
+#~ "default behavior is to treat \n"
+#~ "        consecutive delimiters as one (if TRUE). If FALSE, empty cells "
+#~ "values are added between consecutive delimiters."
+#~ msgstr ""
+#~ "ما إذا كان يجب إزالة رسالة الرسالة النصية الفارغة من نتائج التقسيم. "
+#~ "التصرف الافتراضي هو التعامل مع \n"
+#~ "        المحددات المتتابعة كواحدة (إذا كانت القيمة صحيحة). إذا كانت "
+#~ "القيمة خاطئة، تتم إضافة قيم الخلايا الفارغة بين المحددات المتتابعة."
 
 #~ msgid ""
 #~ "Function [[FUNCTION_NAME]] expects number values for %s, but got a %s."

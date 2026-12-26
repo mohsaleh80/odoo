@@ -86,7 +86,7 @@ class AccountMove(models.Model):
                     ): {
                         "balance": -sum(term_lines.mapped("balance")),
                         "amount_currency": -sum(term_lines.mapped("amount_currency")),
-                        "name": "",
+                        "name": move.payment_reference or "",
                         "account_id": move.expense_ids._get_expense_account_destination(),
                     }
                 }
@@ -94,13 +94,15 @@ class AccountMove(models.Model):
     def _prepare_product_base_line_for_taxes_computation(self, product_line):
         # EXTENDS 'account'
         results = super()._prepare_product_base_line_for_taxes_computation(product_line)
-        if product_line.expense_id:
+        if product_line.expense_id.payment_mode == 'own_account':
             results['special_mode'] = 'total_included'
         return results
 
     def _reverse_moves(self, default_values_list=None, cancel=False):
         # EXTENDS account
-        self.filtered('expense_ids').write({'expense_ids': [Command.clear()]})
+        if self.expense_ids:
+            self.expense_ids.check_access('write')
+            self.filtered('expense_ids').sudo().write({'expense_ids': [Command.clear()]})
         return super()._reverse_moves(default_values_list=default_values_list, cancel=cancel)
 
     def button_cancel(self):
@@ -108,5 +110,7 @@ class AccountMove(models.Model):
         # We need to override this method to remove the link with the move, else we cannot reimburse them anymore.
         # And cancelling the move != cancelling the expense
         res = super().button_cancel()
-        self.filtered('expense_ids').write({'expense_ids': [Command.clear()]})
+        if self.expense_ids:
+            self.expense_ids.check_access('write')
+            self.filtered('expense_ids').sudo().write({'expense_ids': [Command.clear()]})
         return res

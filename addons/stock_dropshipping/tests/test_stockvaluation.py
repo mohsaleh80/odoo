@@ -1,41 +1,36 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from unittest import skip
-
 from odoo.fields import Command
 from odoo.tests import Form, tagged
-
 from odoo.addons.stock_account.tests.test_anglo_saxon_valuation_reconciliation_common import (
     ValuationReconciliationTestCommon,
 )
+from odoo.addons.sale_stock.tests.common import TestSaleStockCommon
 
 
 @tagged('post_install', '-at_install')
-@skip('Temporary to fast merge new valuation')
-class TestStockValuation(ValuationReconciliationTestCommon):
+class TestStockValuation(ValuationReconciliationTestCommon, TestSaleStockCommon):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-
+        cls.warehouse = cls.company_data['default_warehouse']
         cls.supplier_location = cls.env.ref('stock.stock_location_suppliers')
-        cls.stock_location = cls.company_data['default_warehouse'].lot_stock_id
-        cls.partner_id = cls.env['res.partner'].create({'name': 'My Test Partner'})
+        cls.stock_location = cls.warehouse.lot_stock_id
         cls.product1 = cls.env['product.product'].create({
             'name': 'Large Desk',
             'is_storable': True,
             'categ_id': cls.stock_account_product_categ.id,
             'taxes_id': [(6, 0, [])],
+            'standard_price': 10,
         })
 
-    def _dropship_product1(self):
-        # enable the dropship route on the product
+    def _dropship_product1(self, bill_price=None):
+        # enable the dropship route and  a vendor on the product
         dropshipping_route = self.quick_ref('stock_dropshipping.route_drop_shipping')
-        self.product1.write({'route_ids': [(6, 0, [dropshipping_route.id])]})
-
-        # add a vendor
         vendor1 = self.env['res.partner'].create({'name': 'vendor1'})
         self.product1.write({
+            'route_ids': [(6, 0, [dropshipping_route.id])],
             'seller_ids': [
                 Command.create({
                     'partner_id': vendor1.id,
@@ -45,18 +40,13 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         })
 
         # sell one unit of this product
-        self.sale_order1 = self.env['sale.order'].sudo().create({
-            'partner_id': self.partner.id,
-            'order_line': [
-                Command.create({
-                    'product_id': self.product1.id,
-                    'price_unit': 12,
-                    'tax_ids': [Command.set([])],
-                })
-            ],
-            'picking_policy': 'direct',
-        })
-        self.sale_order1.action_confirm()
+        self.sale_order1 = self._so_deliver(
+            product=self.product1,
+            quantity=1,
+            price=12,
+            partner=self.partner,
+            picking=False,
+        )
 
         # confirm the purchase order
         self.purchase_order1 = self.env['purchase.order'].search([('reference_ids', '=', self.sale_order1.stock_reference_ids.id)])
@@ -64,7 +54,11 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
         # validate the dropshipping picking
         self.assertEqual(len(self.sale_order1.picking_ids), 1)
-        self.sale_order1.picking_ids.button_validate()
+        # To be sure the following action and those who follow can be
+        # processed by Inventory's user, we need to empty the cache, so records'
+        # data will be fetched again (testing access rights) instead of reusing cache
+        self.env.invalidate_all()
+        self.sale_order1.with_user(self.res_users_stock_user).picking_ids.button_validate()
         self.assertEqual(self.sale_order1.picking_ids.state, 'done')
 
         # create the vendor bill
@@ -75,6 +69,8 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         for i in range(len(self.purchase_order1.order_line)):
             with move_form.invoice_line_ids.edit(i) as line_form:
                 line_form.tax_ids.clear()
+                if bill_price:
+                    line_form.price_unit = bill_price
         self.vendor_bill1 = move_form.save()
         self.vendor_bill1.action_post()
 
@@ -83,8 +79,8 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         self.customer_invoice1.action_post()
 
         all_amls = self.vendor_bill1.line_ids + self.customer_invoice1.line_ids
-        if self.sale_order1.picking_ids.move_ids.account_move_ids:
-            all_amls |= self.sale_order1.picking_ids.move_ids.account_move_ids.line_ids
+        if self.sale_order1.picking_ids.move_ids.account_move_id:
+            all_amls |= self.sale_order1.picking_ids.move_ids.account_move_id.line_ids
         return all_amls
 
     def _check_results(self, expected_aml, expected_aml_count, all_amls):
@@ -111,9 +107,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_continental_ordered(self):
         self.env.company.anglo_saxon_accounting = False
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -129,8 +122,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_continental_delivered(self):
         self.env.company.anglo_saxon_accounting = False
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -146,10 +137,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def test_dropship_fifo_perpetual_continental_ordered(self):
         self.env.company.anglo_saxon_accounting = False
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -164,10 +151,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def test_dropship_fifo_perpetual_continental_delivered(self):
         self.env.company.anglo_saxon_accounting = False
-
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -187,55 +170,36 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_anglosaxon_ordered(self):
         self.env.company.anglo_saxon_accounting = True
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
         expected_aml = {
             self.company_data['default_account_payable'].id:        (0.0, 8.0),
-            self.company_data['default_account_expense'].id:        (10.0, 0.0),
+            self.company_data['default_account_expense'].id:        (8.0, 0.0),
             self.company_data['default_account_receivable'].id:     (12.0, 0.0),
             self.company_data['default_account_revenue'].id:        (0.0, 12.0),
-            self.company_data['default_account_stock_in'].id:       (8.0, 10.0),
-            self.company_data['default_account_stock_out'].id:      (10.0, 10.0),
         }
-        # Interim IN is not balanced because because there's a difference between the po line
-        # price unit and the standard price. We could set a price difference account on the
-        # category to compensate.
 
-        self._check_results(expected_aml, 10, all_amls)
+        self._check_results(expected_aml, 4, all_amls)
 
     def test_dropship_standard_perpetual_anglosaxon_delivered(self):
         self.env.company.anglo_saxon_accounting = True
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
 
         expected_aml = {
             self.company_data['default_account_payable'].id:        (0.0, 8.0),
-            self.company_data['default_account_expense'].id:        (10.0, 0.0),
+            self.company_data['default_account_expense'].id:        (8.0, 0.0),
             self.company_data['default_account_receivable'].id:     (12.0, 0.0),
             self.company_data['default_account_revenue'].id:        (0.0, 12.0),
-            self.company_data['default_account_stock_in'].id:       (8.0, 10.0),
-            self.company_data['default_account_stock_out'].id:      (10.0, 10.0),
         }
-        # Interim IN is not balanced because because there's a difference between the po line
-        # price unit and the standard price. We could set a price difference account on the
-        # category to compensate.
 
-        self._check_results(expected_aml, 10, all_amls)
+        self._check_results(expected_aml, 4, all_amls)
 
     def test_dropship_fifo_perpetual_anglosaxon_ordered(self):
         self.env.company.anglo_saxon_accounting = True
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -244,17 +208,12 @@ class TestStockValuation(ValuationReconciliationTestCommon):
             self.company_data['default_account_expense'].id:        (8.0, 0.0),
             self.company_data['default_account_receivable'].id:     (12.0, 0.0),
             self.company_data['default_account_revenue'].id:        (0.0, 12.0),
-            self.company_data['default_account_stock_in'].id:       (8.0, 8.0),
-            self.company_data['default_account_stock_out'].id:      (8.0, 8.0),
         }
 
-        self._check_results(expected_aml, 10, all_amls)
+        self._check_results(expected_aml, 4, all_amls)
 
     def test_dropship_fifo_perpetual_anglosaxon_delivered(self):
         self.env.company.anglo_saxon_accounting = True
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -264,174 +223,115 @@ class TestStockValuation(ValuationReconciliationTestCommon):
             self.company_data['default_account_expense'].id:        (8.0, 0.0),
             self.company_data['default_account_receivable'].id:     (12.0, 0.0),
             self.company_data['default_account_revenue'].id:        (0.0, 12.0),
-            self.company_data['default_account_stock_in'].id:       (8.0, 8.0),
-            self.company_data['default_account_stock_out'].id:      (8.0, 8.0),
         }
-        self._check_results(expected_aml, 10, all_amls)
+        self._check_results(expected_aml, 4, all_amls)
 
-    def test_dropship_standard_perpetual_anglosaxon_ordered_return(self):
+    def test_dropship_average_no_std_price_impact(self):
+        """ Test that a dropship move does not impact the avco computation of the
+        standard price
+        """
+        self.product1.product_tmpl_id.categ_id.property_cost_method = 'average'
+        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
+        # in move @ 10
+        in_move = self.env['stock.move'].create({
+            'product_id': self.product1.id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'product_uom_qty': 1,
+            'value_manual': 10,
+        })
+        in_move._action_confirm()
+        in_move._action_assign()
+        in_move.move_line_ids.quantity = 1
+        in_move.picked = True
+        in_move._action_done()
+        self.assertEqual(self.product1.standard_price, 10)
+
+        # dropship @ 8
+        self._dropship_product1(bill_price=8)
+
+        # check that standard price is still 10
+        self.assertEqual(self.product1.standard_price, 10)
+
+    def test_dropship_return_to_internal_location_is_valued(self):
+        """Returning a dropshipped delivery into the company's own stock, instead
+        of back to the vendor, brings the goods into inventory. The outgoing
+        dropship never enters own stock and stays unvalued, but the returned move
+        lands in a stock location: it is a valued incoming move, so the stock
+        valuation account is debited when the period is closed.
+        """
+        self.env.user.group_ids |= self.env.ref('stock.group_stock_multi_locations')
         self.env.company.anglo_saxon_accounting = True
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
-        all_amls = self._dropship_product1()
+        self._dropship_product1()
 
-        # return what we've done
-        stock_return_picking_form = Form(self.env['stock.return.picking']
-            .with_context(active_ids=self.sale_order1.picking_ids.ids, active_id=self.sale_order1.picking_ids.ids[0],
-            active_model='stock.picking'))
-        stock_return_picking = stock_return_picking_form.save()
-        stock_return_picking.product_return_moves.quantity = 1.0
-        stock_return_picking_action = stock_return_picking.action_create_returns()
-        return_pick = self.env['stock.picking'].browse(stock_return_picking_action['res_id'])
-        return_pick.move_ids[0].move_line_ids[0].quantity = 1.0
-        return_pick.move_ids[0].picked = True
-        return_pick._action_done()
-        self.assertEqual(return_pick.move_ids._is_dropshipped_returned(), True)
+        # the outgoing dropship never enters the company's stock: unvalued
+        self.assertRecordValues(self.product1, [{'total_value': 0.0, 'qty_available': 0.0}])
 
-        all_amls_return = self.vendor_bill1.line_ids + self.customer_invoice1.line_ids
-        if self.sale_order1.picking_ids.mapped('move_ids.account_move_ids'):
-            all_amls_return |= self.sale_order1.picking_ids.mapped('move_ids.account_move_ids.line_ids')
+        # return the delivery into an internal stock location, not to the vendor
+        return_picking = Form(self.env['stock.return.picking'].with_context(
+            active_ids=self.sale_order1.picking_ids.ids,
+            active_id=self.sale_order1.picking_ids.ids[0],
+            active_model='stock.picking')).save()
+        return_picking.product_return_moves.quantity = 1.0
+        return_action = return_picking.action_create_returns()
+        return_picking = self.env['stock.picking'].browse(return_action['res_id'])
+        return_picking.location_dest_id = self.stock_location
+        return_picking.move_ids.move_line_ids.quantity = 1.0
+        return_picking.move_ids.picked = True
+        return_picking._action_done()
 
-        # Two extra AML should have been created for the return
-        expected_aml = {
-            self.company_data['default_account_stock_in'].id:       (10.0, 0.0),
-            self.company_data['default_account_stock_out'].id:      (0.0, 10.0),
-        }
+        # landing in a stock location, the return is a valued incoming move
+        return_move = return_picking.move_ids
+        self.assertFalse(return_move._is_dropshipped_returned())
+        self.assertRecordValues(return_move, [{'is_in': True, 'is_valued': True}])
+        self.assertRecordValues(self.product1, [{'total_value': 10.0, 'qty_available': 1.0}])
 
-        self._check_results(expected_aml, 4, all_amls_return - all_amls)
+        # close the period to debit the stock valuation account for the goods
+        # brought back into inventory
+        closing_move = self.env['account.move'].browse(
+            self.env.company.action_close_stock_valuation(auto_post=True)['res_id'])
+        stock_valuation_account = self.company_data['default_account_stock_valuation']
+        valuation_aml = closing_move.line_ids.filtered(
+            lambda line: line.account_id == stock_valuation_account)
+        self.assertRecordValues(valuation_aml, [{'debit': 10.0, 'credit': 0.0}])
 
-    def test_dropship_fifo_return(self):
-        """Test the return of a dropship order with a product set to FIFO costing
-        method. The unit price is correctly computed on the return picking svl.
+    def test_dropship_bill_matching_expense_account(self):
+        """A vendor bill created without purchase order, for a real-time valued
+        product, is matched afterwards to a dropship purchase order line through
+        the bill matching. The dropship never enters the company's stock, so the
+        bill line is moved from the stock valuation account to the expense account,
+        while a bill line whose account was set by hand keeps it.
         """
-        self.env.company.anglo_saxon_accounting = True
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
+        dropshipping_route = self.quick_ref('stock_dropshipping.route_drop_shipping')
+        vendor = self.env['res.partner'].create({'name': 'vendor1'})
+        self.product1.write({
+            'route_ids': [Command.set(dropshipping_route.ids)],
+            'seller_ids': [Command.create({'partner_id': vendor.id, 'price': 8})],
+        })
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({'product_id': self.product1.id})],
+        })
+        sale_order.action_confirm()
+        purchase_order = self.env['purchase.order'].search([('reference_ids', '=', sale_order.stock_reference_ids.id)])
+        purchase_order.button_confirm()
+        sale_order.with_user(self.res_users_stock_user).picking_ids.button_validate()
 
-        self._dropship_product1()
-        self.assertTrue(8 in self.purchase_order1.picking_ids.move_ids.stock_valuation_layer_ids.mapped('value'))
-        self.assertTrue(-8 in self.purchase_order1.picking_ids.move_ids.stock_valuation_layer_ids.mapped('value'))
+        bill = self.init_invoice('in_invoice', partner=vendor, products=[self.product1, self.product1])
+        manual_account = self.env['account.account'].create({
+            'name': 'Manual Expense',
+            'code': '600099',
+            'account_type': 'expense',
+        })
+        bill.invoice_line_ids[1].account_id = manual_account
+        self.assertEqual(bill.invoice_line_ids[0].account_id, self.company_data['default_account_stock_valuation'])
 
-        # return what we've done
-        stock_return_picking_form = Form(self.env['stock.return.picking']
-            .with_context(active_ids=self.sale_order1.picking_ids.ids, active_id=self.sale_order1.picking_ids.ids[0],
-            active_model='stock.picking'))
-        stock_return_picking = stock_return_picking_form.save()
-        stock_return_picking.product_return_moves.quantity = 1.0
-        stock_return_picking_action = stock_return_picking.action_create_returns()
-        return_pick = self.env['stock.picking'].browse(stock_return_picking_action['res_id'])
-        return_pick.move_ids[0].move_line_ids[0].quantity = 1.0
-        return_pick.move_ids[0].picked = True
-        return_pick._action_done()
-
-        self.assertTrue(8 in return_pick.move_ids.stock_valuation_layer_ids.mapped('value'))
-        self.assertTrue(-8 in return_pick.move_ids.stock_valuation_layer_ids.mapped('value'))
-
-        # return again to have a new dropship picking from a dropship return
-        stock_return_picking_form_2 = Form(self.env['stock.return.picking']
-            .with_context(active_ids=return_pick.ids, active_id=return_pick.ids[0],
-            active_model='stock.picking'))
-        stock_return_picking_2 = stock_return_picking_form_2.save()
-        stock_return_picking_2.product_return_moves.quantity = 1.0
-        stock_return_picking_action_2 = stock_return_picking_2.action_create_returns()
-        return_pick_2 = self.env['stock.picking'].browse(stock_return_picking_action_2['res_id'])
-        return_pick_2.move_ids[0].move_line_ids[0].quantity = 1.0
-        return_pick_2.move_ids[0].picked = True
-        return_pick_2._action_done()
-
-        self.assertTrue(8 in return_pick_2.move_ids.stock_valuation_layer_ids.mapped('value'))
-        self.assertTrue(-8 in return_pick_2.move_ids.stock_valuation_layer_ids.mapped('value'))
-
-    def test_dropship_cogs_multiple_invoices(self):
-        self.env.company.anglo_saxon_accounting = True
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
-        account_output = self.product1.product_tmpl_id.categ_id.property_stock_account_output_categ_id
-
-        # --- Create Dropship 1 --- #
-        self._dropship_product1()
-
-        # Check Dropship 1 COGS
-        dropship1_layers = self.purchase_order1.order_line.move_ids.stock_valuation_layer_ids
-        self.assertEqual(len(dropship1_layers), 2)
-        self.assertEqual(dropship1_layers[0].value, 8)
-        dropship1_cogs_line = self.customer_invoice1.line_ids.filtered(lambda aml: aml.account_id.id == account_output.id)
-        self.assertEqual(dropship1_cogs_line.balance, -8)
-
-        # --- Create Dropship 2 --- #
-        self.sale_order1.order_line.product_uom_qty = 2  # Should create a new PO
-        self.purchase_order2 = self.env['purchase.order'].search(
-            [('reference_ids', '=', self.sale_order1.reference_ids.id), ('state', '=', 'draft')]
-        )
-        self.purchase_order2.order_line.price_unit = 16
-        self.purchase_order2.button_confirm()
-
-        # Validate dropship transfer
-        dropship2 = self.sale_order1.picking_ids.filtered(lambda pck: pck.state != "done")
-        dropship2.move_ids.quantity = 1
-        dropship2.move_ids.picked = True
-        dropship2._action_done()
-        self.assertEqual(dropship2.state, "done")
-
-        # create the customer invoice
-        customer_invoice2 = self.sale_order1._create_invoices()
-        customer_invoice2.action_post()
-
-        # Check Dropship 2 COGS
-        dropship2_layers = dropship2.move_ids.stock_valuation_layer_ids
-        self.assertEqual(len(dropship2_layers), 2)
-        self.assertEqual(dropship2_layers[0].value, 16)
-        dropship2_cogs_line = customer_invoice2.line_ids.filtered(lambda aml: aml.account_id.id == account_output.id)
-        self.assertEqual(dropship2_cogs_line.balance, -16)
-
-        # --- Create Dropship 3 --- #
-        self.sale_order1.order_line.product_uom_qty = 3  # Should create a new PO
-        self.purchase_order3 = self.env['purchase.order'].search(
-            [('reference_ids', '=', self.sale_order1.reference_ids.id), ('state', '=', 'draft')]
-        )
-        self.purchase_order3.order_line.price_unit = 24
-        self.purchase_order3.button_confirm()
-
-        # Validate dropship transfer
-        dropship3 = self.sale_order1.picking_ids.filtered(lambda pck: pck.state != "done")
-        dropship3.move_ids.quantity = 1
-        dropship3.move_ids.picked = True
-        dropship3._action_done()
-        self.assertEqual(dropship3.state, "done")
-
-        # Return dropship
-        ret_model = self.env['stock.return.picking'].with_context(active_id=dropship3.id, active_model='stock.picking')
-        pck_return_wiz = Form(ret_model).save()
-        pck_return_wiz.product_return_moves.quantity = 1.0
-        pck_return_action = pck_return_wiz.action_create_returns()
-        dropship3_return = self.env['stock.picking'].browse(pck_return_action['res_id'])
-        dropship3_return.move_ids.quantity = 1
-        dropship3_return.move_ids.picked = True
-        dropship3_return._action_done()
-
-        # Return the dropship return
-        ret_model = ret_model.with_context(active_id=dropship3_return.id)
-        pck_return_wiz = Form(ret_model).save()
-        pck_return_wiz.product_return_moves.quantity = 1.0
-        pck_return_action = pck_return_wiz.action_create_returns()
-        dropship3_return_return = self.env['stock.picking'].browse(pck_return_action['res_id'])
-        dropship3_return_return.move_ids.quantity = 1
-        dropship3_return_return.move_ids.picked = True
-        dropship3_return_return._action_done()
-
-        # create the customer invoice
-        customer_invoice3 = self.sale_order1._create_invoices()
-        customer_invoice3.action_post()
-
-        # Check Dropship 3 COGS
-        dropship3_pcks = dropship3 | dropship3_return | dropship3_return_return
-        dropship3_layers = dropship3_pcks.move_ids.stock_valuation_layer_ids
-        self.assertEqual(len(dropship3_layers), 6)
-        self.assertEqual(dropship3_layers[0].value, 24)
-        dropship3_cogs_line = customer_invoice3.line_ids.filtered(lambda aml: aml.account_id.id == account_output.id)
-        self.assertEqual(dropship3_cogs_line.balance, -24)
+        self.env['account.move.line'].flush_model()
+        match_lines_action = purchase_order.action_bill_matching()
+        self.env['purchase.bill.line.match'].search(match_lines_action['domain']).action_match_lines()
+        self.assertRecordValues(bill.invoice_line_ids, [
+            {'purchase_line_id': purchase_order.order_line.id, 'account_id': self.company_data['default_account_expense'].id},
+            {'purchase_line_id': purchase_order.order_line.id, 'account_id': manual_account.id},
+        ])

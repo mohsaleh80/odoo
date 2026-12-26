@@ -330,8 +330,8 @@ class TestSaleOrder(SaleCommon):
 
     def test_discount_rounding(self):
         """
-            Check the discount is properly rounded and the price subtotal
-            computed with this rounded discount
+            Check the discount is not rounded and the price subtotal
+            is computed with the discount as provided
         """
         sale_order = self.env['sale.order'].create({
             'partner_id': self.partner.id,
@@ -342,8 +342,8 @@ class TestSaleOrder(SaleCommon):
                 'discount': 74.246,
             })]
         })
-        self.assertEqual(sale_order.order_line.price_subtotal, 49.44, "Subtotal should be equal to 192 * (1 - 0.7425)")
-        self.assertEqual(sale_order.order_line.discount, 74.25)
+        self.assertEqual(sale_order.order_line.price_subtotal, 49.45, "Subtotal should be equal to 192 * (1 - 0.74246)")
+        self.assertEqual(sale_order.order_line.discount, 74.246)
 
     def test_tax_amount_rounding(self):
         """ Check order amounts are rounded according to settings """
@@ -450,6 +450,22 @@ class TestSaleOrder(SaleCommon):
             msg="The email should be sent synchronously when requested by the cron.",
         )
 
+    def test_async_emails_payment_email_keeps_the_pending_email(self):
+        """ Test that a payment email does not replace the email that still waits. """
+        self.env['ir.config_parameter'].set_param('sale.async_emails', 'True')
+        payment_email_template = self.env.ref('sale.mail_template_sale_payment_executed')
+        self.sale_order._send_order_notification_mail(self.confirmation_email_template)
+
+        with patch.object(
+            self.registry['sale.order'], 'message_post_with_source', autospec=True,
+        ) as message_post_mock:
+            self.sale_order._send_order_notification_mail(payment_email_template)
+        message_post_mock.assert_not_called()
+        self.assertEqual(
+            self.sale_order.pending_email_template_id, self.confirmation_email_template,
+            msg="The confirmation email should keep waiting for the cron.",
+        )
+
     def test_scheduled_mark_so_as_sent(self):
         """Check that a order gets marked as sent after a scheduled message was sent."""
         order = self.sale_order
@@ -533,6 +549,16 @@ class TestSaleOrder(SaleCommon):
         discount_line = (self.sale_order.order_line - standard_lines)
         self.assertEqual(discount_line.invoice_status, 'to invoice')
         self.assertEqual(self.sale_order.invoice_status, 'to invoice')
+
+    def test_so_with_fixed_discount_zero_amount(self):
+        """ Applying a fixed discount of 0.0 should have no effect on the order total. """
+        initial_total = self.sale_order.amount_total
+        self.env['sale.order.discount'].create({
+            'sale_order_id': self.sale_order.id,
+            'discount_amount': 0.0,
+            'discount_type': 'amount',
+        }).action_apply_discount()
+        self.assertEqual(self.sale_order.amount_total, initial_total)
 
     def test_sale_order_line_product_taxes_on_branch(self):
         """ Check taxes populated on SO lines from product on branch company.
@@ -731,6 +757,7 @@ class TestSaleOrder(SaleCommon):
                              'Test Product 1 - Highly corrosive',
                              'Test Product 2 - Toxic pollutant')
         expected_warnings_for_sale_order2 = ('Test Partner, Invoice - Slightly infectious disease',
+                                             'Test Partner - Highly infectious disease',
                                              'Test Product 1 - Highly corrosive',
                                              'Test Product 2 - Toxic pollutant')
         self.assertEqual(sale_order.sale_warning_text, '\n'.join(expected_warnings))
@@ -781,6 +808,121 @@ class TestSaleOrder(SaleCommon):
             sol.price_subtotal, self.product.list_price * sol.product_uom_qty,
             msg="price_total should be equal to expected_total",
         )
+
+    def test_amount_to_invoice_at_date_with_uom(self):
+        self.env.user.group_ids += self.env.ref('uom.group_uom')
+        uom_dozens = self.env.ref('uom.product_uom_dozen')
+
+        product_data = {
+            'name': 'SuperProduct',
+            'type': 'consu',
+            'list_price': 100,
+        }
+        product = self.env['product.product'].create(product_data)
+
+        so_form = Form(self.env['sale.order'])
+        so_form.partner_id = self.partner
+        with so_form.order_line.new() as so_line:
+            so_line.product_id = product
+            so_line.product_uom_id = uom_dozens
+            so_line.product_uom_qty = 2
+        so = so_form.save()
+
+        so.order_line[0].qty_delivered = 2
+
+        self.assertEqual(so.order_line[0].price_unit, 1200)
+        self.assertEqual(so.order_line[0].amount_to_invoice_at_date, 2400)
+
+    def test_copy_translations_reordered_lines(self):
+        """Duplicating an order keeps the translations of its lines on the matching lines,
+        even when the lines have been reordered."""
+        self.env['res.lang']._activate_lang('fr_FR')
+        note_field = self.env['ir.model.fields'].create({
+            'model_id': self.env['ir.model']._get_id('sale.order.line'),
+            'name': 'x_note',
+            'field_description': 'Note',
+            'ttype': 'char',
+            'translate': 'standard',
+        })
+        self.addCleanup(note_field.unlink)
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [
+                Command.create({'product_id': self.product.id, 'sequence': 10, 'x_note': note})
+                for note in ('A', 'B', 'C')
+            ],
+        })
+        line_a, line_b, line_c = order.order_line.sorted('id')
+
+        # Move line C to the top, and trigger the reload
+        line_c.sequence = 5
+        order.invalidate_recordset(['order_line'])
+
+        expected_values = [
+            {"sequence": 5, "x_note": "C"},
+            {"sequence": 10, "x_note": "A"},
+            {"sequence": 10, "x_note": "B"},
+        ]
+        self.assertRecordValues(order.order_line, expected_values)
+
+        for line, note_FR in ((line_a, '1'), (line_b, '2'), (line_c, '3')):
+            line.with_context(lang='fr_FR').x_note = note_FR
+
+        copy = order.copy()
+        copy.invalidate_recordset(['order_line'])
+
+        self.assertRecordValues(copy.order_line, expected_values)
+        self.assertEqual(
+            copy.with_context(lang='fr_FR').order_line.mapped('x_note'),
+            ['3', '1', '2'],
+        )
+
+    def test_untaxed_amount_to_invoice_follows_discount(self):
+        self.product.invoice_policy = 'order'
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({
+                'product_id': self.product.id,
+                'product_uom_qty': 1,
+                'price_unit': 100,
+                'tax_ids': False,
+            })],
+        })
+        order.action_confirm()
+        line = order.order_line
+        self.assertEqual(line.untaxed_amount_to_invoice, 100)
+        line.discount = 50
+        self.assertEqual(line.untaxed_amount_to_invoice, 50)
+
+    def test_copy_order_with_reconfigured_combo(self):
+        """ An order whose combo was reconfigured after being saved should
+            be able to be duplicated.
+        """
+        product = self._create_product(name="Combo Item Product")
+        combo = self.env['product.combo'].create({
+            'name': "Test Combo",
+            'combo_item_ids': [Command.create({'product_id': product.id})],
+        })
+        combo_product = self._create_product(
+            name="Combo Product",
+            type='combo',
+            combo_ids=[Command.link(combo.id)],
+        )
+        order = self.env['sale.order'].create({'partner_id': self.partner.id})
+        combo_line = self.env['sale.order.line'].create({
+            'order_id': order.id,
+            'product_id': combo_product.id,
+        })
+        # Reconfiguring a saved combo links its item lines by id only.
+        self.env['sale.order.line'].create({
+            'order_id': order.id,
+            'product_id': product.id,
+            'combo_item_id': combo.combo_item_ids.id,
+            'linked_line_id': combo_line.id,
+        })
+
+        order_copy = order.copy()
+        self.assertEqual(len(order_copy.order_line), 2)
 
 
 @tagged('post_install', '-at_install')
@@ -1107,7 +1249,8 @@ class TestSaleMailComposerUI(MailCommon, HttpCase):
         cls.env['mail.alias.domain'].create({'name': 'example.com'})
         cls.partner = cls.env['res.partner'].create({
             'name': 'test customer',
-            'email': 'dummy@example.com'
+            'lang': 'en_US',
+            'email': 'en@example.com',
         })
         cls.quotation = cls.env['sale.order'].create({
             'partner_id': cls.partner.id,
@@ -1121,3 +1264,66 @@ class TestSaleMailComposerUI(MailCommon, HttpCase):
                 "mail_attachment_removal_tour",
                 login="admin",
             )
+
+    def test_mail_button_translation(self):
+        """Test the final rendering context to ensure the button is properly translated
+        for each recipient's language, checking both the 'View' and the type_name. """
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.partner_fr = self.env['res.partner'].create({
+            'name': 'French Customer',
+            'lang': 'fr_FR',
+            'email': 'fr@example.com',
+        })
+        # Quotation -> SO
+        self.quotation.action_confirm()
+        self.message = self.env['mail.message'].create({
+            'model': 'sale.order',
+            'res_id': self.quotation.id,
+            'body': 'Testing button translation',
+            'message_type': 'comment',
+        })
+        recipients_data = [
+            {
+                'id': self.partner.id,
+                'lang': 'en_US',
+                'type': 'customer',
+                'notif': 'email',
+                'groups': [],
+                'uid': self.partner.user_ids[0].id if self.partner.user_ids else False,
+            },
+            {
+                'id': self.partner_fr.id,
+                'lang': 'fr_FR',
+                'type': 'follower',
+                'notif': 'email',
+                'groups': [],
+                'uid': self.partner_fr.user_ids[0].id if self.partner_fr.user_ids else False,
+            },
+        ]
+
+        iterator = self.quotation._notify_get_classified_recipients_iterator(
+            message=self.message,
+            recipients_data=recipients_data,
+            msg_vals={'model': 'sale.order'}
+        )
+        results = {lang: group for lang, render_values, group in iterator}
+
+        button_en = results['en_US'].get('button_access', {}).get('title', '')
+        button_fr = results['fr_FR'].get('button_access', {}).get('title', '')
+
+        self.assertNotEqual(
+            button_en,
+            button_fr,
+            "The button text is identical, the context language was not fetched correctly."
+        )
+
+        self.assertEqual(
+            button_en,
+            "View Sales Order",
+            f"Expected 'View Sales Order', got '{button_en}'"
+        )
+        self.assertEqual(
+            button_fr,
+            "Voir Commande client",
+            f"Expected 'Voir Commande client', got '{button_fr}'"
+        )

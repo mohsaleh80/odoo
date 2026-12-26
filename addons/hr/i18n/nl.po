@@ -3,19 +3,19 @@
 # * hr
 #
 # Translators:
-# Erwin van der Ploeg <erwin@odooexperts.nl>, 2023, 2025.
+# Erwin van der Ploeg <erwin@odooexperts.nl>, 2023, 2025, 2026.
 # Jolien De Paepe, 2023
 # Martin Trigaux, 2023
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
-# Bren Driesen <brdri@odoo.com>, 2025.
-# "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# Bren Driesen <brdri@odoo.com>, 2025, 2026.
+# "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-21 18:35+0000\n"
-"PO-Revision-Date: 2025-11-17 14:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 16:31+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-19/hr/nl/>\n"
 "Language: nl\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.12.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr
 #. odoo-python
@@ -112,7 +112,7 @@ msgstr "12 dagen / jaar, waarvan <br>6 naar keuze."
 #: model_terms:hr.job,job_details:hr.job_marketing
 #: model_terms:hr.job,job_details:hr.job_trainee
 msgid "2 open days"
-msgstr "2 opendeurdagen"
+msgstr "2 dagen"
 
 #. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
@@ -269,19 +269,19 @@ msgstr "<small>Documenten</small>"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>Fleet</small>"
-msgstr "<small>Vloot</small>"
+msgstr "<small>Wagenpark</small>"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>Hiring</small>"
-msgstr "<small>Inhuren</small>"
+msgstr "<small>Werving</small>"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>Leaves</small>"
-msgstr "<small>Bladeren</small>"
+msgstr "<small>Verlof</small>"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
@@ -293,7 +293,7 @@ msgstr "<small>Lunch</small>"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>Payroll</small>"
-msgstr "<small>Salaris</small>"
+msgstr "<small>Loonadministratie</small>"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
@@ -311,13 +311,13 @@ msgstr "<small>Planning</small>"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>Referral</small>"
-msgstr "<small>Verwijzing</small>"
+msgstr "<small>Aanbevelingen</small>"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>Sign</small>"
-msgstr "<small>Teken</small>"
+msgstr "<small>Ondertekenen</small>"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
@@ -335,7 +335,7 @@ msgstr "<small>Trainingen</small>"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "<small>eLearning</small>"
-msgstr "<small>eLearning</small>"
+msgstr "<small>E-learning</small>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -433,6 +433,11 @@ msgstr "<span class=\"text-muted small\">Tijd om te antwoorden</span>"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "<span invisible=\"not contract_date_start\">to</span>"
 msgstr "<span invisible=\"not contract_date_start\">tot</span>"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_partner_bank_form_inherit_hr
+msgid "<span invisible=\"not employee_salary_amount_is_percentage\">%</span>"
+msgstr "<span invisible=\"not employee_salary_amount_is_percentage\">%</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -560,12 +565,12 @@ msgstr "<strong class=\"s_rating_title\">Persoonlijke ontwikkeling</strong>"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Problem-Solving</strong>"
-msgstr "<strong class=\"s_rating_title\">Probleemoplossend</strong>"
+msgstr "<strong class=\"s_rating_title\">Probleemoplossend denken</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Problem-solving</strong>"
-msgstr "<strong class=\"s_rating_title\">Probleemoplossend</strong>"
+msgstr "<strong class=\"s_rating_title\">Probleemoplossend denken</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -690,9 +695,7 @@ msgstr "Actie gevraagd"
 #: model_terms:digest.tip,tip_description:hr.digest_tip_hr_0
 msgid ""
 "Activate Remote Work to let Employees specify where they are working from."
-msgstr ""
-"Activeer Werken op afstand om medewerkers te laten aangeven waarvandaan ze "
-"werken."
+msgstr "Activeer Telewerk om medewerkers te laten aangeven waar ze werken."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__active
@@ -741,7 +744,7 @@ msgstr "Activiteitsfase"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__activity_type_icon
 #: model:ir.model.fields,field_description:hr.field_hr_version__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Activiteitensoort icoon"
+msgstr "Activiteitstype icoon"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_list_activites_view
@@ -902,7 +905,7 @@ msgstr "Toepassen"
 #. module: hr
 #: model:hr.contract.type,name:hr.contract_type_apprenticeship
 msgid "Apprenticeship"
-msgstr "Leerlingschap"
+msgstr "Leerovereenkomst"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -1235,7 +1238,6 @@ msgid "Attachment Count"
 msgstr "Aantal bijlagen"
 
 #. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Attendance PIN"
 msgstr "Pincode voor aanwezigheid"
@@ -1440,8 +1442,9 @@ msgstr "Annuleren"
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
-msgid "Cannot archive the only active record of an employee."
-msgstr "Kan de enige actieve record van een werknemer niet archiveren."
+msgid "Cannot archive all the active versions of an employee."
+msgstr ""
+"Het is niet mogelijk om alle actieve versies van een werknemer te archiveren."
 
 #. module: hr
 #. odoo-python
@@ -1456,8 +1459,10 @@ msgstr ""
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
-msgid "Cannot unassign the only active record of an employee."
-msgstr "Kan de enige actieve record van een werknemer niet ongedaan maken."
+msgid "Cannot unassign all the active versions of an employee."
+msgstr ""
+"Het is niet mogelijk om de toewijzing van alle actieve versies van een "
+"werknemer te verwijderen."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__certificate
@@ -1483,7 +1488,7 @@ msgstr "Chat"
 #. module: hr
 #: model:hr.job,name:hr.job_cto
 msgid "Chief Technical Officer"
-msgstr "Technische directeur"
+msgstr "Technisch directeur"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__child_ids
@@ -1707,7 +1712,7 @@ msgstr "Contractsjabloon"
 #. module: hr
 #: model:ir.actions.act_window,name:hr.hr_version_wizard_action
 msgid "Contract Template Load"
-msgstr "Contract sjabloon laden"
+msgstr "Contractsjabloon laden"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_version_wizard
@@ -1733,7 +1738,7 @@ msgstr "Soort contract"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_tree
 msgid "Contract Types"
-msgstr "Contractsoorten"
+msgstr "Contracttypes"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__contract_wage
@@ -2188,6 +2193,11 @@ msgid "Document"
 msgstr "Document"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "Documents"
+msgstr "Documenten"
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__driving_license
 msgid "Driving License"
 msgstr "Rijbewijs"
@@ -2312,7 +2322,7 @@ msgstr "Noodtelefoon"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_users_simple_form_inherit_hr
 msgid "Employee"
-msgstr "Werknemer"
+msgstr "Bediende"
 
 #. module: hr
 #. odoo-python
@@ -2386,7 +2396,7 @@ msgstr "Beëindiging werknemer"
 #: model:ir.model.fields,field_description:hr.field_hr_version__employee_type
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Employee Type"
-msgstr "Soort werknemer"
+msgstr "Werknemerstype"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_ids
@@ -2409,7 +2419,7 @@ msgstr "De ontwikkeling van werknemers is van essentieel belang"
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Employee will be excluded from Pay Runs"
-msgstr ""
+msgstr "Werknemer wordt uitgesloten van loonruns"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_bank_account_ids
@@ -2473,7 +2483,7 @@ msgstr "Aantal werknemers"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_category_list
 msgid "Employees Tags"
-msgstr "Werknemertags"
+msgstr "Werknemerlabels"
 
 #. module: hr
 #. odoo-python
@@ -2561,7 +2571,7 @@ msgstr "Sterke probleemoplossende vaardigheden"
 #: model_terms:hr.job,website_description:hr.job_marketing
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Expand your knowledge of various business industries"
-msgstr "Vergroot je kennis van verschillende bedrijfssectoren"
+msgstr "Vergroot je kennis van verschillende sectoren"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_job__expected_employees
@@ -2870,7 +2880,7 @@ msgstr "Zeer creatief en zelfstandig"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "Hiring"
-msgstr "Huren"
+msgstr "Werving"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
@@ -2912,7 +2922,7 @@ msgstr "Eenheid woon-werkafstand"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__hr_icon_display
 #: model:ir.model.fields,field_description:hr.field_resource_resource__hr_icon_display
 msgid "Hr Icon Display"
-msgstr "HR-pictogramweergave"
+msgstr "HR-icoonweergave"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_manager_department_report
@@ -2933,7 +2943,7 @@ msgstr "Personeelszaken"
 #. module: hr
 #: model:hr.job,name:hr.job_hrm
 msgid "Human Resources Manager"
-msgstr "Personeelsbeheer manager"
+msgstr "HR-manager"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_discuss_channel__id
@@ -3112,7 +3122,7 @@ msgstr "Interim"
 #. module: hr
 #: model:hr.contract.type,name:hr.contract_type_intern
 msgid "Intern"
-msgstr "Stage"
+msgstr "Stagiair"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_current
@@ -3391,7 +3401,7 @@ msgstr "Demodata laden"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Load a Template"
-msgstr "Laad een sjabloon"
+msgstr "Sjabloon laden"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
@@ -3480,7 +3490,7 @@ msgstr "Burgerlijke staat"
 #. module: hr
 #: model:hr.job,name:hr.job_marketing
 msgid "Marketing and Community Manager"
-msgstr "Marketing en communicatie manager"
+msgstr "Marketing- en communicatiemanager"
 
 #. module: hr
 #. odoo-python
@@ -3702,6 +3712,11 @@ msgstr ""
 "Geen domme managers, geen domme tools om te gebruiken, geen rigide werktijden"
 
 #. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
+msgid "No user linked"
+msgstr "Geen gebruiker gekoppeld"
+
+#. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 #: model_terms:hr.job,website_description:hr.job_developer
 #: model_terms:hr.job,website_description:hr.job_hrm
@@ -3717,11 +3732,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Not Employed"
 msgstr "Niet in dienst"
-
-#. module: hr
-#: model_terms:ir.ui.view,arch_db:hr.view_employee_form
-msgid "Not linked to an user"
-msgstr "Niet gekoppeld aan een gebruiker"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__note
@@ -3842,6 +3852,18 @@ msgstr ""
 "rapportagelus gevonden en niemand in die lus is gekoppeld aan een "
 "gebruiker.                        Controleer nogmaals of iedereen aan de "
 "juiste manager rapporteert."
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/avatar_card/avatar_card_popover_patch.xml:0
+msgid "Open Contact Profile"
+msgstr "Contactprofiel openen"
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/avatar_card/avatar_card_popover_patch.xml:0
+msgid "Open Employee Profile (activates company)"
+msgstr "Werknemerprofiel openen (activeert bedrijf)"
 
 #. module: hr
 #. odoo-javascript
@@ -4196,7 +4218,7 @@ msgstr "Privé e-mail"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Private Information"
-msgstr "Privé informatie"
+msgstr "Privé-informatie"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_phone
@@ -4314,7 +4336,7 @@ msgstr "Klaar om efficiënter te werven?"
 #: model_terms:ir.actions.act_window,help:hr.hr_employee_public_action
 #: model_terms:ir.actions.act_window,help:hr.open_view_employee_list_my
 msgid "Ready to start your experience?"
-msgstr "Klaar om je ervaring te beginnen?"
+msgstr "Klaar om erin te vliegen?"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4435,7 +4457,7 @@ msgstr "Resource agenda"
 #. module: hr
 #: model:ir.model,name:hr.model_resource_calendar_leaves
 msgid "Resource Time Off Detail"
-msgstr "Resource verlof detail"
+msgstr "Afwezigheidsdetails van resource"
 
 #. module: hr
 #: model:ir.model,name:hr.model_resource_calendar
@@ -4473,7 +4495,7 @@ msgstr "Cv"
 #. module: hr
 #: model:hr.departure.reason,name:hr.departure_retired
 msgid "Retired"
-msgstr "Met pensioen"
+msgstr "Gepensioneerd"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -4611,12 +4633,12 @@ msgstr "Gebruiker delen"
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__show_hr_icon_display
 #: model:ir.model.fields,field_description:hr.field_resource_resource__show_hr_icon_display
 msgid "Show Hr Icon Display"
-msgstr "Toon hr-pictogramweergave"
+msgstr "Toon hr-icoonweergave"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "Toon alle records waarvan de volgende activiteitsdatum is verstreken"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_public_display
@@ -4826,22 +4848,22 @@ msgid "Temporary"
 msgstr "Tijdelijk"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid ""
-"The Badge ID must be alphanumeric without any accents and no longer than 18 "
-"characters."
-msgstr ""
-"De badge-ID moet alfanumeriek zijn, zonder accenten en niet langer dan 18 "
-"tekens."
-
-#. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_barcode_uniq
 msgid ""
 "The Badge ID must be unique, this one is already assigned to another "
 "employee."
 msgstr ""
 "De badge-ID moet uniek zijn, deze is al toegewezen aan de andere werknemer."
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid ""
+"The Badge ID must contain only printable ASCII characters, without spaces, "
+"and be no longer than 18 characters."
+msgstr ""
+"De badge-ID mag alleen afdrukbare ASCII-tekens bevatten, zonder spaties, en "
+"mag niet langer zijn dan 18 tekens."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_departure_reason__country_code
@@ -4942,6 +4964,12 @@ msgstr ""
 
 #. module: hr
 #. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "The following employees have the same work email address: %s"
+msgstr "De volgende werknemers hebben hetzelfde zakelijke e-mailadres: %s"
+
+#. module: hr
+#. odoo-python
 #: code:addons/hr/models/res_users.py:0
 msgid "The following fields were modified by %s"
 msgstr "De volgende velden werden gewijzigd door %s"
@@ -5002,13 +5030,19 @@ msgstr "De werkvergunning van %s vervalt bijna."
 #. module: hr
 #: model:hr.contract.type,name:hr.contract_type_thesis
 msgid "Thesis"
-msgstr "Scriptie"
+msgstr "Thesisstudent"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "This employee already has an user."
 msgstr "Deze werknemer heeft al een gebruiker."
+
+#. module: hr
+#. odoo-python
+#: code:addons/hr/models/hr_employee.py:0
+msgid "This field %(field_name)s doesn't exist on this model (hr.version)."
+msgstr "Dit veld %(field_name)s bestaat niet in dit model (hr.version)."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__tz
@@ -5174,7 +5208,7 @@ msgstr "Projectdocumentatie bijwerken en onderhouden"
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.open_view_categ_form
 msgid "Use tags to categorize your Employees."
-msgstr "Gebruik tags om je werknemers te categoriseren."
+msgstr "Gebruik labels om je werknemers te categoriseren."
 
 #. module: hr
 #: model:ir.model,name:hr.model_res_users
@@ -5259,9 +5293,25 @@ msgid "Version"
 msgstr "Versie"
 
 #. module: hr
+#: model:ir.model.fields,field_description:hr.field_hr_employee__version_revision
+msgid "Version Revision"
+msgstr "Versierevisie"
+
+#. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__versions_count
 msgid "Versions Count"
 msgstr "Versies Tellen"
+
+#. module: hr
+#: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
+msgid "View"
+msgstr "Bekijken"
+
+#. module: hr
+#. odoo-javascript
+#: code:addons/hr/static/src/components/avatar_card/avatar_card_popover_patch.xml:0
+msgid "View Profile"
+msgstr "Profiel bekijken"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -5289,7 +5339,7 @@ msgstr "Voor iedereen zichtbaar"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__wage
 #: model:ir.model.fields,field_description:hr.field_hr_version__wage
 msgid "Wage"
-msgstr "Salaris"
+msgstr "Loon"
 
 #. module: hr
 #. odoo-python
@@ -5620,6 +5670,12 @@ msgstr "Je hebt geen toegang tot dit document."
 
 #. module: hr
 #. odoo-python
+#: code:addons/hr/wizard/hr_bank_account_allocation_wizard_line.py:0
+msgid "You do not have the rights to trust or un-trust accounts."
+msgstr ""
+
+#. module: hr
+#. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "You need to set a valid work email address for %s"
 msgstr "Geef een geldig zakelijk e-mailadres op voor %s"
@@ -5734,33 +5790,9 @@ msgid "addresses linked to registered employees"
 msgstr "adressen gekoppeld aan geregistreerde werknemers"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "bachelor"
-msgstr "Bachelor"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "cohabitant"
-msgstr "wettelijk samenwonend"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "department"
 msgstr "afdeling"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "divorced"
-msgstr "gescheiden"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "doctor"
-msgstr "doctor"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -5802,32 +5834,13 @@ msgstr "bijvoorbeeld myprivateemail@example.com"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_mixin
-#, fuzzy
 msgid "hr.mixin"
 msgstr "hr.mixin"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/res_partner.py:0
-msgid "id"
-msgstr "id"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__kilometers
 msgid "km"
 msgstr "km"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "married"
-msgstr "getrouwd"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "master"
-msgstr "master"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
@@ -5836,21 +5849,9 @@ msgstr "mi"
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "other"
-msgstr "overige"
-
-#. module: hr
-#. odoo-python
 #: code:addons/hr/models/models.py:0
 msgid "restricted to employees"
 msgstr "beperkt tot werknemers"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "widower"
-msgstr "weduwnaar/weduwe"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -5862,6 +5863,49 @@ msgstr "werk"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "bachelor"
+#~ msgstr "Bachelor"
+
+#~ msgid "cohabitant"
+#~ msgstr "wettelijk samenwonend"
+
+#~ msgid "divorced"
+#~ msgstr "gescheiden"
+
+#~ msgid "doctor"
+#~ msgstr "doctor"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "married"
+#~ msgstr "getrouwd"
+
+#~ msgid "master"
+#~ msgstr "master"
+
+#~ msgid "other"
+#~ msgstr "overige"
+
+#~ msgid "widower"
+#~ msgstr "weduwnaar/weduwe"
+
+#~ msgid ""
+#~ "The Badge ID must be alphanumeric without any accents and no longer than "
+#~ "18 characters."
+#~ msgstr ""
+#~ "De badge-ID moet alfanumeriek zijn, zonder accenten en niet langer dan 18 "
+#~ "tekens."
+
+#~ msgid "Cannot archive the only active record of an employee."
+#~ msgstr "Kan de enige actieve record van een werknemer niet archiveren."
+
+#~ msgid "Cannot unassign the only active record of an employee."
+#~ msgstr "Kan de enige actieve record van een werknemer niet ongedaan maken."
+
+#~ msgid "Not linked to an user"
+#~ msgstr "Niet gekoppeld aan een gebruiker"
 
 #~ msgid "%(activity)s, assigned to %(name)s, due on the %(deadline)s"
 #~ msgstr "%(activity)s, toegewezen aan %(name)s, op de %(deadline)s"

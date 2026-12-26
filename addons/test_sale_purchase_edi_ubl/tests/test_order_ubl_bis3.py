@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 from odoo.fields import Command
@@ -78,12 +79,16 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
 
     def test_so_fallback_partner(self):
         """ Test partner assignation on a sale order when importing a PO xml. """
+        # Dedicated delivery address, so that the delivery party of the xml is always retrieved
+        # and does not create a partner that could be matched by name as the customer.
+        delivery_address = self.env['res.partner'].create({'name': "Lumiere Warehouse"})
 
         # same name and VAT -> same partner
         self.env.user.company_id = self.supplier_company
-        xml_attachment = self.get_purchase_xml([])
+        xml_attachment = self.get_purchase_xml([], dest_address_id=delivery_address.id)
         so = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
         self.assertEqual(so.partner_id, self.customer_company.partner_id)
+        self.assertEqual(so.partner_shipping_id, delivery_address)
         self.assertEqual(len(so.activity_ids), 0)
 
         # wrong name but same VAT -> same partner
@@ -100,16 +105,22 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertEqual(len(so3.activity_ids), 1)
         self.assertEqual(so3.activity_ids.user_id, self.env.user)
 
-        # wrong name and no VAT -> current user's partner_id with an activity in chatter
+        # wrong name and no VAT -> new partner with the new name, activity that a new partner was created
         self.customer_company.name = "Esquie's Nest"
         self.customer_company.vat = ""  # we need to remove the VAT before generating a new xml
-        xml_attachment_4 = self.get_purchase_xml([])
+        xml_attachment_4 = self.get_purchase_xml([], dest_address_id=delivery_address.id)
         self.customer_company.name = "Lumiere LLC"
         self.customer_company.vat = "US14001383"
         so4 = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
-        self.assertEqual(so4.partner_id, self.env.user.partner_id)
+        self.assertEqual(so4.partner_id.name, "Esquie's Nest")
+        self.assertNotEqual(so4.partner_id, self.customer_company.partner_id)
         self.assertEqual(len(so4.activity_ids), 1)
         self.assertEqual(so4.activity_ids.user_id, self.env.user)
+
+        # no partner retrieved nor created -> current user's partner_id
+        with patch.object(self.env.registry['sale.edi.xml.ubl_bis3'], '_import_partner', return_value=(self.env['res.partner'], [])):
+            so5 = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
+        self.assertEqual(so5.partner_id, self.env.user.partner_id)
 
     def test_po_fallback_partner(self):
         """ Test partner assignation on a sale order when importing a PO xml. """
@@ -135,18 +146,28 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertEqual(len(po3.activity_ids), 1)
         self.assertEqual(po3.activity_ids.user_id, self.env.user)
 
-        # wrong name and no VAT -> current user's partner_id with an activity in chatter
+        # wrong name and no VAT -> new partner with the new name, activity that a new partner was created
         self.supplier_company.name = "Esquie's Nest"
         self.supplier_company.vat = ""  # we need to remove the VAT before generating a new xml
         xml_attachment_4 = self.get_sale_xml([])
         self.supplier_company.name = "Gestral Inc."
         self.supplier_company.vat = "US9357841"
         po4 = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
-        self.assertEqual(po4.partner_id, self.env.user.partner_id)
+        self.assertEqual(po4.partner_id.name, "Esquie's Nest")
+        self.assertNotEqual(po4.partner_id, self.supplier_company.partner_id)
         self.assertEqual(len(po4.activity_ids), 1)
         self.assertEqual(po4.activity_ids.user_id, self.env.user)
 
+        # no partner retrieved nor created -> current user's partner_id
+        with patch.object(self.env.registry['purchase.edi.xml.ubl_bis3'], '_import_partner', return_value=(self.env['res.partner'], [])):
+            po5 = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
+        self.assertEqual(po5.partner_id, self.env.user.partner_id)
+
     def test_so_import_product_from_po(self):
+        company = self.company_data['company']
+        if "predict_bill_product" in company._fields:
+            company.predict_bill_product = True
+
         po_line_vals = [
             {
                 'product_id': self.place_prdct.id,
@@ -189,6 +210,10 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertRecordValues(so.order_line, po_line_vals)
 
     def test_po_import_product_from_so(self):
+        company = self.company_data['company']
+        if "predict_bill_product" in company._fields:
+            company.predict_bill_product = True
+
         so_line_vals = [
             {
                 'product_id': self.place_prdct.id,
@@ -225,9 +250,16 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
             line['tax_ids'] = related_purchase_tax.ids
             line['price_unit'] = line_product.list_price
 
+        discounts = [line.pop('discount') for line in so_line_vals]
         self.assertRecordValues(po.order_line, so_line_vals)
+        for po_line, discount in zip(po.order_line, discounts):
+            self.assertAlmostEqual(po_line.discount, discount)
 
     def test_so_product_unit_price_with_different_uom(self):
+        company = self.company_data['company']
+        if "predict_bill_product" in company._fields:
+            company.predict_bill_product = True
+
         po_line_vals = [{
             'product_id': self.displace_prdct.id,
             'price_unit': 1100.0,
@@ -247,6 +279,10 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertRecordValues(so.order_line, po_line_vals)
 
     def test_po_product_unit_price_with_different_uom(self):
+        company = self.company_data['company']
+        if "predict_bill_product" in company._fields:
+            company.predict_bill_product = True
+
         so_line_vals = [{
             'product_id': self.displace_prdct.id,
             'price_unit': 1100.0,
@@ -307,3 +343,44 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         po = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
         # Should have same payment term as PO
         self.assertEqual(po.payment_term_id, payment_term)
+
+    def test_so_import_line_allowance_charges(self):
+        company = self.company_data['company']
+        if "predict_bill_product" in company._fields:
+            company.predict_bill_product = True
+
+        po_line_vals = [{
+            'product_id': self.place_prdct.id,
+            'price_unit': 30.0,
+            'product_uom_id': self.uom_units.id,
+            'product_qty': 10.0,
+            'tax_ids': self.purchase_tax.ids,
+            'discount': -10.0,
+        }]
+        xml_attachment = self.get_purchase_xml(po_line_vals)
+
+        so = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
+        self.assertRecordValues(so.order_line, [{
+            'price_unit': 50.0,
+            'product_uom_qty': 10.0,
+            'product_uom_id': self.uom_units.id,
+            'discount': 0.0,
+        }])
+
+    def test_po_import_line_allowance_charges(self):
+        so_line_vals = [{
+            'product_id': self.place_prdct.id,
+            'product_uom_id': self.uom_units.id,
+            'product_uom_qty': 10.0,
+            'tax_ids': self.sale_tax.ids,
+            'discount': -10.0,
+        }]
+        xml_attachment = self.get_sale_xml(so_line_vals)
+
+        po = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
+        self.assertRecordValues(po.order_line, [{
+            'price_unit': 55.0,
+            'product_uom_qty': 10.0,
+            'product_uom_id': self.uom_units.id,
+            'discount': 0.0,
+        }])

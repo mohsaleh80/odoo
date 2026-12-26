@@ -5,8 +5,6 @@ import unittest
 from collections import abc
 from unittest.mock import patch
 
-import babel.dates
-
 from odoo.addons.base.tests.test_expression import TransactionExpressionCase
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Domain
@@ -1163,6 +1161,28 @@ class PropertiesCase(TestPropertiesMixin):
         self.assertTrue(isinstance(data['boolean_value'], bool))
         self.assertEqual(self._get_sql_properties(self.message_1), {'int_value': 0, 'float_value': 0, 'boolean_value': False})
 
+    def test_properties_field_search_domain_with_number_edge_case(self):
+        """Tests that a condition where we compare a number to 1 or 0 is not wrongly altered"""
+        for ftype in ['integer', 'float']:
+            def_name = ftype + '_value'
+            self.discussion_1.attributes_definition = [
+            {
+                'name': def_name,
+                'string': 'Number value',
+                'type': ftype,
+            }]
+            self.message_1.attributes = [{
+                'name': def_name,
+                'type': ftype,
+                'value': 1,
+            }]
+            self.message_2.attributes = [{
+                'name': def_name,
+                'type': ftype,
+                'value': 2,
+            }]
+            self.assertEqual(self.env['test_orm.message'].search_count([('attributes.' + def_name, '=', 1)]), 1)
+
     def test_properties_field_integer_float_falsy_value_edge_cases(self):
         self.discussion_1.attributes_definition = [
             {
@@ -1943,6 +1963,15 @@ class PropertiesCase(TestPropertiesMixin):
         values = email.message.read(['attributes'])
         self.assertEqual(values[0]['attributes'][0]['value'], 'red')
 
+    def test_properties_inherits_existing_parent(self):
+        """ Creating a record inheriting from an existing parent keeps the
+        property values of the parent. """
+        values = self.message_1.read(['attributes'])[0]['attributes']
+        self.assertTrue(any(prop['value'] for prop in values))
+        self.env['test_orm.emailmessage'].create({'message': self.message_1.id})
+        self.message_1.invalidate_recordset()
+        self.assertEqual(self.message_1.read(['attributes'])[0]['attributes'], values)
+
     def test_properties_server_action_path_traversal(self):
         action = self.env['ir.actions.server'].create({
             'name': 'TestAction',
@@ -2041,6 +2070,19 @@ class PropertiesCase(TestPropertiesMixin):
         with self.assertQueryCount(9):
             messages[0]['attributes']['many2many']
             messages[1]['attributes']['many2many']
+
+    def test_properties_definition_export_import(self):
+        """ The exported definition is the JSON the import reads back. """
+        definition = self.discussion_1.attributes_definition
+        [[exported]] = self.discussion_1.export_data(['attributes_definition'])['datas']
+        self.assertEqual(json.loads(exported), definition)
+
+        discussion = self.env['test_orm.discussion'].browse(
+            self.env['test_orm.discussion'].load(
+                ['name', 'attributes_definition'], [['Imported', exported]],
+            )['ids'],
+        )
+        self.assertEqual(discussion.attributes_definition, definition)
 
 
 class PropertiesSearchCase(TransactionExpressionCase, TestPropertiesMixin):
@@ -2594,7 +2636,7 @@ class PropertiesGroupByCase(TestPropertiesMixin):
         self.message_3.attributes = {'mychar': 'boum'}
 
         Model = self.env['test_orm.message']
-        with self.assertQueryCount(6):  # 3 for formatted_read_group + 1 query by group opened
+        with self.assertQueryCount(9):  # 3 for formatted_read_group + 1 query by group opened + 1 query by get_property_definition
             result = Model.web_read_group(
                 domain=[],
                 aggregates=['__count'],
@@ -2602,6 +2644,7 @@ class PropertiesGroupByCase(TestPropertiesMixin):
                 auto_unfold=True,
                 unfold_read_specification={'id': {}},
             )
+
         groups = result['groups']
 
         self.assertEqual(len(groups), 3)
@@ -2830,16 +2873,7 @@ class PropertiesGroupByCase(TestPropertiesMixin):
         self.assertEqual(result[3]['__count'], 1)
         self.assertEqual(result[3]['attributes.mydate:week'][1], 'W5 2023')
         self.assertEqual(result[4]['__count'], 2)
-        # Babel issue mitigation
-        # https://github.com/python-babel/babel/pull/621 -- introduced a new bug
-        # https://github.com/python-babel/babel/pull/887 -- proposed a fix but finally closed
-        # https://sources.debian.org/patches/python-babel/2.10.3-1/ -- Debian reverted 621
-        # so this ugly fix is made to have the test working in patched and non patched versions of Babel
-        babel_year = babel.dates.format_date(datetime.datetime(2023, 1, 1), "YYYY", "en_US")  # non patched: '2022' patched: '2023'
-        if babel_year == '2022':  # Broken unpatched babel
-            self.assertEqual(result[4]['attributes.mydate:week'][1], 'W1 2022')
-        else:  # Patched babel
-            self.assertEqual(result[4]['attributes.mydate:week'][1], 'W1 2023')
+        self.assertEqual(result[4]['attributes.mydate:week'][1], 'W1 2023')
         # check domain
         self.assertEqual(Model.search(result[0]['__extra_domain']), self.message_6 | self.message_7)
         self.assertEqual(Model.search(result[1]['__extra_domain']), self.message_5)
@@ -2875,6 +2909,18 @@ class PropertiesGroupByCase(TestPropertiesMixin):
             end = datetime.datetime.strptime(line['__extra_domain'][2][2], "%Y-%m-%d")
             self.assertEqual(start.weekday(), 2, "First day of the week must be Wednesday")
             self.assertEqual(end.weekday(), 2, "First day of the week must be Wednesday")
+
+        # first day of the week is Monday, but not in babel: ISO weeks
+        self.env['res.lang']._activate_lang('pt_PT')
+        self.message_5.attributes = {'mydate': '2027-01-01'}
+        result = Model.with_context(lang='pt_PT').formatted_read_group(
+            domain=[],
+            aggregates=['__count'],
+            groupby=['attributes.mydate:week'],
+            order='attributes.mydate:week DESC',
+        )
+        self.assertEqual(result[1]['attributes.mydate:week'][1], 'W53 2026')
+        self.assertEqual(Model.search(result[1]['__extra_domain']), self.message_5)
 
     @mute_logger('odoo.fields')
     def test_properties_field_read_group_date_year(self, date_type='date'):
@@ -3448,3 +3494,52 @@ class PropertiesGroupByCase(TestPropertiesMixin):
 
     def test_properties_field_read_group_datetime(self):
         self.subtest_properties_field_web_read_group_date_like('datetime')
+
+    def test_unfold_read_specification_on_web_read_group(self):
+        """
+        - When 'unfold_read_specification' is provided, unfolded records
+        include the explicitly requested fields (here: 'author').
+        - When 'unfold_read_specification' is None, unfolding falls back to the
+        default behavior and only returns record 'id'.
+        """
+        self.messages.discussion = self.discussion_1
+        self.discussion_1.write({'participants': [Command.link(self.test_user.id)]})
+        self.message_2.author = self.test_user
+
+        result = self.env['test_orm.message'].web_read_group(
+            domain=[],
+            aggregates=['__count'],
+            groupby=['author'],
+            auto_unfold=True,
+            unfold_read_specification={'author': {}},
+        )
+        group1 = result['groups']
+
+        # If no unfold specification is provided, only `id` is returned by default
+        result = self.env['test_orm.message'].web_read_group(
+            domain=[],
+            aggregates=['__count'],
+            groupby=['author'],
+            auto_unfold=True,
+            unfold_read_specification=None,
+        )
+        group2 = result['groups']
+
+        # group user 1
+        self.assertEqual(
+            group1[0]["__records"],
+            [
+                {"id": self.message_1.id, "author": self.env.user.id},
+                {"id": self.message_3.id, "author": self.env.user.id},
+                {"id": self.message_4.id, "author": self.env.user.id},
+            ],
+        )
+        self.assertEqual(
+            group2[0]["__records"],
+            [
+                {"id": self.message_1.id}, {"id": self.message_3.id}, {"id": self.message_4.id},
+            ],
+        )
+        # group user 2
+        self.assertEqual(group1[1]['__records'], [{'id': self.message_2.id, 'author': self.test_user.id}])
+        self.assertEqual(group2[1]['__records'], [{'id': self.message_2.id}])

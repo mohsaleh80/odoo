@@ -3,6 +3,8 @@
 from freezegun import freeze_time
 
 from odoo import Command, fields
+from odoo.exceptions import ValidationError
+
 from odoo.addons.im_livechat.tests import chatbot_common
 from odoo.tests.common import JsonRpcException, new_test_user, tagged
 from odoo.tools.misc import mute_logger
@@ -536,3 +538,88 @@ class ChatbotCase(MailCommon, chatbot_common.ChatbotCase):
         self.assertFalse(step.answer_ids, "Answers were not cleared after step_type was changed.")
         self.assertFalse(step_2.triggering_answer_ids, "Step 2 still has stale triggering answers.")
         self.assertFalse(step_3.triggering_answer_ids, "Step 3 still has stale triggering answers.")
+
+    def test_chatbot_without_operator(self):
+        chatbot_script = self.env["chatbot.script"].create({"title": "Question bot"})
+        self.env["chatbot.script.step"].create([
+            {
+                "chatbot_script_id": chatbot_script.id,
+                "message": "What is your question?",
+                "step_type": "free_input_single",
+            },
+            {
+                "chatbot_script_id": chatbot_script.id,
+                "message": "Forwarding to operator",
+                "step_type": "forward_operator",
+            },
+        ])
+        self.livechat_channel.user_ids = False  # no operator
+        self.livechat_channel.rule_ids = self.env["im_livechat.channel.rule"].create({
+            "channel_id": self.livechat_channel.id,
+            "chatbot_script_id": chatbot_script.id,
+            "regex_url": "/",
+        })
+        data = self.make_jsonrpc_request("/im_livechat/get_session", {
+            "anonymous_name": "Test Visitor",
+            "channel_id": self.livechat_channel.id,
+            "chatbot_script_id": chatbot_script.id,
+        })
+        discuss_channel = self.env["discuss.channel"].browse(data["channel_id"])
+        self._post_answer_and_trigger_next_step(
+            discuss_channel,
+            "Connect to Operator",
+        )
+        self.make_jsonrpc_request("/chatbot/step/trigger", {
+            "channel_id": discuss_channel.id,
+            "chatbot_script_id": chatbot_script.id,
+        })
+        self.assertTrue(discuss_channel.livechat_end_dt, "The livechat session must be inactive since there is no operator available.")
+
+    def test_chatbot_answer_read_from_visitor_channel(self):
+        data = self.make_jsonrpc_request(
+            "/im_livechat/get_session",
+            {
+                "chatbot_script_id": self.chatbot_script.id,
+                "channel_id": self.livechat_channel.id,
+            },
+        )
+        discuss_channel = self.env["discuss.channel"].browse(data["channel_id"])
+        self._post_answer_and_trigger_next_step(
+            discuss_channel,
+            chatbot_script_answer=self.step_dispatch_buy_software,
+        )
+        self.assertEqual(discuss_channel.chatbot_current_step_id, self.step_email)
+        data = self.make_jsonrpc_request(
+            "/mail/message/post",
+            {
+                "thread_model": "discuss.channel",
+                "thread_id": discuss_channel.id,
+                "post_data": {
+                    "body": "visitor@example.com",
+                    "message_type": "comment",
+                    "subtype_xmlid": "mail.mt_comment",
+                },
+            },
+        )
+        other_channel = self.env["discuss.channel"]._create_group(
+            partners_to=self.user_employee.partner_id.ids,
+        )
+        other_message = other_channel.message_post(
+            body="Other body",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+        self.assertGreater(other_message.id, data["message_id"])
+        params = {"channel_id": (discuss_channel | other_channel).ids}
+        result = self.make_jsonrpc_request("/chatbot/step/validate_email", params)
+        self.assertTrue(result["success"])
+        self.make_jsonrpc_request("/chatbot/step/trigger", params)
+        self.assertEqual(discuss_channel.chatbot_current_step_id, self.step_email_validated)
+        self.assertNotIn("Other body", "".join(discuss_channel.message_ids.mapped("body")))
+
+    def test_invalid_regex_url_raises_validation_error(self):
+        with self.assertRaisesRegex(ValidationError, "The URL Regex '\\[' is not valid."):
+            self.env["im_livechat.channel.rule"].create({
+                "channel_id": self.livechat_channel.id,
+                "regex_url": "[",
+            })

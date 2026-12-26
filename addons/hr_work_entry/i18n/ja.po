@@ -2,15 +2,15 @@
 # This file contains the translation of the following modules:
 # * hr_work_entry
 #
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
-# "Junko Augias (juau)" <juau@odoo.com>, 2025.
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# "Junko Augias (juau)" <juau@odoo.com>, 2025, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-10-08 18:37+0000\n"
-"PO-Revision-Date: 2025-11-27 09:05+0000\n"
+"POT-Creation-Date: 2026-10-24 17:37+0000\n"
+"PO-Revision-Date: 2026-12-07 04:33+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-19/"
 "hr_work_entry/ja/>\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 5.14.3\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_employee__work_entry_source
@@ -48,12 +48,6 @@ msgstr ""
 
 #. module: hr_work_entry
 #. odoo-python
-#: code:addons/hr_work_entry/models/hr_work_entry.py:0
-msgid "%(employee)s does not have a contract on %(date)s."
-msgstr "%(employee)sに契約がありません(%(date)s時点)。"
-
-#. module: hr_work_entry
-#. odoo-python
 #: code:addons/hr_work_entry/models/hr_employee.py:0
 msgid "%s work entries"
 msgstr "%s勤務記録"
@@ -64,9 +58,9 @@ msgid ""
 "<i class=\"fa fa-exclamation-triangle me-1\" title=\"Warning\"/>Employees in "
 "red will be skipped because they have at least one validated work entry."
 msgstr ""
-"<i class=\"fa fa-exclamation-triangle me-1\" title=\"Warning\""
-"/>赤色で表示されている従業員は、少なくとも1件の確定済み勤務実績があるため、処"
-"理対象から除外されます。"
+"<i class=\"fa fa-exclamation-triangle me-1\" title=\"Warning\"/>赤色で表示さ"
+"れている従業員は、少なくとも1件の確定済み勤務実績があるため、処理対象から除外"
+"されます。"
 
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_work_entry_regeneration_wizard
@@ -99,11 +93,17 @@ msgid "<span>Hours</span>"
 msgstr "<span>時間</span>"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.work_entry_type_attendance
+msgid "A"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_user_work_entry_employee__active
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry__active
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_type__active
+#: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_work_entry_view_search
 msgid "Active"
-msgstr "アクティブ"
+msgstr "有効"
 
 #. module: hr_work_entry
 #. odoo-javascript
@@ -199,7 +199,8 @@ msgstr "在職中の休暇買取"
 msgid ""
 "Check this setting if you want the hours to be considered as extra time and "
 "added as a bonus to the basic salary."
-msgstr "この設定を有効にすると、該当の時間が残業時間として扱われ、基本給に対するボー"
+msgstr ""
+"この設定を有効にすると、該当の時間が残業時間として扱われ、基本給に対するボー"
 "ナスとして加算されます。"
 
 #. module: hr_work_entry
@@ -337,12 +338,18 @@ msgstr "ダブルタイム勤務時間"
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_work_entry_view_search
 msgid "Draft"
-msgstr "ドラフト"
+msgstr "下書き"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry__duration
 msgid "Duration"
 msgstr "期間"
+
+#. module: hr_work_entry
+#. odoo-python
+#: code:addons/hr_work_entry/models/hr_work_entry.py:0
+msgid "Duration must be positive and cannot exceed 24 hours."
+msgstr "期間は正の値でなければならず、24時間を超えてはいけません。"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_regeneration_wizard__earliest_available_date_message
@@ -385,7 +392,7 @@ msgstr "従業員契約"
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry__version_id
 msgid "Employee Record"
-msgstr "従業員記録"
+msgstr "従業員レコード"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_regeneration_wizard__employee_ids
@@ -442,7 +449,7 @@ msgstr "欠落している勤務記録の作成"
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_employee__date_generated_from
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_version__date_generated_from
 msgid "Generated From"
-msgstr "以下から生成された:"
+msgstr "生成元"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_employee__date_generated_to
@@ -530,8 +537,8 @@ msgid ""
 "If the active field is set to false, it will allow you to hide the work "
 "entry type without removing it."
 msgstr ""
-"アクティブフィールドをfalseに設定すると、勤務記録タイプを削除せずに非表示にす"
-"ることができます。"
+"有効フィールドをfalseに設定すると、勤務記録タイプを削除せずに非表示にすること"
+"ができます。"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_work_entry_type__amount_rate
@@ -570,8 +577,8 @@ msgid ""
 "Invalid option: For fully flexible calendars, the work entry source cannot "
 "be 'Working Hours'."
 msgstr ""
-"無効なオプション: 完全フレックスのカレンダの場合、勤務記録元は'就業時間'には"
-"できません。"
+"無効なオプション: 完全フレックスカレンダーの場合、勤務記録元を「就業時間」に"
+"することはできません。"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_user_work_entry_employee__is_checked
@@ -716,7 +723,8 @@ msgstr "表示するデータがありません"
 #: code:addons/hr_work_entry/wizard/hr_work_entry_regeneration_wizard.py:0
 msgid ""
 "No work entry can be regenerated in this range of dates and these employees."
-msgstr "この日付範囲およびこれらの従業員については、勤務記録を再生成することはできま"
+msgstr ""
+"この日付範囲およびこれらの従業員については、勤務記録を再生成することはできま"
 "せん。"
 
 #. module: hr_work_entry
@@ -731,13 +739,11 @@ msgstr "通知(未提供)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.work_entry_type_overtime
-#, fuzzy
 msgid "OT"
 msgstr "OT"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.hr_work_entry_type_out_of_contract
-#, fuzzy
 msgid "OoC"
 msgstr "OoC"
 
@@ -772,9 +778,24 @@ msgid "Overtime Hours (Paid at 150%)"
 msgstr "時間外労働時間(150％の割増賃金)"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_overtime_off_days
+msgid "Overtime Off-days"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_overtime_work_days_daytime
+msgid "Overtime Weekdays Daytime"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_overtime_work_days_nighttime
+msgid "Overtime Weekdays Nighttime"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_au_work_entry_type_overtime_pto
 msgid "Overtime: Public Time Off"
-msgstr "残業: 祝祭日"
+msgstr "残業: 祝日"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_au_work_entry_type_overtime_regular
@@ -789,7 +810,7 @@ msgstr "残業: 土曜日"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_au_work_entry_type_overtime_saturday_pto
 msgid "Overtime: Saturday & Public Time Off"
-msgstr "残業: 土曜日・祝祭日"
+msgstr "残業: 土曜日・祝日"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_au_work_entry_type_overtime_sunday
@@ -799,11 +820,10 @@ msgstr "残業: 日曜日"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_au_work_entry_type_overtime_sunday_pto
 msgid "Overtime: Sunday & Public Time Off"
-msgstr "残業: 日曜日・祝祭日"
+msgstr "残業: 日曜日・祝日"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.work_entry_type_legal_leave
-#, fuzzy
 msgid "PTO"
 msgstr "PTO"
 
@@ -883,12 +903,12 @@ msgstr "私用休暇"
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_id_work_entry_type_public_holiday
 #: model:hr.work.entry.type,name:hr_work_entry.uae_public_holiday_entry_type
 msgid "Public Holiday"
-msgstr "祝祭日"
+msgstr "祝日"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_phc
 msgid "Public Holiday Compensation"
-msgstr "祝祭日補償"
+msgstr "祝日補償"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_type__amount_rate
@@ -920,7 +940,7 @@ msgstr "勤務記録の再生成"
 #. odoo-javascript
 #: code:addons/hr_work_entry/static/src/views/work_entry_calendar/work_entry_multi_create_popover.xml:0
 msgid "Replace"
-msgstr "置き換える"
+msgstr "置き換え"
 
 #. module: hr_work_entry
 #. odoo-javascript
@@ -1006,6 +1026,11 @@ msgid "Set"
 msgstr "設定"
 
 #. module: hr_work_entry
+#: model:ir.actions.server,name:hr_work_entry.action_hr_work_entry_set_to_draft
+msgid "Set to Draft"
+msgstr "下書きとして設定"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_100
 msgid "Sick Leave (100% Paid)"
 msgstr "病気休暇 (100% 有給)"
@@ -1023,8 +1048,8 @@ msgstr "病気休暇 (無給)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.uae_sick_leave_0_entry_type
-msgid "Sick Leave 0"
-msgstr "病気休暇 0"
+msgid "Sick Leave 1"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.uae_sick_leave_50_entry_type
@@ -1120,12 +1145,13 @@ msgstr "勤務記録を分割"
 msgid ""
 "Split work entry duration has to be less than the existing work entry "
 "duration."
-msgstr "分割後の勤務記録の時間は、既存の勤務記録の時間より短くなければなりません。"
+msgstr ""
+"分割後の勤務記録の時間は、既存の勤務記録の時間より短くなければなりません。"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry__state
 msgid "State"
-msgstr "都道府県・州"
+msgstr "ステータス"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_statutory_holiday
@@ -1145,6 +1171,11 @@ msgid ""
 msgstr ""
 "ISOの国別コードは2文字です。\n"
 "これを使ってクイックサーチできます。"
+
+#. module: hr_work_entry
+#: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_work_entry_view_form
+msgid "The amount of work on the day should not exceed 24 hours."
+msgstr "その日の作業量は24時間を超えてはいけません。"
 
 #. module: hr_work_entry
 #. odoo-python
@@ -1241,7 +1272,7 @@ msgstr "正当性のない理由"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.work_entry_type_unpaid_leave
 msgid "Unpaid"
-msgstr "未払い"
+msgstr "無給"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_ch_swissdec_unpaid_wt
@@ -1406,6 +1437,12 @@ msgstr "若年者のための休暇"
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_work_entry_view_calendar_multi_create_form
 msgid "hours"
 msgstr "時間"
+
+#~ msgid "Sick Leave 0"
+#~ msgstr "病気休暇 0"
+
+#~ msgid "%(employee)s does not have a contract on %(date)s."
+#~ msgstr "%(employee)sに契約がありません(%(date)s時点)。"
 
 #~ msgid ""
 #~ "%(employee)s does not have a contract from %(date_start)s to %(date_end)s."

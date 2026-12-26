@@ -1074,4 +1074,312 @@ class TestTaxesDownPaymentSale(TestTaxCommonSale, TestTaxesDownPayment):
             },
         )
 
-        self.assertAlmostEqual(dp_lines[0]['price_unit'], 1000.0, 2)
+        self.assertEqual(len(dp_lines), 2)
+        self.assertAlmostEqual(dp_lines[0]['price_unit'], 1070.71, 2)
+        self.assertAlmostEqual(dp_lines[1]['price_unit'], -70.71, 2)
+
+    def test_down_payment_account_prediction(self):
+        """ The down payment account prediction should be determined by the db history and shouldn't
+            depend on res.partner.
+        """
+        self.company_data['company'].downpayment_account_id = None
+        new_partner = self.env['res.partner'].create({
+            'name': 'Arthur Morgan',
+        })
+        new_sale_account = self.env['account.account'].create({
+            'name': 'New Account',
+            'code': '42899354',
+        })
+        self.env['account.move'].create({
+            'partner_id': new_partner.id,
+            'invoice_line_ids': [
+                Command.create({
+                    'product_id': self.company_data['product_order_cost'].id,
+                    'account_id': new_sale_account.id,
+                })
+            ]
+        })
+        sale_order = self.env['sale.order'].create({
+            'partner_id': new_partner.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.company_data['product_order_no'].id,
+                    'product_uom_qty': 1,
+                }),
+            ]
+        })
+        sale_order.action_confirm()
+        payment_params = {
+            'advance_payment_method': 'percentage',
+            'amount': 30,
+            'sale_order_ids': [Command.set(sale_order.ids)],
+        }
+        downpayment = self.env['sale.advance.payment.inv'].create(payment_params)
+        downpayment.create_invoices()
+        invoice = sale_order.invoice_ids
+        self.assertEqual(invoice.invoice_line_ids.account_id, self.company_data['default_account_revenue'])
+
+    def test_down_payment_invoice_manual_removing_of_tax_affecting_subsequent_taxes(self):
+        """
+        Test that removing a tax from a down payment invoice correctly recomputes remaining taxes.
+        This ensures that cached manual_tax_amounts are not reused when the tax set changes,
+        particularly for taxes with "Affect Base of Subsequent Taxes", and that dependent
+        taxes are recomputed using the updated base instead of stale values.
+        """
+        product = self.company_data['product_order_cost']
+        tax_10_a = self.percent_tax(10.0, include_base_amount=True)
+        tax_10_b = self.percent_tax(10.0)
+
+        product = self._create_product(list_price=100.0, taxes_id=tax_10_a + tax_10_b)
+        so = self._create_sale_order_one_line(product_id=product, confirm=True)
+        self.assertRecordValues(so, [{
+            'amount_untaxed': 100.0,
+            'amount_tax': 21.0,
+            'amount_total': 121.0,
+        }])
+
+        dp_invoice = self._create_down_payment_invoice(so, 'percent', 50)
+        self.assertRecordValues(dp_invoice, [{
+            'amount_untaxed': 50.0,
+            'amount_tax': 10.5,
+            'amount_total': 60.5,
+        }])
+
+        dp_invoice.invoice_line_ids.tax_ids = [Command.set(tax_10_b.ids)]
+        self.assertRecordValues(dp_invoice, [{
+            'amount_untaxed': 50.0,
+            'amount_tax': 5.0,
+            'amount_total': 55.0,
+        }])
+
+    def test_downpayment_price_unit_after_credit_note_cancel(self):
+        """
+        Test that cancelling a credit note issued against a down payment
+        invoice resets the state, allowing invoicing the remaining amount
+        on the sale order to proceed successfully.
+        """
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner_a.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.company_data["product_order_no"].id,
+                    "product_uom_qty": 1,
+                    "price_unit": 100,
+                })
+            ],
+        })
+        sale_order.action_confirm()
+
+        # Down payment invoice (50% of the order)
+        invoicing_wizard = self.env["sale.advance.payment.inv"].create({
+            "advance_payment_method": "fixed",
+            "fixed_amount": sale_order.amount_total / 2.0,
+            "sale_order_ids": [Command.link(sale_order.id)],
+        })
+        action = invoicing_wizard.create_invoices()
+        dp_invoice = self.env["account.move"].browse(action["res_id"])
+        dp_invoice.action_post()
+
+        # Credit note against the down payment invoice
+        action = dp_invoice.action_reverse()
+        reversal_wizard = (
+            self
+            .env[action["res_model"]]
+            .with_context(active_ids=dp_invoice.ids, active_model="account.move")
+            .create({"journal_id": dp_invoice.journal_id.id})
+        )
+        action = reversal_wizard.reverse_moves()
+        credit_note = self.env["account.move"].browse(action["res_id"])
+        credit_note.action_post()
+
+        credit_note.button_draft()
+        credit_note.button_cancel()
+
+        # Invoice the remaining amount: should only be 50
+        invoicing_wizard = self.env["sale.advance.payment.inv"].create({
+            "advance_payment_method": "delivered",
+            "sale_order_ids": [Command.link(sale_order.id)],
+        })
+        action = invoicing_wizard.create_invoices()
+        final_invoice = self.env["account.move"].browse(action["res_id"])
+
+        self.assertEqual(final_invoice.amount_total, 50.0)
+
+    def test_downpayment_with_early_payment_discount(self):
+        """
+        Test that when making a downpayment with an early payment discount the tax amount is computed instead of
+        just taking the manual amounts for the payment lines
+        """
+        early_payment_term = self.env['account.payment.term'].create({
+            'name': '20% Early Payment',
+            'early_discount': True,
+            'early_pay_discount_computation': 'included',
+            'discount_percentage': 20.0,
+            'discount_days': 10,
+            'line_ids': [
+                Command.create({
+                    'value': 'percent',
+                    'value_amount': 100.0,
+                    'nb_days': 30,
+                })
+            ],
+        })
+
+        tax_15 = self.percent_tax(15.0)
+
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner_a.id,
+            "payment_term_id": early_payment_term.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.product_a.id,
+                    "product_uom_qty": 1,
+                    "price_unit": 10000,
+                    'tax_ids': [Command.set(tax_15.ids)],
+                })
+            ],
+        })
+        sale_order.action_confirm()
+
+        wizard = (
+            self.env['sale.advance.payment.inv']
+            .with_context(active_model=sale_order._name, active_ids=sale_order.ids)
+            .create({
+                'advance_payment_method': 'percentage',
+                'amount': 80,
+            })
+        )
+        action_values = wizard.create_invoices()
+        dp_invoice = self.env['account.move'].browse(action_values['res_id'])
+        dp_invoice.action_post()
+
+        pmt_wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=dp_invoice.ids,
+        ).create({
+            'journal_id': self.company_data['default_journal_bank'].id,
+            'payment_date': dp_invoice.date,
+        })
+        payment = pmt_wizard._create_payments()
+
+        self.assertRecordValues(payment.move_id.line_ids, [
+            {'balance': 7360.0},
+            {'balance': -9200.0},
+            {'balance': 1600.0},
+            {'balance': 240.0},
+        ])
+
+    def _test_unit_price_sync_in_down_payment_with_distributed_rounding(self, line_a_values, line_b_values, line_c_values):
+        """
+        Test that the unit price is based on the final subtotal when the subtotal is adapted
+        by a tax rounding in a down payment.
+        """
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
+        tax_18 = self.percent_tax(18.0)
+        tax_0_a = self.percent_tax(0.0)
+        tax_0_b = self.percent_tax(0.0)
+        product_a = self._create_product(taxes_id=tax_18)
+        product_b = self._create_product(taxes_id=tax_0_a)
+        product_c = self._create_product(taxes_id=tax_0_b)
+
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({'product_id': product_a.id, **line_a_values}),
+                Command.create({'product_id': product_b.id, **line_b_values}),
+                Command.create({'product_id': product_c.id, **line_c_values}),
+            ],
+        })
+        so.action_confirm()
+
+        dp_invoice = self._create_down_payment_invoice(so, 'percent', 40)
+        self.assertRecordValues(dp_invoice, [{
+            'amount_untaxed': 187.62,
+            'amount_tax': 26.68,
+            'amount_total': 214.30,
+        }])
+        self.assertRecordValues(dp_invoice.invoice_line_ids, [
+            {'tax_ids': tax_18.ids, 'quantity': 1.0, 'discount': 0.0, 'price_unit': 148.18000000000004, 'price_subtotal': 148.18},
+            {'tax_ids': tax_0_a.ids, 'quantity': 1.0, 'discount': 0.0, 'price_unit': 22.035373200000002, 'price_subtotal': 22.04},
+            {'tax_ids': tax_0_b.ids, 'quantity': 1.0, 'discount': 0.0, 'price_unit': 17.3963472, 'price_subtotal': 17.40},
+        ])
+
+    def test_unit_price_sync_in_down_payment(self):
+        self._test_unit_price_sync_in_down_payment_with_distributed_rounding(
+            {'product_uom_qty': 1.0, 'price_unit': 370.475},
+            {'product_uom_qty': 1.0, 'price_unit': 55.088433},
+            {'product_uom_qty': 1.0, 'price_unit': 43.490868},
+        )
+
+    def test_unit_price_sync_in_down_payment_with_discount(self):
+        self._test_unit_price_sync_in_down_payment_with_distributed_rounding(
+            {'discount': 50.0, 'price_unit': 740.95},
+            {'discount': 50.0, 'price_unit': 110.176866},
+            {'discount': 50.0, 'price_unit': 86.981736},
+        )
+
+    def test_unit_price_sync_in_down_payment_with_quantity(self):
+        self._test_unit_price_sync_in_down_payment_with_distributed_rounding(
+            {'product_uom_qty': 5.0, 'price_unit': 74.095},
+            {'product_uom_qty': 3.0, 'price_unit': 18.362811},
+            {'product_uom_qty': 4.0, 'price_unit': 10.872717},
+        )
+
+    def test_downpayment_invoiced_qty_changes_despite_exchange_rate_change(self):
+        """Tests if the invoiced qty field of the down payment SOL changes properly
+        when enough time has passed between the down payment invoice and final invoice
+        to have a different currency exchange rate at those two points in time
+        """
+        product = self.company_data['product_order_cost']
+        tax_15 = self.percent_tax(15.0)
+
+        with freeze_time('2016-01-01'):
+            self.foreign_currency_pricelist.currency_id = self.other_currency
+            so = self.env['sale.order'].create({
+                'partner_id': self.partner_a.id,
+                'currency_id': self.other_currency.id,
+                'pricelist_id': self.foreign_currency_pricelist.id,
+                'order_line': [
+                    Command.create({
+                        'product_id': product.id,
+                        'price_unit': 1200.0,
+                        'tax_ids': [Command.set(tax_15.ids)],
+                    }),
+                ],
+            })
+            so.action_confirm()
+
+            # Down payment invoice at rate 3.0.
+            wizard = (
+                self.env['sale.advance.payment.inv']
+                .with_context(active_model=so._name, active_ids=so.ids)
+                .create({
+                    'advance_payment_method': 'percentage',
+                    'amount': 30,
+                })
+            )
+            action_values = wizard.create_invoices()
+            dp_invoice = self.env['account.move'].browse(action_values['res_id'])
+            dp_invoice.action_post()
+
+        so_dp_line = so.order_line.filtered(lambda line: line.is_downpayment and not line.display_type)
+        dp_invoice_dp_line = dp_invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        self.assertEqual(dp_invoice_dp_line.currency_rate, 3.0)
+        self.assertEqual(so_dp_line.qty_invoiced, 1.0)
+
+        # Final invoice at rate 2.0.
+        with freeze_time('2017-01-01'):
+            wizard = (
+                self.env['sale.advance.payment.inv']
+                .with_context(active_model=so._name, active_ids=so.ids)
+                .create({'advance_payment_method': 'delivered'})
+            )
+            action_values = wizard.create_invoices()
+            final_invoice = self.env['account.move'].browse(action_values['res_id'])
+            final_invoice.action_post()
+
+        final_invoice_dp_line = final_invoice.invoice_line_ids.filtered(
+            lambda line: line.is_downpayment and line.display_type == 'product'
+        )
+        self.assertEqual(final_invoice_dp_line.currency_rate, 2.0)
+        self.assertFalse(so_dp_line.qty_invoiced)

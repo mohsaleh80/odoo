@@ -68,6 +68,7 @@ export const stop = runner.exportFn(runner.stop);
 
 export { makeExpect } from "./core/expect";
 export { destroy } from "./core/fixture";
+export { trackObject } from "./core/gc";
 export { defineTags } from "./core/tag";
 export { createJobScopedGetter } from "./hoot_utils";
 
@@ -80,7 +81,7 @@ export { disableAnimations, enableTransitions } from "./mock/animation";
 export { mockDate, mockLocale, mockTimeZone, onTimeZoneChange } from "./mock/date";
 export { makeSeededRandom } from "./mock/math";
 export { mockPermission, mockSendBeacon, mockUserAgent, mockVibrate } from "./mock/navigator";
-export { mockFetch, mockLocation, mockWebSocket, mockWorker } from "./mock/network";
+export { mockFetch, mockLocation, mockWebSocket, mockWorker, withFetch } from "./mock/network";
 export { flushNotifications } from "./mock/notification";
 export {
     mockMatchMedia,
@@ -127,7 +128,6 @@ export {
     matches,
     microTick,
     middleClick,
-    observe,
     on,
     pointerDown,
     pointerUp,

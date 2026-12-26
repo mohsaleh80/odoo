@@ -8,6 +8,7 @@ from pytz import timezone
 from odoo import http, _
 from odoo.http import content_disposition, request
 from odoo.addons.base.models.ir_qweb_fields import nl2br
+from odoo.addons.im_livechat.tools.misc import get_own_livechat_channel_domain
 from odoo.addons.mail.tools.discuss import add_guest_to_context, Store
 
 
@@ -112,7 +113,9 @@ class LivechatController(http.Controller):
 
         chatbot_script = operator_info['chatbot_script']
         is_chatbot_script = operator_info['operator_model'] == 'chatbot.script'
-        non_persisted_channel_params, persisted_channel_params = self._process_extra_channel_params(**kwargs)
+        non_persisted_channel_params, persisted_channel_params = self._process_extra_channel_params(
+            livechat_channel=livechat_channel, **kwargs
+        )
 
         if not persisted:
             channel_id = -1  # only one temporary thread at a time, id does not matter.
@@ -205,7 +208,9 @@ class LivechatController(http.Controller):
     @http.route("/im_livechat/feedback", type="jsonrpc", auth="public")
     @add_guest_to_context
     def feedback(self, channel_id, rate, reason=None, **kwargs):
-        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+        domain = get_own_livechat_channel_domain(channel_id)
+        channel = request.env["discuss.channel"].search(domain)
+        if channel.self_member_id.livechat_member_type == "visitor":
             # limit the creation : only ONE rating per session
             values = {
                 'rating': rate,
@@ -238,7 +243,8 @@ class LivechatController(http.Controller):
     @http.route("/im_livechat/history", type="jsonrpc", auth="public")
     @add_guest_to_context
     def history_pages(self, pid, channel_id, page_history=None):
-        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+        domain = get_own_livechat_channel_domain(channel_id)
+        if channel := request.env["discuss.channel"].search(domain):
             if pid in channel.sudo().channel_member_ids.partner_id.ids:
                 request.env["res.partner"].browse(pid)._bus_send_history_message(channel, page_history)
 
@@ -247,13 +253,19 @@ class LivechatController(http.Controller):
     def email_livechat_transcript(self, channel_id, email):
         if not request.env.user._is_internal():
             raise NotFound()
-        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+        domain = [
+            ("id", "=", channel_id),
+            ("channel_type", "=", "livechat"),
+        ]
+        if channel := request.env["discuss.channel"].search(domain):
             channel._email_livechat_transcript(email)
 
     @http.route("/im_livechat/download_transcript/<int:channel_id>", type="http", auth="public")
     @add_guest_to_context
     def download_livechat_transcript(self, channel_id):
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = request.env["discuss.channel"].search(
+            [("id", "=", channel_id), ("channel_type", "=", "livechat")]
+        )
         if not channel:
             raise NotFound()
         partner, guest = request.env["res.partner"]._get_current_persona()
@@ -281,5 +293,6 @@ class LivechatController(http.Controller):
         This will clean the chat request and warn the operator that the conversation is over.
         This allows also to re-send a new chat request to the visitor, as while the visitor is
         in conversation with an operator, it's not possible to send the visitor a chat request."""
-        if channel := request.env["discuss.channel"].search([("id", "=", channel_id)]):
+        domain = get_own_livechat_channel_domain(channel_id)
+        if channel := request.env["discuss.channel"].search(domain):
             channel._close_livechat_session()

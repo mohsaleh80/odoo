@@ -6,11 +6,12 @@ from datetime import datetime, date, time, timedelta
 import pytz
 
 from dateutil.relativedelta import relativedelta
+from dateutil.rrule import DAILY, rrule
 
 from odoo import api, fields, models, _, SUPERUSER_ID
 from odoo.exceptions import UserError
 from odoo.fields import Command, Domain
-from odoo.tools import ormcache
+from odoo.tools import ormcache, float_is_zero
 from odoo.tools.intervals import Intervals
 
 
@@ -75,10 +76,11 @@ class HrVersion(models.Model):
         # global time off first (eg: Public Holiday > Home Working)
         self.ensure_one()
         for leave in leaves:
-            if interval[0] >= leave[0] and interval[1] <= leave[1] and leave[2]:
-                interval_start = interval[0].astimezone(pytz.utc).replace(tzinfo=None)
-                interval_stop = interval[1].astimezone(pytz.utc).replace(tzinfo=None)
-                return self._get_leave_work_entry_type_dates(leave[2], interval_start, interval_stop, self.employee_id)
+            if interval[0] >= leave[0] and interval[1] <= leave[1]:
+                for rcleave in leave[2]:
+                    interval_start = interval[0].astimezone(pytz.utc).replace(tzinfo=None)
+                    interval_stop = interval[1].astimezone(pytz.utc).replace(tzinfo=None)
+                    return self._get_leave_work_entry_type_dates(rcleave, interval_start, interval_stop, self.employee_id)
         return self.env.ref('hr_work_entry.work_entry_type_leave')
 
     def _get_sub_leave_domain(self):
@@ -231,24 +233,30 @@ class HrVersion(models.Model):
             worked_leaves = mapped_worked_leaves[resource.id]
 
             real_attendances = attendances - leaves - worked_leaves
+            is_duration_based = calendar.duration_based and version.has_static_work_entries()
             if not calendar:
                 real_leaves = leaves
-                real_worked_leaves = worked_leaves
+                real_worked_leaves = worked_leaves - real_leaves
             elif calendar.flexible_hours:
                 # Flexible hours case
                 # For multi day leaves, we want them to occupy the virtual working schedule 12 AM to average working days
                 # For one day leaves, we want them to occupy exactly the time it was taken, for a time off in days
                 # this will mean the virtual schedule and for time off in hours the chosen hours
-                one_day_leaves = Intervals([l for l in leaves if l[0].date() == l[1].date()], keep_distinct=True)
-                one_day_worked_leaves = Intervals([l for l in worked_leaves if l[0].date() == l[1].date()], keep_distinct=True)
+                one_day_leaves = Intervals([l for l in leaves if l[0].date() == l[1].date() and l[2].resource_id], keep_distinct=True)
+                one_day_worked_leaves = Intervals([l for l in worked_leaves if l[0].date() == l[1].date() and l[2].resource_id], keep_distinct=True)
                 multi_day_leaves = leaves - one_day_leaves
                 multi_day_worked_leaves = worked_leaves - one_day_worked_leaves
                 static_attendances = calendar._attendance_intervals_batch(
                     start_dt, end_dt, resources=resource, tz=tz)[resource.id]
                 real_leaves = (static_attendances & multi_day_leaves) | one_day_leaves
-                real_worked_leaves = (static_attendances & multi_day_worked_leaves) | one_day_worked_leaves
+                real_worked_leaves = (
+                    (static_attendances & multi_day_worked_leaves) | one_day_worked_leaves
+                ) - real_leaves
 
-            elif version.has_static_work_entries() or not leaves or not worked_leaves:
+            elif is_duration_based:
+                real_leaves, real_worked_leaves, real_attendances = version._get_duration_based_intervals(
+                    start_dt, end_dt, attendances, leaves, worked_leaves)
+            elif version.has_static_work_entries() or not leaves:
                 # Empty leaves means empty real_leaves
                 real_worked_leaves = attendances - real_attendances - leaves
                 real_leaves = attendances - real_attendances - real_worked_leaves
@@ -257,7 +265,10 @@ class HrVersion(models.Model):
                 static_attendances = calendar._attendance_intervals_batch(
                     start_dt, end_dt, resources=resource, tz=tz)[resource.id]
                 real_leaves = static_attendances & leaves
-                real_worked_leaves = static_attendances & worked_leaves
+                real_worked_leaves = (static_attendances & worked_leaves) - real_leaves
+
+            if not is_duration_based:
+                real_attendances = self._get_real_attendances(attendances, leaves, worked_leaves)
 
             if not version.has_static_work_entries():
                 # An attendance based version might have an invalid planning, by definition it may not happen with
@@ -333,6 +344,84 @@ class HrVersion(models.Model):
                         ('version_id', version.id),
                     ] + version._get_more_vals_leave_interval(interval, interval_leaves))]
         return version_vals
+
+    # will override in attendance bridge to add overtime vals
+    def _get_real_attendances(self, attendances, leaves, worked_leaves):
+        return attendances - leaves - worked_leaves
+
+    def _get_duration_based_leave_hours(self, date, calendar_leaves, hours):
+        """ Hours to count on `date` for `calendar_leaves`, which cover `hours` hours that day.
+        Overridden in hr_work_entry_holidays for half day leaves. """
+        return hours
+
+    def _get_duration_based_intervals(self, start_dt, end_dt, attendances, leaves, worked_leaves):
+        """ A duration based calendar only fixes the number of hours of each day. A leave counts
+        for the hours it covers, wherever in the day it is taken, up to the hours left that day,
+        and the schedule of the day is shortened by as much.
+
+        :return: tuple (real_leaves, real_worked_leaves, real_attendances)
+        """
+        self.ensure_one()
+        tz = pytz.timezone(self.resource_calendar_id.tz)
+
+        def get_hours(start, stop):
+            return (stop - start).total_seconds() / 3600
+
+        # Schedule of each day; other attendances (e.g. overtime) are handled as usual
+        schedule_by_day = defaultdict(list)
+        other_attendances = []
+        for interval in attendances:
+            if interval[2]._name == 'resource.calendar.attendance':
+                schedule_by_day[interval[0].astimezone(tz).date()].append(interval)
+            else:
+                other_attendances.append(interval)
+        day_hours = {
+            day: sum(get_hours(start, stop) for start, stop, _attendance in schedule)
+            for day, schedule in schedule_by_day.items()
+        }
+        hours_left = dict(day_hours)
+
+        # Cut the leaves at midnight, to get one piece of leave per day
+        first_day = datetime.combine(start_dt.astimezone(tz).date(), time.min)
+        last_day = end_dt.astimezone(tz).replace(tzinfo=None)
+        days = Intervals([
+            (tz.localize(day), tz.localize(day + timedelta(days=1)), self.env['resource.calendar.leaves'])
+            for day in rrule(DAILY, dtstart=first_day, until=last_day)
+        ], keep_distinct=True)
+
+        def fit_in_day_hours(intervals):
+            # Keep the first hours of each piece of leave that fit in the hours left that day,
+            # so the leave work entries keep the dates of the leaves they come from.
+            kept = []
+            for start, stop, calendar_leaves in intervals:
+                day = start.astimezone(tz).date()
+                leave_hours = min(
+                    self._get_duration_based_leave_hours(day, calendar_leaves, get_hours(start, stop)),
+                    hours_left.get(day, 0.0),
+                )
+                if leave_hours > 0:
+                    kept.append((start, start + timedelta(hours=leave_hours), calendar_leaves))
+                    hours_left[day] -= leave_hours
+            return Intervals(kept, keep_distinct=True)
+
+        # Leaves first: they take the hours of the day before worked leaves
+        real_leaves = fit_in_day_hours(leaves & days)
+        real_worked_leaves = fit_in_day_hours((worked_leaves - leaves) & days)
+
+        # Shorten the schedule of each day by the hours taken by leaves
+        real_attendances = []
+        for day, schedule in schedule_by_day.items():
+            hours_to_remove = day_hours[day] - hours_left[day]
+            for start, stop, attendance in schedule:
+                removed_hours = min(hours_to_remove, get_hours(start, stop))
+                hours_to_remove -= removed_hours
+                start += timedelta(hours=removed_hours)
+                if start < stop:
+                    real_attendances.append((start, stop, attendance))
+        real_attendances = Intervals(real_attendances, keep_distinct=True) | self._get_real_attendances(
+            Intervals(other_attendances, keep_distinct=True), leaves, worked_leaves)
+
+        return real_leaves, real_worked_leaves, real_attendances
 
     def _get_work_entries_values(self, date_start, date_stop):
         """
@@ -427,39 +516,60 @@ class HrVersion(models.Model):
             'date_generated_from': date_start,
             'date_generated_to': date_start,
         })
-        utc = pytz.timezone('UTC')
-        for version in self:
-            version_tz = (version.resource_calendar_id or version.company_id.resource_calendar_id or version.employee_id).tz
+        domain_to_nullify = Domain(False)
+        work_entry_null_vals = {field: False for field in self.env["hr.work.entry.regeneration.wizard"]._work_entry_fields_to_nullify()}
+
+        for version_tz, versions in self.grouped(lambda v: v._get_tz()).items():
             tz = pytz.timezone(version_tz) if version_tz else pytz.utc
-            version_start = tz.localize(fields.Datetime.to_datetime(version.date_start)).astimezone(utc).replace(tzinfo=None)
-            version_stop = datetime.combine(fields.Datetime.to_datetime(version.date_end or datetime.max.date()),
-                                             datetime.max.time())
-            if version.date_end:
-                version_stop = tz.localize(version_stop).astimezone(utc).replace(tzinfo=None)
-            if date_start > version_stop or date_stop < version_start:
-                continue
-            date_start_work_entries = max(date_start, version_start)
-            date_stop_work_entries = min(date_stop, version_stop)
-            if force:
-                intervals_to_generate[date_start_work_entries, date_stop_work_entries] |= version
-                continue
+            for version in versions:
+                if not version.contract_date_start:
+                    continue
 
-            # For each version, we found each interval we must generate
-            # In some cases we do not want to set the generated dates beforehand, since attendance based work entries
-            #  is more dynamic, we want to update the dates within the _get_work_entries_values function
-            last_generated_from = min(version.date_generated_from, version_stop)
-            if last_generated_from > date_start_work_entries:
-                version.date_generated_from = date_start_work_entries
-                intervals_to_generate[date_start_work_entries, last_generated_from] |= version
+                version_start = tz.localize(fields.Datetime.to_datetime(version.date_start)).astimezone(pytz.utc).replace(tzinfo=None)
+                version_stop = tz.localize(datetime.combine(fields.Datetime.to_datetime(version.date_end or date_stop),
+                                                 datetime.max.time())).astimezone(pytz.utc).replace(tzinfo=None)
+                if version_stop < date_stop:
+                    if version.date_generated_from != version.date_generated_to:
+                        domain_to_nullify |= Domain([
+                            ('version_id', '=', version.id),
+                            ('date', '>', version_stop.astimezone(tz)),
+                            ('date', '<=', date_stop.astimezone(tz)),
+                            ('state', '!=', 'validated'),
+                        ])
+                if date_start > version_stop or date_stop < version_start:
+                    continue
+                date_start_work_entries = max(date_start, version_start)
+                date_stop_work_entries = min(date_stop, version_stop)
+                if force:
+                    domain_to_nullify |= Domain([
+                        ('version_id', '=', version.id),
+                        ('date', '>=', date_start_work_entries.astimezone(tz).date()),
+                        ('date', '<=', date_stop_work_entries.astimezone(tz).date()),
+                        ('state', '!=', 'validated'),
+                    ])
+                    intervals_to_generate[date_start_work_entries, date_stop_work_entries] |= version
+                    continue
 
-            last_generated_to = max(version.date_generated_to, version_start)
-            if last_generated_to < date_stop_work_entries:
-                version.date_generated_to = date_stop_work_entries
-                intervals_to_generate[last_generated_to, date_stop_work_entries] |= version
+                # For each version, we found each interval we must generate
+                # In some cases we do not want to set the generated dates beforehand, since attendance based work entries
+                #  is more dynamic, we want to update the dates within the _get_work_entries_values function
+                last_generated_from = min(version.date_generated_from, version_stop)
+                if last_generated_from > date_start_work_entries:
+                    version.date_generated_from = date_start_work_entries
+                    intervals_to_generate[date_start_work_entries, last_generated_from] |= version
+
+                last_generated_to = max(version.date_generated_to, version_start)
+                if last_generated_to < date_stop_work_entries:
+                    version.date_generated_to = date_stop_work_entries
+                    intervals_to_generate[last_generated_to, date_stop_work_entries] |= version
 
         for interval, versions in intervals_to_generate.items():
             date_from, date_to = interval
             vals_list.extend(versions._get_work_entries_values(date_from, date_to))
+
+        if domain_to_nullify != Domain.FALSE:
+            work_entries_to_nullify = self.env['hr.work.entry'].search(domain_to_nullify)
+            work_entries_to_nullify.write(work_entry_null_vals)
 
         if not vals_list:
             return self.env['hr.work.entry']
@@ -543,7 +653,7 @@ class HrVersion(models.Model):
                     vals['duration'] = cached_periods[date_start, date_stop]
                 else:
                     dt = date_stop - date_start
-                    duration = round(dt.total_seconds()) / 3600  # Number of hours
+                    duration = min(24, round(dt.total_seconds()) / 3600)  # Cap at 24h to avoid error due to DST
                     cached_periods[date_start, date_stop] = duration
                     vals['duration'] = duration
                 continue
@@ -579,6 +689,8 @@ class HrVersion(models.Model):
         # Now merge similar work entries on the same day
         merged_vals = {}
         for vals in vals_list:
+            if float_is_zero(vals['duration'], 3):
+                continue
             key = (
                 vals['date'],
                 vals.get('work_entry_type_id', False),
@@ -692,7 +804,7 @@ class HrVersion(models.Model):
         # It is more interesting for batching to process statically generated work entries first
         # since we get benefits from having multiple versions on the same calendar
         versions_todo = versions_todo.sorted(key=lambda v: 1 if v.has_static_work_entries() else 100)
-        versions_todo = versions_todo[:BATCH_SIZE].generate_work_entries(start.date(), stop.date(), False)
+        versions_todo = versions_todo[:BATCH_SIZE].with_context(lang=self.env.user.lang).generate_work_entries(start.date(), stop.date(), False)
         # if necessary, retrigger the cron to generate more work entries
         if version_todo_count > BATCH_SIZE:
             self.env.ref('hr_work_entry.ir_cron_generate_missing_work_entries')._trigger()

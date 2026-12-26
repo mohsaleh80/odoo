@@ -2,6 +2,8 @@
 
 import pprint
 
+from werkzeug.exceptions import Forbidden
+
 from odoo import http
 from odoo.exceptions import ValidationError
 from odoo.http import request
@@ -36,7 +38,7 @@ class MercadoPagoPaymentController(http.Controller):
         )
         payload = tx_sudo._mercado_pago_prepare_payment_request_payload()
         payload.update({
-            'transaction_amount': float(transaction_amount),
+            'transaction_amount': tx_sudo._mercado_pago_convert_amount(),
             'token': token,
             'installments': installments,
             'payment_method_id': payment_method_brand,
@@ -46,7 +48,9 @@ class MercadoPagoPaymentController(http.Controller):
             'POST',
             endpoint='/v1/payments',
             json=payload,
-            idempotency_key=payment_utils.generate_idempotency_key(tx_sudo, scope='direct_payment'),
+            idempotency_key=payment_utils.generate_idempotency_key(
+                tx_sudo, scope=f'direct_payment_{token}'
+            ),
         )
         tx_sudo._process(
             'mercado_pago', dict(response_content, merchantReference=reference, token=token)
@@ -68,7 +72,7 @@ class MercadoPagoPaymentController(http.Controller):
         return request.redirect('/payment/status')
 
     @http.route(
-        f'{const.WEBHOOK_ROUTE}/<reference>', type='http', auth='public', methods=['POST'],
+        f'{const.WEBHOOK_ROUTE}/<path:reference>', type='http', auth='public', methods=['POST'],
         csrf=False
     )
     def mercado_pago_webhook(self, reference, **_kwargs):
@@ -113,4 +117,7 @@ class MercadoPagoPaymentController(http.Controller):
         except ValidationError:
             _logger.error("Unable to verify the payment data")
         else:
+            if tx_sudo.reference != verified_data["external_reference"]:
+                _logger.warning("Received payment data with incorrect reference")
+                raise Forbidden()
             tx_sudo._process('mercado_pago', verified_data)

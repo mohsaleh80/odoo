@@ -102,6 +102,41 @@ class TestProjectRecurrence(TransactionCase):
         for reset_field in ['priority', 'stage_id', 'state']:
             self.assertNotEqual(other_task[reset_field], task[reset_field], f"Next occurrence's {reset_field} should have been reset")
 
+    def test_recurrence_keeps_local_time_across_dst(self):
+        """Check that the next occurrence keeps the deadline's local time of the user when a daylight saving change occurs in between."""
+        self.env.user.tz = 'Europe/Brussels'
+        task = self.env['project.task'].create({
+            'name': 'weekly task',
+            'project_id': self.project_recurring.id,
+            'date_deadline': datetime(2025, 10, 21, 5, 0),
+            'recurring_task': True,
+            'repeat_interval': 1,
+            'repeat_unit': 'week',
+            'repeat_type': 'forever',
+        })
+
+        task.state = '1_done'
+        next_task = task.recurrence_id.task_ids - task
+        self.assertEqual(next_task.date_deadline, datetime(2025, 10, 28, 6, 0))
+
+    def test_recurrence_keeps_company_local_time_across_dst(self):
+        """Check that the next occurrence keeps the deadline's local time of the company calendar when the user has no timezone."""
+        self.env.user.tz = False
+        task = self.env['project.task'].create({
+            'name': 'weekly task',
+            'project_id': self.project_recurring.id,
+            'date_deadline': datetime(2025, 3, 25, 6, 0),
+            'recurring_task': True,
+            'repeat_interval': 1,
+            'repeat_unit': 'week',
+            'repeat_type': 'forever',
+        })
+        (task.company_id or self.env.company).resource_calendar_id.tz = 'Europe/Brussels'
+
+        task.state = '1_done'
+        next_task = task.recurrence_id.task_ids - task
+        self.assertEqual(next_task.date_deadline, datetime(2025, 4, 1, 5, 0))
+
     def test_recurrence_until(self):
         with freeze_time(self.date_01_01):
             form = Form(self.env['project.task'])
@@ -162,6 +197,35 @@ class TestProjectRecurrence(TransactionCase):
 
         self.assertFalse(any((task_a + task_b + task_c).mapped('recurring_task')),
                          "All tasks in the recurrence should have their recurrence disabled")
+
+    def test_deleting_last_recurring_task(self):
+        """
+        Deleting the last task of a recurrence suite should disable the recurrence
+        option on the tasks remaining in that suite
+        """
+        with freeze_time(self.date_01_01):
+            form = Form(self.env['project.task'])
+            form.name = 'test recurring task'
+            form.project_id = self.project_recurring
+            form.recurring_task = True
+            form.repeat_interval = 5
+            form.repeat_unit = 'day'
+            form.repeat_type = 'forever'
+            task = form.save()
+
+        with freeze_time(self.date_01_01 + relativedelta(day=1)):
+            task.state = '1_done'
+            other_task = self.project_recurring.task_ids - task
+
+        with freeze_time(self.date_01_01 + relativedelta(day=2)):
+            other_task.state = '1_done'
+
+        task_c, task_b, task_a = self.env['project.task'].search([('project_id', '=', self.project_recurring.id)])
+
+        task_c.unlink()
+
+        self.assertFalse(any((task_a + task_b).mapped('recurring_task')),
+                         "The tasks left in the recurrence should have their recurrence disabled")
 
     @users('armandel')
     def test_closed_recurring_task(self):
@@ -233,9 +297,10 @@ class TestProjectRecurrence(TransactionCase):
         self.assertNotEqual(parent_task.id, parent_task_copy.id, 'The generated recurring task should be different than the original one')
 
         # Newly created nodes from recurrence
-        parent_copy_node1 = parent_task_copy.child_ids[0]
-        parent_copy_node2 = parent_task_copy.child_ids[1].child_ids
-        parent_copy_node3 = parent_task_copy.child_ids[2]
+        copied_children = parent_task_copy.child_ids.sorted('id')
+        parent_copy_node1 = copied_children[0]
+        parent_copy_node2 = copied_children[1].child_ids
+        parent_copy_node3 = copied_children[2]
 
         # The nodes and dependencies ids of the orginal and newly created nodes should be different
         self.assertNotEqual(node1.id, parent_copy_node1.id, 'The original and copied node1 should be different')

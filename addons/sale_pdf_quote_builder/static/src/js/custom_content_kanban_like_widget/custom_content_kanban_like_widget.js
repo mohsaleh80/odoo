@@ -28,6 +28,11 @@ export class CustomContentKanbanLikeWidget extends Component {
         }, () => [this.props.record.data.sale_order_template_id]);
     }
 
+    // Make quotation tab readonly on confirmation
+    get isReadonly() {
+        return this.props.readonly || this.props.record.data.state === 'sale';
+    }
+
     async updateState() {
         const saved = await this.props.record.save();  // To display documents of potentially unsaved SOL.
         if (saved) {  // do not fetch wrong form data if record was not saved.
@@ -79,6 +84,9 @@ export class CustomContentKanbanLikeWidget extends Component {
     }
 
     async saveProductDocument(lineId, docId, isSelected) {
+        if (this.isReadonly) {
+            return;
+        }
         const sol = this.props.record.data.order_line.records.find(
             sol => sol.resId === lineId
         );
@@ -95,6 +103,9 @@ export class CustomContentKanbanLikeWidget extends Component {
     };
 
     async saveQuotationDocument(docId, isSelected) {
+        if (this.isReadonly) {
+            return;
+        }
         if (isSelected) {
             await this.props.record.update({
                 quotation_document_ids: [

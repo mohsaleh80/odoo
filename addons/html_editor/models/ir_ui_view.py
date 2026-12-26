@@ -123,7 +123,7 @@ class IrUiView(models.Model):
         usage of a custom snippet and copy its translations.
         """
         lang_value = record[html_field]
-        if not lang_value:
+        if not lang_value or not lang_value.strip():
             return
 
         try:
@@ -172,6 +172,8 @@ class IrUiView(models.Model):
 
         # 1. Get translations
         records_from.flush_model([name_field_from])
+        records_from = records_from.with_context(check_translations=True)
+        record_to = record_to.with_context(check_translations=True)
         existing_translation_dictionary = field_to.get_translation_dictionary(
             record_to[name_field_to],
             {lang: record_to.with_context(prefetch_langs=True, lang=lang)[name_field_to] for lang in langs if lang != lang_env}
@@ -182,6 +184,9 @@ class IrUiView(models.Model):
                 record_from[name_field_from],
                 {lang: record_from.with_context(prefetch_langs=True, lang=lang)[name_field_from] for lang in langs if lang != lang_env}
             ))
+        if hasattr(field_to.translate, 'term_converter') and field_from.translate is not field_to.translate:
+            for term, values in list(extra_translation_dictionary.items()):
+                extra_translation_dictionary.setdefault(field_to.translate.term_converter(term), values)
         for term, extra_translation_values in extra_translation_dictionary.items():
             existing_translation_values = existing_translation_dictionary.setdefault(term, {})
             # Update only default translation values that aren't customized by the user.
@@ -196,13 +201,23 @@ class IrUiView(models.Model):
         langs.add('en_US')
 
         # 2. Set translations
-        new_value = {
-            lang: field_to.translate(lambda term: translation_dictionary.get(term, {}).get(lang), record_to[name_field_to])
-            for lang in langs
-        }
-        record_to.env.cache.update_raw(record_to, field_to, [new_value], dirty=True)
+        # The orm layer currently does not offer a way to keep the delayed
+        # translations when changing translations, so we craft the desired
+        # dict of translations and directly write it to the cache
+        stored_translation = field_to._get_stored_translations(record_to)
+        for lang in langs:
+            lang_ = ('_' + lang) if ('_' + lang) in stored_translation else lang
+            stored_translation[lang_] = field_to.translate(
+                lambda term: translation_dictionary.get(term, {}).get(lang),
+                record_to[name_field_to]
+            )
+            if not self.env.context.get('delay_translations') and lang_.startswith('_'):
+                stored_translation[lang] = stored_translation.pop(lang_)
+
+        record_to.env.cache.update_raw(record_to, field_to, [stored_translation], dirty=True)
         # Call `write` to trigger compute etc (`modified()`)
-        record_to[name_field_to] = new_value[lang_env]
+        record_to = record_to.with_context(check_translations=False)
+        record_to[name_field_to] = record_to[name_field_to]
 
     @api.model
     def _save_oe_structure_hook(self):
@@ -226,7 +241,7 @@ class IrUiView(models.Model):
 
     @api.model
     def _get_allowed_root_attrs(self):
-        return ['style', 'class', 'target', 'href']
+        return ['style', 'class', 'target', 'href', 'data-oe-zws-empty-inline']
 
     def replace_arch_section(self, section_xpath, replacement, replace_tail=False):
         # the root of the arch section shouldn't actually be replaced as it's
@@ -312,12 +327,45 @@ class IrUiView(models.Model):
                 else:
                     el.getparent().replace(el, empty)
 
+        # TODO: in master, remove this.
+        # This bit of code patches a view. Patching of this view is necessary
+        # for some xpath in the following views if the view
+        # `website.footer_copyright_company_name` has been COW after:
+        #   - `website.template_footer_mega`
+        #   - `website.template_footer_mega_columns`
+        #   - `website.template_footer_mega_links`
+        # The patch consists of adding the class `col-md` to the divs with
+        # `col-sm` in the footer of the view `web.frontend_layout`, which is
+        # the grand-parent of `website.layout`
+        if self.key in {
+            'website.footer_copyright_company_name',
+            'website.template_footer_mega',
+            'website.template_footer_mega_columns',
+            'website.template_footer_mega_links',
+        }:
+            ancestor = self.inherit_id.inherit_id.inherit_id
+            arch = etree.fromstring(ancestor.arch.encode('utf-8'))
+            has_change = False
+            for node in arch.xpath("//div[hasclass('o_footer_copyright')]//div[hasclass('col-sm')]"):
+                if 'col-md' not in node.get('class'):
+                    node.set('class', node.get('class') + ' col-md')
+                    has_change = True
+            if has_change:
+                ancestor.with_context(no_cow=True, delayed_translations=False).write({'arch': etree.tostring(arch, encoding='unicode')})
+
         new_arch = self.replace_arch_section(xpath, arch_section)
         old_arch = etree.fromstring(self.arch.encode('utf-8'))
         if not self._are_archs_equal(old_arch, new_arch):
             self._set_noupdate()
             self.write({'arch': etree.tostring(new_arch, encoding='unicode')})
-            self._copy_custom_snippet_translations(self, 'arch_db')
+            # TODO: on master, use `_get_template_view` instead (and add the
+            # website in the context where we call `save`)
+            view = self._get_written_view()
+            view._copy_custom_snippet_translations(view, 'arch_db')
+
+    # TODO: remove on master
+    def _get_written_view(self):
+        return self
 
     @api.model
     def _view_get_inherited_children(self, view):
@@ -357,17 +405,18 @@ class IrUiView(models.Model):
 
         views_to_return = view
 
-        node = etree.fromstring(view.arch)
-        xpath = "//t[@t-call]"
-        if bundles:
-            xpath += "| //t[@t-call-assets]"
-        for child in node.xpath(xpath):
-            try:
-                called_view = self._get_template_view(child.get('t-call', child.get('t-call-assets')))
-            except MissingError:
-                continue
-            if called_view and called_view not in views_to_return and called_view.id not in visited:
-                views_to_return += self._views_get(called_view, get_children=get_children, bundles=bundles, visited=visited + views_to_return.ids)
+        if view.arch and view.arch.strip():
+            node = etree.fromstring(view.arch)
+            xpath = "//t[@t-call]"
+            if bundles:
+                xpath += "| //t[@t-call-assets]"
+            for child in node.xpath(xpath):
+                try:
+                    called_view = self._get_template_view(child.get('t-call', child.get('t-call-assets')))
+                except MissingError:
+                    continue
+                if called_view and called_view not in views_to_return and called_view.id not in visited:
+                    views_to_return += self._views_get(called_view, get_children=get_children, bundles=bundles, visited=visited + views_to_return.ids)
 
         if not get_children:
             return views_to_return

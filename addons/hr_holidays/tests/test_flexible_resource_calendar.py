@@ -16,6 +16,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
             'name': 'Flexible 40h/week',
             'tz': 'UTC',
             'hours_per_day': 8.0,
+            'hours_per_week': 40.0,
             'flexible_hours': True,
         })
         cls.flex_resource, cls.fully_flex_resource = cls.env['resource.resource'].create([{
@@ -43,6 +44,33 @@ class TestFlexibleResourceCalendar(TransactionCase):
             'resource_calendar_id': False,
             'resource_id': cls.fully_flex_resource.id,
         }])
+
+    def test_flexible_resource_work_intervals_first_week_day(self):
+        """ Time off is removed from the week of the language's first day of the week. """
+        self.env['res.lang']._activate_lang('en_GB')
+        self.env['res.lang'].search([('code', '=', 'en_GB')]).week_start = '7'
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Hourly Time Off',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+        self.env['hr.leave'].with_context(mail_create_nolog=True, mail_notrack=True).create({
+            'name': 'Sunday morning',
+            'holiday_status_id': leave_type.id,
+            'employee_id': self.flex_employee.id,
+            'request_date_from': date(2026, 4, 12),
+            'request_date_to': date(2026, 4, 12),
+            'request_hour_from': 8.0,
+            'request_hour_to': 12.0,
+        }).action_approve()
+
+        # Sunday to Saturday
+        start_dt = datetime(2026, 4, 12).astimezone(UTC)
+        end_dt = datetime(2026, 4, 18, 23, 59, 59).astimezone(UTC)
+        flex_resource = self.flex_resource.with_context(lang='en_GB')
+        _work_intervals, _hours_per_day, hours_per_week = flex_resource._get_flexible_resource_valid_work_intervals(start_dt, end_dt)
+
+        self.assertDictEqual(hours_per_week[self.flex_resource.id], {(2026, 16): 36.0})
 
     def test_flexible_resource_work_intervals_with_leaves(self):
         self.env['resource.calendar.leaves'].create([{
@@ -148,3 +176,47 @@ class TestFlexibleResourceCalendar(TransactionCase):
             (2025, 32): 40.0,
         }, "week 31 (27/07 -> 02/08): 2 days off 31 & 01 (-16 hours), half day on 28 and 30 (-8 hours), 5 hours off on day 29 / hours = 40-(16+8+5) = 11 hours, no timeoff on week 32")
         self.assertTrue(self.fully_flex_resource.id not in hours_per_week)
+
+    def test_flexible_resource_work_intervals_with_public_holiday(self):
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Test Public Holiday',
+            'calendar_id': self.calendar_40h_flex.id,
+            'date_from': datetime(2026, 8, 14, 0),
+            'date_to': datetime(2026, 8, 15, 0),
+        })
+
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Test Hourly Time Off',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+
+        leave = self.env['hr.leave'].with_context(mail_create_nolog=True, mail_notrack=True).create({
+            'name': 'Test Hourly Time Off',
+            'holiday_status_id': leave_type.id,
+            'employee_id': self.flex_employee.id,
+            'request_date_from': date(2026, 8, 10),
+            'request_date_to': date(2026, 8, 15),
+            'request_hour_from': 8.0,
+            'request_hour_to': 17.0,
+        })
+        leave.action_approve()
+
+        start = datetime(2026, 8, 13, tzinfo=UTC)
+        end = datetime(2026, 8, 16, tzinfo=UTC)
+
+        # Overlapping employee leave and public holiday raise an Expected singleton without the fix.
+        # After the fix, _format_leave() correctly filters the employee leave and returns the remaining work interval.
+        work_intervals, _, _ = (
+            self.flex_resource._get_flexible_resource_valid_work_intervals(
+                start,
+                end,
+            )
+        )
+
+        intervals = list(work_intervals[self.flex_resource.id])
+
+        self.assertEqual(len(intervals), 1)
+        self.assertEqual(intervals[0][:2],
+            (datetime(2026, 8, 15, 17, 0, tzinfo=UTC), datetime(2026, 8, 15, 23, 59, 59, 999999, tzinfo=UTC))
+        )

@@ -1,26 +1,28 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from unittest import skip
-
 from odoo.fields import Command
 from odoo.tests import Form, tagged
 
-from odoo.addons.sale.tests.common import TestSaleCommon
+from odoo.addons.sale_stock.tests.common import TestSaleStockCommon
 from odoo.addons.stock_account.tests.test_anglo_saxon_valuation_reconciliation_common import ValuationReconciliationTestCommon
 
 
 @tagged('post_install', '-at_install')
-@skip('Temporary to fast merge new valuation')
-class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTestCommon):
+class TestSaleMRPAngloSaxonValuation(TestSaleStockCommon, ValuationReconciliationTestCommon):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
 
         cls.env.user.company_id.anglo_saxon_accounting = True
+        cls.warehouse = cls.company_data["default_warehouse"]
+        cls.compo01 = cls._create_product(name='Compo 01', is_storable=True, standard_price=10)
+        cls.compo02 = cls._create_product(name='Compo 02', is_storable=True, standard_price=20)
+        cls.kit = cls._create_product(name='Kit A', is_storable=True, standard_price=0)
 
     @classmethod
     def _create_product(cls, **create_vals):
+        create_vals.setdefault('invoice_policy', 'order')
         if create_vals.get('is_storable'):
             create_vals['categ_id'] = cls.stock_account_product_categ.id
         return super()._create_product(**create_vals)
@@ -44,28 +46,30 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         #     * 3 x Component BB (Cost: $5, Consumable)
         # ----------------------------------------------
 
-        self.component_a = self._create_product(name='Component A', is_storable=True, standard_price=3.00)
-        self.component_b = self._create_product(name='Component B', is_storable=True, standard_price=4.00)
+        component_a = self.compo01
+        component_a.standard_price = 3.00
+        component_b = self.compo02
+        component_b.standard_price = 4.00
         self.component_bb = self._create_product(name='Component BB', is_storable=False, standard_price=5.00)
-        self.kit_a = self._create_product(name='Kit A', is_storable=True, standard_price=0.00)
+        kit_a = self.kit
         self.kit_b = self._create_product(name='Kit B', is_storable=False, standard_price=0.00)
-        pack_2 = self.env['uom.uom'].create({'name': 'Pack of 2', 'relative_factor': 2, 'relative_uom_id': self.kit_a.uom_id.id})
+        pack_2 = self.env['uom.uom'].create({'name': 'Pack of 2', 'relative_factor': 2, 'relative_uom_id': kit_a.uom_id.id})
 
-        self.kit_a.write({
+        kit_a.write({
             'property_account_expense_id': self.company_data['default_account_expense'].id,
             'property_account_income_id': self.company_data['default_account_revenue'].id,
         })
 
         # Create BoM for Kit A
         bom_product_form = Form(self.env['mrp.bom'])
-        bom_product_form.product_tmpl_id = self.kit_a.product_tmpl_id
+        bom_product_form.product_tmpl_id = kit_a.product_tmpl_id
         bom_product_form.product_qty = 3.0
         bom_product_form.type = 'phantom'
         with bom_product_form.bom_line_ids.new() as bom_line:
             bom_line.product_id = self.kit_b
             bom_line.product_qty = 2.0
         with bom_product_form.bom_line_ids.new() as bom_line:
-            bom_line.product_id = self.component_a
+            bom_line.product_id = component_a
             bom_line.product_qty = 1.0
         self.bom_a = bom_product_form.save()
 
@@ -75,28 +79,19 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         bom_product_form.product_qty = 10.0
         bom_product_form.type = 'phantom'
         with bom_product_form.bom_line_ids.new() as bom_line:
-            bom_line.product_id = self.component_b
+            bom_line.product_id = component_b
             bom_line.product_qty = 2.0
         with bom_product_form.bom_line_ids.new() as bom_line:
             bom_line.product_id = self.component_bb
             bom_line.product_qty = 3.0
         self.bom_b = bom_product_form.save()
 
-        so = self.env['sale.order'].create({
-            'partner_id': self.partner_a.id,
-            'order_line': [
-                (0, 0, {
-                    'name': self.kit_a.name,
-                    'product_id': self.kit_a.id,
-                    'product_uom_qty': 0.5,
-                    'product_uom_id': pack_2.id,
-                    'price_unit': 1,
-                    'tax_ids': False,
-                })],
-        })
-        so.action_confirm()
-        so.picking_ids.move_ids.write({'quantity': 1, 'picked': True})
-        so.picking_ids.button_validate()
+        so = self._so_deliver(
+            product=kit_a,
+            quantity=0.5,
+            partner=self.partner_a,
+            product_uom=pack_2,
+        )
 
         invoice = so.with_context(default_journal_id=self.company_data['default_journal_sale'].id)._create_invoices()
         invoice.action_post()
@@ -104,9 +99,9 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         # Check the resulting accounting entries
         amls = invoice.line_ids
         self.assertEqual(len(amls), 4)
-        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_out'])
-        self.assertEqual(stock_out_aml.debit, 0)
-        self.assertAlmostEqual(stock_out_aml.credit, 1.53, msg="Should not include the value of consumable component")
+        stock_val_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_valuation'])
+        self.assertEqual(stock_val_aml.debit, 0)
+        self.assertAlmostEqual(stock_val_aml.credit, 1.53, msg="Should not include the value of consumable component")
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_expense'])
         self.assertAlmostEqual(cogs_aml.debit, 1.53, msg="Should not include the value of consumable component")
         self.assertEqual(cogs_aml.credit, 0)
@@ -151,7 +146,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
             })
             self.env['stock.quant'].sudo().create({
                 'product_id': component.id,
-                'location_id': self.company_data['default_warehouse'].lot_stock_id.id,
+                'location_id': self.warehouse.lot_stock_id.id,
                 'quantity': 10.0,
             })
             bom = self.env['mrp.bom'].create({
@@ -170,32 +165,17 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         create_simple_bom_for_product(self.variant_2, "V2", 10)
 
         def create_post_sale_order(product):
-            so_vals = {
-                'partner_id': self.partner_a.id,
-                'partner_invoice_id': self.partner_a.id,
-                'partner_shipping_id': self.partner_a.id,
-                'order_line': [(0, 0, {
-                    'name': product.name,
-                    'product_id': product.id,
-                    'product_uom_qty': 2,
-                    'price_unit': product.list_price
-                })],
-                'company_id': self.company_data['company'].id,
-            }
-            so = self.env['sale.order'].create(so_vals)
-            # Validate the SO
-            so.action_confirm()
-            # Deliver the three finished products
-            pick = so.picking_ids
-            # To check the products on the picking
-            pick.button_validate()
-            # Create the invoice
-            so._create_invoices()
-            invoice = so.invoice_ids
+            so = self._so_deliver(
+                product=product,
+                quantity=2,
+                price=product.list_price,
+                partner=self.partner_a,
+            )
+            invoice = so._create_invoices()
             invoice.action_post()
             return invoice
 
-        # Create a SO for variant 1
+        # Create a SO for variant 1 and for variant 2
         self.invoice_1 = create_post_sale_order(self.variant_1)
         self.invoice_2 = create_post_sale_order(self.variant_2)
 
@@ -218,8 +198,9 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         """
         self.stock_account_product_categ.property_cost_method = 'fifo'
 
-        kit = self._create_product(name='Simple Kit', is_storable=True, standard_price=0)
-        component = self._create_product(name='Compo A', is_storable=True, standard_price=0)
+        kit = self.kit
+        component = self.compo01
+        component.standard_price = 0
         kit.property_account_expense_id = self.company_data['default_account_expense']
 
         self.env['mrp.bom'].create({
@@ -233,7 +214,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         in_moves = self.env['stock.move'].create([{
             'product_id': component.id,
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
-            'location_dest_id': self.company_data['default_warehouse'].lot_stock_id.id,
+            'location_dest_id': self.warehouse.lot_stock_id.id,
             'product_uom': component.uom_id.id,
             'product_uom_qty': 1,
             'price_unit': p,
@@ -241,20 +222,18 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         in_moves._action_confirm()
         in_moves.write({'quantity': 1, 'picked': True})
         in_moves._action_done()
+        in_moves[0].value = 10
+        in_moves[1].value = 20
+        in_moves[2].value = 60
 
         # Sell 3 kits
-        so = self.env['sale.order'].create({
-            'partner_id': self.env['res.partner'].create({'name': 'Test Partner'}).id,
-            'order_line': [
-                (0, 0, {
-                    'name': kit.name,
-                    'product_id': kit.id,
-                    'product_uom_qty': 3.0,
-                    'price_unit': 100,
-                    'tax_ids': False,
-                })],
-        })
-        so.action_confirm()
+        so = self._so_deliver(
+            product=kit,
+            quantity=3.0,
+            price=100,
+            partner=self.partner_a,
+            picking=False,
+        )
 
         # Deliver the components: 1@10, then 1@20 and then 1@60
         pickings = []
@@ -274,7 +253,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         in_moves = self.env['stock.move'].create({
             'product_id': component.id,
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
-            'location_dest_id': self.company_data['default_warehouse'].lot_stock_id.id,
+            'location_dest_id': self.warehouse.lot_stock_id.id,
             'product_uom': component.uom_id.id,
             'product_uom_qty': 1,
             'price_unit': 100,
@@ -304,7 +283,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         reverse_invoice.action_post()
 
         amls = reverse_invoice.line_ids
-        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_out'])
+        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_valuation'])
         self.assertEqual(stock_out_aml.debit, 20, 'Should be to the value of the returned component')
         self.assertEqual(stock_out_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_expense'])
@@ -334,7 +313,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         in_moves = self.env['stock.move'].create([{
             'product_id': component.id,
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
-            'location_dest_id': self.company_data['default_warehouse'].lot_stock_id.id,
+            'location_dest_id': self.warehouse.lot_stock_id.id,
             'product_uom': component.uom_id.id,
             'product_uom_qty': 1,
             'price_unit': p,
@@ -342,20 +321,18 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         in_moves._action_confirm()
         in_moves.write({'quantity': 1, 'picked': True})
         in_moves._action_done()
+        in_moves[0].value = 10
+        in_moves[1].value = 20
+        in_moves[2].value = 60
 
         # Sell 3 kits
-        so = self.env['sale.order'].create({
-            'partner_id': self.env['res.partner'].create({'name': 'Test Partner'}).id,
-            'order_line': [
-                (0, 0, {
-                    'name': kit.name,
-                    'product_id': kit.id,
-                    'product_uom_qty': 3.0,
-                    'price_unit': 100,
-                    'tax_ids': False,
-                })],
-        })
-        so.action_confirm()
+        so = self._so_deliver(
+            product=kit,
+            quantity=3.0,
+            price=100,
+            partner=self.partner_a,
+            picking=False,
+        )
 
         # Deliver the components: 1@10, then 1@20 and then 1@60
         pickings = []
@@ -375,7 +352,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         in_moves = self.env['stock.move'].create({
             'product_id': component.id,
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
-            'location_dest_id': self.company_data['default_warehouse'].lot_stock_id.id,
+            'location_dest_id': self.warehouse.lot_stock_id.id,
             'product_uom': component.uom_id.id,
             'product_uom_qty': 1,
             'price_unit': 100,
@@ -404,9 +381,9 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         reverse_invoice.action_post()
 
         amls = reverse_invoice.line_ids
-        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_out'])
-        self.assertEqual(stock_out_aml.debit, 20, 'Should be to the value of the returned component')
-        self.assertEqual(stock_out_aml.credit, 0)
+        stock_val_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_valuation'])
+        self.assertEqual(stock_val_aml.debit, 20, 'Should be to the value of the returned component')
+        self.assertEqual(stock_val_aml.credit, 0)
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_expense'])
         self.assertEqual(cogs_aml.debit, 0)
         self.assertEqual(cogs_aml.credit, 20, 'Should be to the value of the returned component')
@@ -414,14 +391,14 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
     def test_kit_avco_fully_owned_and_delivered_invoice_post_delivery(self):
         self.stock_account_product_categ.property_cost_method = 'average'
 
-        compo01 = self._create_product(name='Compo 01', is_storable=True, standard_price=10)
-        compo02 = self._create_product(name='Compo 02', is_storable=True, standard_price=20)
-        kit = self._create_product(name='Kit', is_storable=True, standard_price=0)
+        compo01 = self.compo01
+        compo02 = self.compo02
+        kit = self.kit
 
         (compo01 + compo02 + kit).invoice_policy = 'delivery'
 
-        self.env['stock.quant']._update_available_quantity(compo01, self.company_data['default_warehouse'].lot_stock_id, 1, owner_id=self.partner_b)
-        self.env['stock.quant']._update_available_quantity(compo02, self.company_data['default_warehouse'].lot_stock_id, 1, owner_id=self.partner_b)
+        self.env['stock.quant']._update_available_quantity(compo01, self.warehouse.lot_stock_id, 1, owner_id=self.partner_b)
+        self.env['stock.quant']._update_available_quantity(compo02, self.warehouse.lot_stock_id, 1, owner_id=self.partner_b)
 
         self.env['mrp.bom'].create({
             'product_id': kit.id,
@@ -434,21 +411,11 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
                 (0, 0, {'product_id': compo02.id, 'product_qty': 1.0}),
             ],
         })
-
-        so = self.env['sale.order'].create({
-            'partner_id': self.partner_a.id,
-            'order_line': [
-                (0, 0, {
-                    'name': kit.name,
-                    'product_id': kit.id,
-                    'product_uom_qty': 1.0,
-                    'price_unit': 5,
-                    'tax_ids': False,
-                })],
-        })
-        so.action_confirm()
-        so.picking_ids.move_ids.write({'quantity': 1, 'picked': True})
-        so.picking_ids.button_validate()
+        so = self._so_deliver(
+            product=kit,
+            price=5,
+            partner=self.partner_a,
+        )
 
         invoice = so._create_invoices()
         invoice.action_post()
@@ -464,16 +431,16 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
     def test_kit_avco_partially_owned_and_delivered_invoice_post_delivery(self):
         self.stock_account_product_categ.property_cost_method = 'average'
 
-        compo01 = self._create_product(name='Compo 01', is_storable=True, standard_price=10)
-        compo02 = self._create_product(name='Compo 02', is_storable=True, standard_price=20)
-        kit = self._create_product(name='Kit', is_storable=True, standard_price=0)
+        compo01 = self.compo01
+        compo02 = self.compo02
+        kit = self.kit
 
         (compo01 + compo02 + kit).invoice_policy = 'delivery'
 
-        self.env['stock.quant']._update_available_quantity(compo01, self.company_data['default_warehouse'].lot_stock_id, 1, owner_id=self.partner_b)
-        self.env['stock.quant']._update_available_quantity(compo01, self.company_data['default_warehouse'].lot_stock_id, 1)
-        self.env['stock.quant']._update_available_quantity(compo02, self.company_data['default_warehouse'].lot_stock_id, 1, owner_id=self.partner_b)
-        self.env['stock.quant']._update_available_quantity(compo02, self.company_data['default_warehouse'].lot_stock_id, 1)
+        self.env['stock.quant']._update_available_quantity(compo01, self.warehouse.lot_stock_id, 1, owner_id=self.partner_b)
+        self.env['stock.quant']._update_available_quantity(compo01, self.warehouse.lot_stock_id, 1)
+        self.env['stock.quant']._update_available_quantity(compo02, self.warehouse.lot_stock_id, 1, owner_id=self.partner_b)
+        self.env['stock.quant']._update_available_quantity(compo02, self.warehouse.lot_stock_id, 1)
 
         self.env['mrp.bom'].create({
             'product_id': kit.id,
@@ -486,19 +453,13 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
                 (0, 0, {'product_id': compo02.id, 'product_qty': 1.0}),
             ],
         })
-
-        so = self.env['sale.order'].create({
-            'partner_id': self.partner_a.id,
-            'order_line': [
-                (0, 0, {
-                    'name': kit.name,
-                    'product_id': kit.id,
-                    'product_uom_qty': 2.0,
-                    'price_unit': 5,
-                    'tax_ids': False,
-                })],
-        })
-        so.action_confirm()
+        so = self._so_deliver(
+            product=kit,
+            quantity=2.0,
+            price=5,
+            partner=self.partner_a,
+            picking=False,
+        )
         so.picking_ids.move_line_ids.quantity = 1
         so.picking_ids.move_ids.picked = True
         so.picking_ids.button_validate()
@@ -512,7 +473,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
             # pylint: disable=bad-whitespace
             {'account_id': self.company_data['default_account_revenue'].id,     'debit': 0,     'credit': 10},
             {'account_id': self.company_data['default_account_receivable'].id,  'debit': 10,    'credit': 0},
-            {'account_id': self.company_data['default_account_stock_out'].id,   'debit': 0,     'credit': 30},
+            {'account_id': self.company_data['default_account_stock_valuation'].id,   'debit': 0,     'credit': 30},
             {'account_id': self.company_data['default_account_expense'].id,     'debit': 30,    'credit': 0},
         ])
 
@@ -522,7 +483,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         2 products with Kit BoM as components"""
 
         # ----------------------------------------------
-        # BoM of Main kit:
+        # BoM of Kit A:
         #   - BoM Type: Kit
         #   - Quantity: 4
         #   - Components:
@@ -542,11 +503,12 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         #     * 2 x Component B (Cost: $6, Storable)
         # ----------------------------------------------
 
-        component_a = self._create_product(name='Component A', is_storable=True, standard_price=10.00)
-        component_b = self._create_product(name='Component B', is_storable=True, standard_price=6.00)
+        component_a = self.compo01
+        component_b = self.compo02
+        component_b.standard_price = 6.00
         subkit_a = self._create_product(name='Subkit A', is_storable=True, standard_price=0.00)
         subkit_b = self._create_product(name='Subkit B', is_storable=True, standard_price=0.00)
-        main_kit = self._create_product(name='Main kit', is_storable=True, standard_price=0.00)
+        main_kit = self.kit
 
         main_kit.write({
             'property_account_expense_id': self.company_data['default_account_expense'].id,
@@ -585,21 +547,10 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
             ],
         })
 
-        so = self.env['sale.order'].create({
-            'partner_id': self.partner_a.id,
-            'order_line': [
-                (0, 0, {
-                    'name': main_kit.name,
-                    'product_id': main_kit.id,
-                    'product_uom_qty': 1.0,
-                    'price_unit': 1,
-                    'tax_ids': False,
-                })],
-        })
-        so.action_confirm()
-        for move in so.picking_ids.move_ids:
-            move.quantity = move.product_uom_qty
-        so.picking_ids.button_validate()
+        so = self._so_deliver(
+            product=main_kit,
+            partner=self.partner_a,
+        )
 
         invoice = so.with_context(default_journal_id=self.company_data['default_journal_sale'].id)._create_invoices()
         invoice.action_post()
@@ -607,7 +558,7 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         # Check the resulting accounting entries
         amls = invoice.line_ids
         self.assertEqual(len(amls), 4)
-        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_out'])
+        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_stock_valuation'])
         self.assertEqual(stock_out_aml.debit, 0)
         self.assertAlmostEqual(stock_out_aml.credit, 8.00, msg="Should include include the components from all subkits, with the price adapted for 1 Main kit")
         cogs_aml = amls.filtered(lambda aml: aml.account_id == self.company_data['default_account_expense'])
@@ -615,17 +566,18 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         self.assertEqual(cogs_aml.credit, 0)
 
     def test_sell_kit_invoice_before_delivery(self):
-        """ When a kit product is invoiced prior to delivery, we want to make sure to reconcile all
-        the AMLs from its explosion together, else we risk re-reconciliation attempts (which will
-        block certain actions from being performed altogether).
+        """ Invoicing a kit before it is delivered posts the kit's full COGS at
+        invoice time (one COGS pair per exploded component), and validating the
+        delivery afterwards neither errors nor posts any further accounting move.
         """
         self.stock_account_product_categ.property_cost_method = 'average'
 
-        compo01 = self._create_product(name="Compo 01", is_storable=True, standard_price=10)
-        compo02 = self._create_product(name="Compo 02", is_storable=True, standard_price=20)
-        kit = self._create_product(name="Kit", is_storable=True, standard_price=30)
+        compo01 = self.compo01
+        compo02 = self.compo02
+        kit = self.kit
+        kit.standard_price = 30
         (compo01 + compo02 + kit).write({'invoice_policy': 'order'})
-        warehouse = self.company_data['default_warehouse']
+        warehouse = self.warehouse
         self.env['stock.quant']._update_available_quantity(compo01, warehouse.lot_stock_id, 1.0)
         self.env['stock.quant']._update_available_quantity(compo02, warehouse.lot_stock_id, 2.0)
         self.env['mrp.bom'].create({
@@ -641,31 +593,224 @@ class TestSaleMRPAngloSaxonValuation(TestSaleCommon, ValuationReconciliationTest
         sale_order = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [
-                Command.create({
-                    'product_id': kit.id,
-                    'product_uom_qty': 1,
-                    'price_unit': 10,
-                }),
-                Command.create({
-                    'product_id': compo02.id,
-                    'product_uom_qty': 1,
-                    'price_unit': 5,
-                }),
+                Command.create({'product_id': kit.id, 'product_uom_qty': 1, 'price_unit': 10, 'tax_ids': False}),
+                Command.create({'product_id': compo02.id, 'product_uom_qty': 1, 'price_unit': 5, 'tax_ids': False}),
             ],
         })
         sale_order.action_confirm()
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+
+        cogs_amls = invoice.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('balance')
+        self.assertRecordValues(cogs_amls, [
+            {'account_id': self.company_data['default_account_stock_valuation'].id, 'product_id': kit.id,     'debit': 0,    'credit': 30},
+            {'account_id': self.company_data['default_account_stock_valuation'].id, 'product_id': compo02.id, 'debit': 0,    'credit': 20},
+            {'account_id': self.company_data['default_account_expense'].id,         'product_id': compo02.id, 'debit': 20,   'credit': 0},
+            {'account_id': self.company_data['default_account_expense'].id,         'product_id': kit.id,     'debit': 30,   'credit': 0},
+        ])
+
+        delivery = sale_order.picking_ids
+        delivery.move_ids.quantity = 1
+        delivery.button_validate()
+        self.assertEqual(delivery.state, 'done')
+        self.assertFalse(delivery.move_ids.account_move_id)
+
+    def test_invoice_additional_kit_component_from_delivery(self):
+        """
+        Sell a kit, deliver more than expected which should automatically
+        update the sol with component lines then invoice.
+        """
+        component = self.compo01
+        kit = self.kit
+        kit.standard_price = 30
+        (component + kit).write({'invoice_policy': 'delivery'})
+        warehouse = self.warehouse
+        self.env['stock.quant']._update_available_quantity(component, warehouse.lot_stock_id, 10.0)
+        self.env['mrp.bom'].create({
+            'type': 'phantom',
+            'product_id': kit.id,
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'product_qty': 1,
+            'bom_line_ids': [
+                Command.create({'product_id': component.id, 'product_qty': 1}),
+            ],
+        })
+        sale_order = self._so_deliver(
+            product=kit,
+            price=10,
+            partner=self.partner_a,
+            picking=False,
+        )
+        delivery = sale_order.picking_ids
+        with Form(delivery) as delivery_form:
+            with delivery_form.move_ids.new() as move:
+                move.product_id = kit
+                move.product_uom_qty = 1.0
+        delivery.button_validate()
+        self.assertRecordValues(sale_order.order_line.sorted(lambda sol: sol.product_id.id), [
+            {'product_id': component.id, 'product_uom_qty': 0.0, 'qty_delivered': 1.0},
+            {'product_id': kit.id, 'product_uom_qty': 1.0, 'qty_delivered': 1.0},
+        ])
         invoice = sale_order.with_context(default_journal_id=self.company_data['default_journal_sale'].id)._create_invoices()
         invoice.action_post()
-        delivery = sale_order.picking_ids
-        # would fail due to attempted re-reconciliation prior to this commit
-        delivery.button_validate()
-        stock_output_amls = self.env['account.move.line'].search([('account_id', '=', self.company_data['default_account_stock_out'].id)], order='id asc')
-        self.assertRecordValues(stock_output_amls,
-            [
-                {'product_id': kit.id,       'reconciled': True,    'debit': 0.0,     'credit':  30.0},
-                {'product_id': compo02.id,   'reconciled': True,    'debit': 0.0,     'credit':  20.0},
-                {'product_id': compo01.id,   'reconciled': True,    'debit': 10.0,    'credit':  0.0},
-                {'product_id': compo02.id,   'reconciled': True,    'debit': 20.0,    'credit':  0.0},
-                {'product_id': compo02.id,   'reconciled': True,    'debit': 20.0,    'credit':  0.0},
-            ]
+        cogs_amls = invoice.line_ids.filtered(lambda aml: aml.display_type == 'cogs').sorted(lambda l: (l.balance, l.product_id.id))
+        self.assertRecordValues(cogs_amls, [
+            {'account_id': self.company_data['default_account_stock_valuation'].id, 'product_id': component.id, 'debit': 0,    'credit': 10},
+            {'account_id': self.company_data['default_account_stock_valuation'].id, 'product_id': kit.id,       'debit': 0,    'credit': 10},
+            {'account_id': self.company_data['default_account_expense'].id,         'product_id': component.id, 'debit': 10,   'credit': 0},
+            {'account_id': self.company_data['default_account_expense'].id,         'product_id': kit.id,       'debit': 10,   'credit': 0},
+        ])
+
+    def test_kit_comp_fifo_deliver_and_invoice_in_two_waves(self):
+        """
+        Check that if a kit with fifo comp is partially delivered and invoiced
+        and then the rest is delivered and invoiced the cogs are correct
+        """
+        self.stock_account_product_categ.property_cost_method = 'fifo'
+
+        kit = self.kit
+        component = self.compo01
+        component.standard_price = 0
+        kit.property_account_expense_id = self.company_data['default_account_expense']
+        (component + kit).invoice_policy = 'delivery'
+
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'product_qty': 1.0,
+            'type': 'phantom',
+            'bom_line_ids': [(0, 0, {'product_id': component.id, 'product_qty': 1.0})]
+        })
+
+        # Receive 2 components: one @10, one @20
+        in_moves = self.env['stock.move'].create([{
+            'product_id': component.id,
+            'location_id': self.env.ref('stock.stock_location_suppliers').id,
+            'location_dest_id': self.warehouse.lot_stock_id.id,
+            'product_uom': component.uom_id.id,
+            'product_uom_qty': 1,
+            'price_unit': p,
+        } for p in [10, 20]])
+        in_moves._action_confirm()
+        in_moves.write({'quantity': 1, 'picked': True})
+        in_moves._action_done()
+        in_moves[0].value = 10
+        in_moves[1].value = 20
+
+        # Sell 2 kits
+        so = self._so_deliver(
+            product=kit,
+            quantity=2.0,
+            price=100,
+            partner=self.partner_a,
+            picking=False,
         )
+
+        # Deliver first and invoice (cogs should be 10)
+        picking = so.picking_ids
+        picking.move_ids.write({'quantity': 1, 'picked': True})
+        action = picking.button_validate()
+        if isinstance(action, dict):
+            Form.from_action(self.env, action).save().process()
+        backorder = picking.backorder_ids
+
+        invoice = so._create_invoices()
+        invoice.action_post()
+        invoice_1_cogs_amls = invoice.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('balance')
+        self.assertRecordValues(invoice_1_cogs_amls, [
+            {'account_id': self.company_data['default_account_stock_valuation'].id,   'debit': 0,     'credit': 10},
+            {'account_id': self.company_data['default_account_expense'].id,           'debit': 10,    'credit': 0},
+        ])
+
+        # Deliver second and invoice (cogs should be 20)
+        backorder.move_ids.write({'quantity': 1, 'picked': True})
+        action = backorder.button_validate()
+        if isinstance(action, dict):
+            Form.from_action(self.env, action).save().process()
+        invoice_2 = so._create_invoices()
+        invoice_2.action_post()
+        invoice_2_cogs_amls = invoice_2.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('balance')
+        self.assertRecordValues(invoice_2_cogs_amls, [
+            {'account_id': self.company_data['default_account_stock_valuation'].id,   'debit': 0,     'credit': 20},
+            {'account_id': self.company_data['default_account_expense'].id,           'debit': 20,    'credit': 0},
+        ])
+
+    def test_cogs_kit_multi_steps_first_step_validated(self):
+        """ Check that cogs are correct for a kit with multiple components product when we are in multi steps delivery
+        and only the first picking is validated
+        """
+        warehouse = self.warehouse
+        warehouse.delivery_steps = 'pick_ship'
+        self.stock_account_product_categ.property_cost_method = 'standard'
+
+        compo01 = self.compo01
+        compo02 = self.compo02
+        kit = self.kit
+
+        self.env['stock.quant']._update_available_quantity(compo01, warehouse.lot_stock_id, 1)
+        self.env['stock.quant']._update_available_quantity(compo02, warehouse.lot_stock_id, 1)
+
+        self.env['mrp.bom'].create({
+            'product_id': kit.id,
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'product_uom_id': kit.uom_id.id,
+            'product_qty': 1.0,
+            'type': 'phantom',
+            'bom_line_ids': [
+                (0, 0, {'product_id': compo01.id, 'product_qty': 1.0}),
+                (0, 0, {'product_id': compo02.id, 'product_qty': 1.0}),
+            ],
+        })
+
+        so = self._so_deliver(
+            product=kit,
+            price=100,
+            partner=self.partner_a,
+            picking=True,
+        )
+
+        invoice = so._create_invoices()
+        invoice.action_post()
+        invoice_cogs_amls = invoice.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('balance')
+        self.assertRecordValues(invoice_cogs_amls, [
+            {'account_id': self.company_data['default_account_stock_valuation'].id,   'debit': 0,     'credit': 30},
+            {'account_id': self.company_data['default_account_expense'].id,           'debit': 30,    'credit': 0},
+        ])
+
+    def test_kit_fifo_component_cost_after_return_for_exchange(self):
+        """ Sell a kit made of 2 FIFO components without stock, deliver it, return one
+        component for exchange and deliver the exchange. The component cost and its
+        inventory value at date are based on the component unit cost.
+        """
+        component = self._create_product(name='Component', is_storable=True, standard_price=10)
+        kit = self._create_product(name='Kit', is_storable=True)
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id, 'product_qty': 2})],
+        })
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': kit.id})],
+        })
+        so.action_confirm()
+
+        delivery = so.picking_ids
+        with Form(delivery) as delivery_form:
+            with delivery_form.move_ids.edit(0) as move:
+                move.quantity = 2
+        delivery.button_validate()
+        return_wizard_form = Form(self.env['stock.return.picking'].with_context(active_id=delivery.id, active_model='stock.picking'))
+        with return_wizard_form.product_return_moves.edit(0) as return_line:
+            return_line.quantity = 1
+        return_picking = self.env['stock.picking'].browse(return_wizard_form.save().action_create_exchanges()['res_id'])
+        return_picking.button_validate()
+        exchange = so.picking_ids - delivery - return_picking
+        with Form(exchange) as exchange_form:
+            with exchange_form.move_ids.edit(0) as move:
+                move.quantity = 1
+        exchange.button_validate()
+
+        inventory_at_date = self.env['stock.quantity.history'].create({}).open_at_date()
+        self.assertRecordValues(component.with_context(inventory_at_date['context']), [
+            {'standard_price': 10, 'total_value': -20},
+        ])

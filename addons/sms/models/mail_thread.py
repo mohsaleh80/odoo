@@ -17,6 +17,7 @@ class MailThread(models.AbstractModel):
         'SMS Delivery error', compute='_compute_message_has_sms_error', search='_search_message_has_sms_error',
         help="If checked, some messages have a delivery error.")
 
+    @api.depends_context("uid")
     def _compute_message_has_sms_error(self):
         res = {}
         if self.ids:
@@ -162,7 +163,7 @@ class MailThread(models.AbstractModel):
           If not given, `msg_vals`'s `body` is used and converted from html to plaintext;
         :param sms_numbers: additional numbers to notify in addition to partners
           and classic recipients;
-        :param pid_to_number: force a number to notify for a given partner ID
+        :param sms_pid_to_number: force a number to notify for a given partner ID
           instead of taking its mobile / phone number;
         :param put_in_queue: use cron to send queued SMS instead of sending them
           directly;

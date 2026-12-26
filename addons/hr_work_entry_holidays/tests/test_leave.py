@@ -187,6 +187,7 @@ class TestWorkEntryLeave(TestWorkEntryHolidaysBase):
         flex_40h_calendar = self.env['resource.calendar'].create({
             'name': 'Flexible 40h/week',
             'hours_per_day': 8.0,
+            'hours_per_week': 40.0,
             'full_time_required_hours': 40.0,
             'flexible_hours': True,
             'tz': self.jules_emp.tz
@@ -208,3 +209,133 @@ class TestWorkEntryLeave(TestWorkEntryHolidaysBase):
         self.assertEqual(len(paid_leave_entry), 4, "Four work entries should be created for a flexible employee")
         self.assertEqual(sum(paid_leave_entry.mapped('duration')), 32, "The combined duration of the work entries for flexible employee should "
                                                                         "be number of days * hours per day")
+
+    def test_create_work_entry_for_duration_based_employee_leave(self):
+        entry_type_paid = self.env['hr.work.entry.type'].create([
+            {'name': 'Paid leave', 'code': 'PAID', 'is_leave': True},
+        ])
+
+        leave_type_paid = self.env['hr.leave.type'].create({
+            'name': 'Paid leave type',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+            'work_entry_type_id': entry_type_paid.id,
+        })
+        duration_based_calendar = self.jules_emp.resource_calendar_id
+
+        # 35 hrs working_schedule
+        duration_based_calendar.write({
+            'duration_based': True,
+        })
+
+        leave_outside_window = self.env['hr.leave'].create({
+            'name': 'Leave outside window',
+            'employee_id': self.jules_emp.id,
+            'holiday_status_id': leave_type_paid.id,
+            'request_date_from': datetime(2024, 9, 10),
+            'request_date_to': datetime(2024, 9, 10),
+            'request_hour_from': 18,
+            'request_hour_to': 20,
+        })
+        leave_outside_window.with_user(SUPERUSER_ID)._action_validate()
+
+        entries = self.jules_emp.generate_work_entries(date(2024, 9, 10), date(2024, 9, 10))
+        leave_entries = entries.filtered_domain([('work_entry_type_id', '=', entry_type_paid.id)])
+        attendance_entries = entries - leave_entries
+        self.assertEqual(leave_entries.duration, 2, "The leave work entry should reflect the real requested duration, even outside the synthetic window")
+        self.assertEqual(sum(attendance_entries.mapped('duration')), 5,
+                          "The attendance entry should be reduced by the leave's full duration (7 - 2), even though it doesn't overlap the synthetic window")
+
+        leave_type_half_day = self.env['hr.leave.type'].create({
+            'name': 'Half day type',
+            'requires_allocation': False,
+            'request_unit': 'half_day',
+            'work_entry_type_id': entry_type_paid.id,
+        })
+        # Monday (pm) -> Tuesday (pm): Monday is a half day, Tuesday is a full day
+        multi_day_half_leave = self.env['hr.leave'].create({
+            'name': 'Half day Monday + full day Tuesday',
+            'employee_id': self.jules_emp.id,
+            'holiday_status_id': leave_type_half_day.id,
+            'request_date_from': date(2024, 9, 16),
+            'request_date_to': date(2024, 9, 17),
+            'request_date_from_period': 'pm',
+            'request_date_to_period': 'pm',
+        })
+        multi_day_half_leave.with_user(SUPERUSER_ID)._action_validate()
+
+        entries = self.jules_emp.generate_work_entries(date(2024, 9, 16), date(2024, 9, 17))
+
+        monday_entries = entries.filtered_domain([('date', '=', date(2024, 9, 16))])
+        monday_leave = monday_entries.filtered_domain([('work_entry_type_id', '=', entry_type_paid.id)])
+        monday_attendance = monday_entries - monday_leave
+        self.assertEqual(sum(monday_leave.mapped('duration')), 3, "Monday (half day, pm start) should be the afternoon hours")
+        self.assertEqual(sum(monday_attendance.mapped('duration')), 4, "The morning of Monday should remain as attendance")
+
+        tuesday_entries = entries.filtered_domain([('date', '=', date(2024, 9, 17))])
+        tuesday_leave = tuesday_entries.filtered_domain([('work_entry_type_id', '=', entry_type_paid.id)])
+        tuesday_attendance = tuesday_entries - tuesday_leave
+        self.assertEqual(sum(tuesday_leave.mapped('duration')), 7, "Tuesday (full day) should be entirely leave")
+        self.assertFalse(tuesday_attendance, "No attendance should remain on the full-day leave")
+
+        # Two leaves of 3 and 4 hours on Wednesday, outside of the hours placed around noon
+        self.env['hr.leave'].create([{
+            'employee_id': self.jules_emp.id,
+            'holiday_status_id': leave_type_paid.id,
+            'request_date_from': date(2024, 9, 18),
+            'request_date_to': date(2024, 9, 18),
+            'request_hour_from': hour_from,
+            'request_hour_to': hour_to,
+        } for hour_from, hour_to in ((1, 4), (16, 20))]).with_user(SUPERUSER_ID)._action_validate()
+
+        entries = self.jules_emp.generate_work_entries(date(2024, 9, 18), date(2024, 9, 18))
+
+        wednesday_entries = entries.filtered_domain([('date', '=', date(2024, 9, 18))])
+        wednesday_leave = wednesday_entries.filtered_domain([('work_entry_type_id', '=', entry_type_paid.id)])
+        wednesday_attendance = wednesday_entries - wednesday_leave
+        self.assertEqual(sum(wednesday_leave.mapped('duration')), 7, "Wednesday leaves (3h + 4h) should take the 7 hours of the day")
+        self.assertFalse(wednesday_attendance, "No attendance should remain on Wednesday")
+
+    def test_leave_change_working_schedule(self):
+        self.jules_emp.tz = 'UTC'
+        self.calendar_40h.tz = 'UTC'
+        calendar_20h = self.env['resource.calendar'].create({
+            'name': '20h calendar',
+            'attendance_ids': [
+                (0, 0, {'name': 'Monday Morning', 'dayofweek': '0', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
+                (0, 0, {'name': 'Tuesday Morning', 'dayofweek': '1', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
+                (0, 0, {'name': 'Wednesday Morning', 'dayofweek': '2', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
+                (0, 0, {'name': 'Thursday Morning', 'dayofweek': '3', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
+                (0, 0, {'name': 'Friday Morning', 'dayofweek': '4', 'hour_from': 8, 'hour_to': 12, 'day_period': 'morning'}),
+            ],
+            'tz': 'UTC',
+        })
+        self.contract_cdi.resource_calendar_id = calendar_20h
+        self.contract_cdi.generate_work_entries(date(2019, 10, 1), date(2019, 10, 30))
+        leave = self.env['hr.leave'].create({
+            'name': 'Holiday!!',
+            'employee_id': self.jules_emp.id,
+            'holiday_status_id': self.leave_type.id,
+            'request_date_from': date(2019, 10, 10),
+            'request_date_to': date(2019, 10, 10),
+        })
+        leave.action_approve()
+        work_entries = self.env['hr.work.entry'].search([
+            ('employee_id', '=', self.jules_emp.id),
+            ('date', '=', date(2019, 10, 10)),
+        ])
+        self.assertEqual(len(work_entries), 1)
+        self.assertEqual(work_entries.leave_id, leave)
+        self.assertEqual(work_entries.work_entry_type_id, self.leave_type.work_entry_type_id)
+        self.assertEqual(work_entries.duration, 4.0)
+        self.assertEqual(work_entries.date, date(2019, 10, 10))
+        self.contract_cdi.resource_calendar_id = self.calendar_40h
+        work_entries = self.env['hr.work.entry'].search([
+            ('employee_id', '=', self.jules_emp.id),
+            ('date', '=', date(2019, 10, 10)),
+        ])
+        self.assertEqual(len(work_entries), 1)
+        self.assertEqual(work_entries.leave_id, leave)
+        self.assertEqual(work_entries.work_entry_type_id, self.leave_type.work_entry_type_id)
+        self.assertEqual(work_entries.duration, 8.0)
+        self.assertEqual(work_entries.date, date(2019, 10, 10))

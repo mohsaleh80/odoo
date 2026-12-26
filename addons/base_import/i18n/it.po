@@ -5,14 +5,15 @@
 # Translators:
 # Martin Trigaux, 2022
 # Sergio Zanchetta <primes2h@gmail.com>, 2022
-# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
+# "Marianna Ciofani (cima)" <cima@odoo.com>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-28 18:35+0000\n"
-"PO-Revision-Date: 2025-09-14 21:17+0000\n"
-"Last-Translator: \"Dylan Kiss (dyki)\" <dyki@odoo.com>\n"
+"POT-Creation-Date: 2026-10-24 17:37+0000\n"
+"PO-Revision-Date: 2026-08-02 14:03+0000\n"
+"Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-19/"
 "base_import/it/>\n"
 "Language: it\n"
@@ -21,7 +22,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 5.12.2\n"
+"X-Generator: Weblate 2026.6.1\n"
 
 #. module: base_import
 #. odoo-javascript
@@ -478,15 +479,6 @@ msgstr ""
 "porterà a un'importazione più lenta."
 
 #. module: base_import
-#. odoo-python
-#: code:addons/base_import/models/base_import.py:0
-msgid ""
-"Image size excessive, imported images must be smaller than 42 million pixel"
-msgstr ""
-"Dimensione dell'immagine eccessiva, le immagini importate devono essere più "
-"piccole di 42 milioni di pixel"
-
-#. module: base_import
 #. odoo-javascript
 #: code:addons/base_import/static/src/import_action/import_action.xml:0
 msgid "Import"
@@ -827,6 +819,9 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was automatically detected."
 msgstr ""
+"Si è verificato un problema durante la decodifica del file utilizzanto la "
+"codifica “%s”.\n"
+"La codifica è stata rilevata automaticamente."
 
 #. module: base_import
 #. odoo-python
@@ -835,6 +830,9 @@ msgid ""
 "There was an issue decoding the file using encoding “%s”.\n"
 "This encoding was manually selected."
 msgstr ""
+"Si è verificato un errore durante la decodifica del file utilizzando la "
+"codifica “%s”.\n"
+"La codifica è stata selezionata manualmente."
 
 #. module: base_import
 #. odoo-javascript
@@ -1027,6 +1025,13 @@ msgstr "secondi"
 #: code:addons/base_import/models/base_import.py:0
 msgid "unknown error code %s"
 msgstr "codice errore sconosciuto %s"
+
+#~ msgid ""
+#~ "Image size excessive, imported images must be smaller than 42 million "
+#~ "pixel"
+#~ msgstr ""
+#~ "Dimensione dell'immagine eccessiva, le immagini importate devono essere "
+#~ "più piccole di 42 milioni di pixel"
 
 #~ msgid "Column %s contains incorrect values (value: %s)"
 #~ msgstr "La colonna %s contiene valori errati (valore: %s)"

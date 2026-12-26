@@ -11,11 +11,12 @@ import { isMacOS } from "@web/core/browser/feature_detection";
 // -----------------------------------------------------------------------------
 
 /**
- * @typedef {Object} OdooEnv
- * @property {import("services").Services} services
- * @property {EventBus} bus
- * @property {string} debug
- * @property {boolean} [isSmall]
+ * @typedef {{
+ *  bus: EventBus;
+ *  debug: string;
+ *  services: import("services").Services;
+ *  readonly isSmall: boolean;
+ * }} OdooEnv
  */
 
 // -----------------------------------------------------------------------------
@@ -189,6 +190,10 @@ export const customDirectives = {
         )}')`;
         node.setAttribute(`t-on-click${mods}`, handlerFunction);
         node.setAttribute(`t-on-auxclick${mods}`, handlerFunction);
+        node.setAttribute(
+            "t-on-mousedown",
+            "(ev) => ev.button === 1 && !ev.target.closest('input,textarea') && (ev.preventDefault(), ev.target.ownerDocument.activeElement?.blur())"
+        );
     },
 };
 

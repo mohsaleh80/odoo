@@ -92,7 +92,7 @@ class TestActivityMixin(TestActivityCommon):
             self.test_record.activity_feedback(
                 ['test_mail.mail_act_test_todo'],
                 user_id=self.user_admin.id,
-                feedback='Test feedback',
+                feedback='Test feedback 1',
             )
             self.assertEqual(self.test_record.activity_ids, act2 | act3)
             self.assertFalse(act1.active)
@@ -108,21 +108,22 @@ class TestActivityMixin(TestActivityCommon):
             # Perform todo activities for remaining people
             self.test_record.activity_feedback(
                 ['test_mail.mail_act_test_todo'],
-                feedback='Test feedback')
+                feedback='Test feedback 2')
             self.assertFalse(act3.active)
 
             # Setting activities as done should delete them and post messages
             self.assertEqual(self.test_record.activity_ids, act2)
             self.assertEqual(len(self.test_record.message_ids), 3)
-            act_messages = self.test_record.message_ids[:2]
-            self.assertEqual(act_messages.subtype_id, self.env.ref('mail.mt_activities'))
+            self.assertEqual(len(self.test_record.message_ids), 3)
+            feedback2, feedback1, _create_log = self.test_record.message_ids
+            self.assertEqual((feedback2 + feedback1).subtype_id, self.env.ref('mail.mt_activities'))
 
             # Unlink meeting activities
             self.test_record.activity_unlink(['test_mail.mail_act_test_meeting'])
 
             # Canceling activities should simply remove them
             self.assertEqual(self.test_record.activity_ids, self.env['mail.activity'])
-            self.assertEqual(len(self.test_record.message_ids), 3)
+            self.assertEqual(len(self.test_record.message_ids), 3, 'Should not produce additional message')
             self.assertFalse(self.test_record.activity_state)
             self.assertFalse(act2.exists())
 
@@ -582,6 +583,60 @@ class TestActivityMixin(TestActivityCommon):
             self.assertFalse(record, "Should not find record if the only late activity is done")
 
     @users('employee')
+    def test_record_rename(self):
+        records = (self.test_record + self.test_record_2).with_user(self.env.user)
+        activities = records.activity_schedule(user_id=self.env.uid)
+        activities += records.activity_schedule(active=False, user_id=self.env.uid)
+        self.assertEqual(activities.mapped('res_name'), ['Test', 'Test_2', 'Test', 'Test_2'])
+
+        self.env.flush_all()
+        # record write + activity search + activity write (+ autosubscribe) with only test_mail installed
+        with self.assertQueryCount(employee=5):
+            records.write({'name': 'Renamed'})
+            self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(activities.mapped('res_name'), ['Renamed'] * 4)
+        self.assertEqual(self.env['mail.activity'].with_context(active_test=False).search([
+            ('id', 'in', activities.ids), ('res_name', '=', 'Renamed'),
+        ]), activities)
+
+    @users('employee')
+    def test_record_rename_computed_name(self):
+        """ Check activities follow renames of their record when its name is
+        computed from other fields of the record, directly, transitively or
+        through an inverse method. """
+        container = self.env['mail.test.container'].sudo().create({'name': 'Container'})
+        record = self.env['mail.test.activity.computed.name'].create({'code': 'A'})
+        activities = record.activity_schedule(user_id=self.env.uid)
+        # archived activities still need to be updated
+        activities += record.activity_schedule(active=False, user_id=self.env.uid)
+        self.assertEqual(activities.mapped('res_name'), ['No Container / MACN-REF-A'] * 2)
+
+        # code -> reference -> name
+        record.code = 'B'
+        self.assertEqual(activities.mapped('res_name'), ['No Container / MACN-REF-B'] * 2)
+
+        # code_short -> write on code via inverse: code -> reference -> name
+        record.code_short = 'C'
+        self.assertEqual(activities.mapped('res_name'), ['No Container / MACN-REF-code_C'] * 2)
+
+        # container -> name
+        record.container_id = container
+        self.assertEqual(activities.mapped('res_name'), ['Container / MACN-REF-code_C'] * 2)
+
+        # Updating the container is not easily detected from the mixin -> activities keep their name
+        container.name = 'Renamed Container'
+        self.assertEqual(record.name, 'Renamed Container / MACN-REF-code_C')
+        self.assertEqual(activities.mapped('res_name'), ['Container / MACN-REF-code_C'] * 2)
+
+        self.env.flush_all()
+        with patch.object(MailActivity, '_compute_res_name') as mock_compute, \
+             self.assertQueryCount(employee=1):  # should be a simple single-row update = 1 query
+            record.move_date = date(2024, 1, 1)
+            self.env.flush_all()
+        mock_compute.assert_not_called()
+
+    @users('employee')
     def test_record_unlink(self):
         test_record = self.test_record.with_user(self.env.user)
         act1 = test_record.activity_schedule(summary='Active', user_id=self.env.uid)
@@ -600,10 +655,17 @@ class TestActivityMixin(TestActivityCommon):
         with patch.object(MailActivity, 'unlink', lambda self: None):
             test_record.unlink()
         self.assertTrue(act.exists())
-        self.assertFalse(act.sudo().active)
+        self.assertFalse(act.active)
         self.assertFalse(test_record.exists())
-        self.assertFalse(self.env['mail.activity'].with_user(self.user_admin).with_context(active_test=False).search(
-            [('active', '=', False)]))
+
+        self.env.invalidate_all()
+        self.assertEqual(
+            self.env['mail.activity'].with_user(self.user_admin).with_context(active_test=False).search(
+                [('active', '=', False)]), act,
+            'Should consider unassigned activity on removed record = access without crash'
+        )
+        self.env.invalidate_all()
+        _dummy = act.with_user(self.user_admin).read(['summary'])
 
 
 @tests.tagged('mail_activity', 'mail_activity_mixin')

@@ -1,4 +1,4 @@
-import { Component } from "@odoo/owl";
+import { Component, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ModelFieldSelector } from "@web/core/model_field_selector/model_field_selector";
 import { registry } from "@web/core/registry";
@@ -15,7 +15,12 @@ export class FieldSelectorField extends Component {
         onlySearchable: { type: Boolean, optional: true },
         allowProperties: { type: Boolean, optional: true },
         followRelations: { type: Boolean, optional: true },
+        required: { type: Boolean, optional: true },
     };
+
+    setup() {
+        this.state = useState({ selectorKey: 0 });
+    }
 
     filter(fieldDef) {
         if (fieldDef.type === "separator") {
@@ -28,7 +33,13 @@ export class FieldSelectorField extends Component {
         return !this.props.onlySearchable || fieldDef.searchable;
     }
 
-    async update(value) {
+    async update(value, fieldInfo) {
+        if (value && !fieldInfo?.fieldDef) {
+            // if the path doesn't match any field discard it
+            // and remount the selector with the current value
+            this.state.selectorKey++;
+            return;
+        }
         await this.props.record.update({ [this.props.name]: value });
     }
 
@@ -82,6 +93,7 @@ export const fieldSelectorField = {
             allowProperties: options.allow_properties ?? true,
             followRelations: options.follow_relations ?? true,
             onlySearchable: exprToBoolean(options.only_searchable),
+            required: dynamicInfo.required,
             resModel: options.model,
         };
     },

@@ -63,7 +63,10 @@ registry.category("web_tour.tours").add("snippets_all_drag_and_drop", {
                         snippet.group ? "group" : "snippet"
                     } [${n}/${snippetsNames.length}]`,
                     trigger: draggableElSelector,
-                    run: "drag_and_drop :iframe #wrapwrap .oe_drop_zone",
+                    run(helpers) {
+                        helpers.delay = 0;
+                        return helpers.drag_and_drop(":iframe #wrapwrap .oe_drop_zone");
+                    },
                 },
                 {
                     content: "Wait for the drag and drop to be over", // TODO find a better way
@@ -103,19 +106,10 @@ registry.category("web_tour.tours").add("snippets_all_drag_and_drop", {
                     run: "click",
                 });
             } else if (isModal) {
-                snippetSteps.splice(
-                    5,
-                    2,
-                    {
-                        content: `Make sure ${snippet.name} is shown`,
-                        trigger: ":iframe body.modal-open",
-                    },
-                    {
-                        content: `Hide the ${snippet.name} popup`,
-                        trigger: `:iframe [data-snippet='${snippet.name}'] .s_popup_close`,
-                        run: "click",
-                    }
-                );
+                snippetSteps.splice(5, 0, {
+                    content: `Make sure ${snippet.name} is shown`,
+                    trigger: ":iframe body.modal-open",
+                });
             } else if (isDropInOnlySnippet) {
                 // The 'drop in only' snippets have their 'data-snippet' attribute
                 // removed once they are dropped, so we need to use a different

@@ -15,9 +15,10 @@ import {
     getKwArgs,
 } from "@web/../tests/web_test_helpers";
 
-import { mockTouch, runAllTimers } from "@odoo/hoot-mock";
+import { animationFrame, mockTouch, runAllTimers } from "@odoo/hoot-mock";
 import { browser } from "@web/core/browser/browser";
-import { router } from "@web/core/browser/router";
+import { router, routerBus } from "@web/core/browser/router";
+import { rpcBus } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
 import { WebClient } from "@web/webclient/webclient";
 
@@ -194,7 +195,7 @@ defineModels([
     IrActionsAct_Window,
 ]);
 
-defineActions([
+const actions = [
     {
         id: 1,
         xml_id: "action_1",
@@ -263,7 +264,9 @@ defineActions([
         parent_action_id: 4,
         action_id: 4,
     },
-]);
+];
+
+defineActions(actions);
 
 beforeEach(() => {
     user.updateUserSettings("id", 1); // workaround to populate the user settings
@@ -677,6 +680,47 @@ test("custom embedded action loaded first", async () => {
     });
 });
 
+test("button returning an action for another record uses that record's embedded settings", async () => {
+    user.updateUserSettings("embedded_actions_config_ids", {
+        "1+6": {
+            embedded_actions_visibility: [102],
+            embedded_visibility: false,
+            embedded_actions_order: [102, false],
+        },
+        "1+1": {
+            embedded_actions_visibility: [103],
+            embedded_visibility: false,
+            embedded_actions_order: [103, false],
+        },
+    });
+    onRpc("pony", "object", () => ({
+        ...actions[0],
+        type: "ir.actions.act_window",
+        embedded_action_ids: actions.filter((action) => action.parent_action_id === 1),
+        context: { active_id: 1 },
+    }));
+    onRpc("partner", "do_python_method", ({ args, kwargs }) => {
+        expect.step(
+            `do_python_method ${args[0]} ${kwargs.context.active_id} ${kwargs.context.active_model}`
+        );
+        return {
+            id: 4,
+            name: "Favorite Ponies from python action",
+            res_model: "pony",
+            type: "ir.actions.act_window",
+            views: [[false, "kanban"]],
+        };
+    });
+    await mountWithCleanup(WebClient);
+    await getService("action").doActionButton({
+        name: "object",
+        type: "object",
+        resModel: "pony",
+        resId: 6,
+    });
+    expect.verifySteps(["do_python_method 1 1 partner"]);
+});
+
 test("test get_embedded_actions_settings rpc args", async () => {
     onRpc("res.users.settings", "get_embedded_actions_settings", ({ args, kwargs }) => {
         expect(args.length).toBe(1, {
@@ -697,4 +741,51 @@ test("test get_embedded_actions_settings rpc args", async () => {
     });
     await contains(".o_control_panel_navigation > button > i.fa-sliders").click();
     expect.verifySteps(["get_embedded_actions_settings"]);
+});
+
+test("an action containing embedded actions should reload if the page is refreshed", async () => {
+    onRpc("create", ({ args }) => {
+        const values = args[0][0];
+        expect(values.name).toBe("Custom Partners Action 1");
+        expect(values.action_id).toBe(1);
+        // Add the created embedded action to the actions list so that the mock server knows it when reloading (/web/action/load)
+        defineActions([
+            ...actions,
+            {
+                id: 4,
+                name: "Custom Partners Action 1",
+                parent_res_model: values.parent_res_model,
+                type: "ir.embedded.actions",
+                parent_action_id: 1,
+                action_id: values.action_id,
+            },
+        ]);
+        return [4, values.name]; // Fake new embedded action id
+    });
+    onRpc(
+        "create_filter",
+        () => [5] // Fake new filter id
+    );
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+    // First, we create a new (custom) embedded action based on the current one
+    await contains(".o_control_panel_navigation > button > i.fa-sliders").click();
+    await waitFor(".o_popover.dropdown-menu");
+    await contains(".o_save_current_view ").click();
+    await contains(".o_save_favorite ").click();
+    expect(".o_embedded_actions > button").toHaveCount(3, {
+        message: "Should have 2 embedded actions in the embedded + the dropdown button",
+    });
+
+    // Emulate a hard refresh of the page
+    rpcBus.trigger("CLEAR-CACHES", "/web/action/load");
+    routerBus.trigger("ROUTE_CHANGE");
+    await animationFrame();
+
+    // Check that the created embedded action is still there, as the reload should be done
+    expect(".o_embedded_actions > button").toHaveCount(3, {
+        message:
+            "After refresh, we should still have 2 embedded actions in the embedded + the dropdown button",
+    });
 });

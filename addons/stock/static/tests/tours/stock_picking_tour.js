@@ -139,7 +139,10 @@ registry.category("web_tour.tours").add('test_generate_serial_2', {  steps: () =
     },
     {
         trigger: ".modal div[name=next_serial_count] input",
-        run: "edit 7.5",
+        run() {
+            //input type number not supported by tour helpers.
+            this.anchor.value = "7.5";
+        }
     },
     {
         trigger: ".modal div[name=total_received] input",
@@ -237,6 +240,11 @@ registry.category("web_tour.tours").add('test_generate_serial_2', {  steps: () =
 ]});
 
 registry.category('web_tour.tours').add('test_inventory_adjustment_apply_all', {  steps: () => [
+    {
+        content: "Confirm the server action opened from the URL",
+        trigger: ".modal .btn-primary:contains(Confirm)",
+        run: "click",
+    },
     {
         trigger: '.o_list_button_add',
         run: "click",

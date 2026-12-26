@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import collections
+import collections.abc
 import itertools
 import logging
 from datetime import datetime, date
@@ -184,8 +185,9 @@ class Form:
         for node in tree.xpath(f'.//field[count(ancestor::field) = {flevel}]'):
             field_name = node.get('name')
 
-            # add field_info into fields
-            field_info = field_infos.get(field_name) or {'type': None}
+            # add field_info into fields; copy it as it is altered below, and
+            # the same model may appear in other (sub)views at another level
+            field_info = dict(field_infos.get(field_name) or {'type': None})
             fields[field_name] = field_info
             fields_spec[field_name] = field_spec = {}
 
@@ -579,8 +581,15 @@ class Form:
         self._env.flush_all()
         self._env.clear()  # discard cache and pending recomputations
 
-        if result.get('warning'):
-            _logger.getChild('onchange').warning("%(title)s %(message)s", result['warning'])
+        if w := result.get('warning'):
+            if isinstance(w, collections.abc.Mapping) and w.keys() >= {'title', 'message'}:
+                _logger.getChild('onchange').warning("%(title)s %(message)s", w)
+            else:
+                _logger.getChild('onchange').error(
+                    "received invalid warning %r from onchange on %r (should be a dict with keys `title` and `message`)",
+                    w,
+                    field_names,
+                )
 
         if not field_name:
             # fill in whatever fields are still missing with falsy values

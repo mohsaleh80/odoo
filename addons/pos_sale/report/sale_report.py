@@ -38,11 +38,11 @@ class SaleReport(models.Model):
                 / MIN({self._case_value_or_one('pos.currency_rate')})
                 * {self._case_value_or_one('account_currency_table.rate')}
             AS price_unit,
-            SUM(l.price_subtotal_incl)
+            SUM(SIGN(l.qty) * SIGN(l.price_unit) * ABS(l.price_subtotal_incl))
                 / MIN({self._case_value_or_one('pos.currency_rate')})
                 * {self._case_value_or_one('account_currency_table.rate')}
             AS price_total,
-            SUM(l.price_subtotal)
+            SUM(SIGN(l.qty) * SIGN(l.price_unit) * ABS(l.price_subtotal))
                 / MIN({self._case_value_or_one('pos.currency_rate')})
                 * {self._case_value_or_one('account_currency_table.rate')}
             AS price_subtotal,
@@ -57,7 +57,7 @@ class SaleReport(models.Model):
             count(*) AS nbr,
             pos.name AS name,
             pos.date_order AS date,
-            (CASE WHEN pos.state = 'done' THEN 'sale' ELSE pos.state END) AS state,
+            pos.state AS state,
             NULL as invoice_status,
             pos.partner_id AS partner_id,
             pos.user_id AS user_id,
@@ -129,7 +129,13 @@ class SaleReport(models.Model):
 
     def _where_pos(self):
         return """
-            l.sale_order_line_id IS NULL"""
+            l.sale_order_line_id IS NULL
+            AND NOT EXISTS (
+            SELECT 1
+            FROM pos_order_line refunded_line
+            WHERE refunded_line.id = l.refunded_orderline_id
+            AND refunded_line.sale_order_line_id IS NOT NULL)
+        """
 
     def _group_by_pos(self):
         return """
@@ -168,3 +174,11 @@ class SaleReport(models.Model):
             GROUP BY {self._group_by_pos()}
             )
         """
+
+    def _get_order_reference(self):
+        self.ensure_one()
+        if self.id < 0:
+            line = self.env['pos.order.line'].browse(-self.id)
+            line.fetch(['order_id'])
+            return line.order_id
+        return super()._get_order_reference()

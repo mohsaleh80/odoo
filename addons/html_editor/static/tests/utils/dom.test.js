@@ -2,8 +2,10 @@ import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import {
     cleanTextNode,
+    cleanTrailingBR,
     fillEmpty,
     removeInvisibleWhitespace,
+    makeContentsInline,
     splitTextNode,
     wrapInlinesInBlocks,
 } from "@html_editor/utils/dom";
@@ -206,6 +208,86 @@ describe("cleanTextNode", () => {
         cleanTextNode(el.querySelector("p").firstChild, "\uFEFF", cursors);
         cursors.restore();
         expect(getContent(el)).toBe("<p>te[]xt</p>");
+    });
+});
+
+describe("makeContentsInline", () => {
+    test("should unwrap P", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<p>text</p>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("text");
+    });
+    test("should unwrap DIV", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<div>text</div>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("text");
+    });
+    test("should unwrap P in DIV", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<div><p>text</p></div>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("text");
+    });
+    test("should not unwrap inline", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<strong>text</strong>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("<strong>text</strong>");
+    });
+    test("should unwrap multiple Ps and insert BR between", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<p>text1</p><p>text2</p>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("text1<br>text2");
+    });
+    test("should unwrap multiple Ps in multiple DIVs and insert BR between", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML =
+            "<div><p>text1</p><p>text2</p><div><div><p>text3</p><p>text4</p><div>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("text1<br>text2<br>text3<br>text4");
+    });
+    test("should preserve inline elements when unwrapping P", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<p><strong>text1</strong><u>text2</u></p>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("<strong>text1</strong><u>text2</u>");
+    });
+    test("should preserve inline elements when unwrapping P in DIV", async () => {
+        const container = document.createElement("fake-container");
+        container.innerHTML = "<div><p><strong>text1</strong><u>text2</u></p><div>";
+        makeContentsInline(container);
+        expect(container.innerHTML).toBe("<strong>text1</strong><u>text2</u>");
+    });
+});
+
+describe("cleanTrailingBR", () => {
+    test("should remove the trailing BR of a block", async () => {
+        const { el } = await setupEditor("<p>abc<br></p>");
+        cleanTrailingBR(el.querySelector("p"));
+        expect(el.innerHTML).toBe("<p>abc</p>");
+    });
+    test("should keep the BR of an empty block", async () => {
+        const { el } = await setupEditor("<p><br></p>");
+        cleanTrailingBR(el.querySelector("p"));
+        expect(el.innerHTML).toBe("<p><br></p>");
+    });
+    test("should keep the second BR of a double trailing BR", async () => {
+        const { el } = await setupEditor("<p>abc<br><br></p>");
+        cleanTrailingBR(el.querySelector("p"));
+        expect(el.innerHTML).toBe("<p>abc<br><br></p>");
+    });
+    test("should keep the BR at the end of an inline followed by text", async () => {
+        const { el } = await setupEditor("<p><strong>abc<br></strong>def<br></p>");
+        cleanTrailingBR(el.querySelector("strong"));
+        expect(el.innerHTML).toBe("<p><strong>abc<br></strong>def<br></p>");
+    });
+    test("should remove the BR at the end of an inline ending its block", async () => {
+        const { el } = await setupEditor("<p><strong>abc<br></strong></p>");
+        cleanTrailingBR(el.querySelector("strong"));
+        expect(el.innerHTML).toBe("<p><strong>abc</strong></p>");
     });
 });
 
@@ -439,5 +521,14 @@ describe("removeInvisibleWhitespace", () => {
             },
             contentAfter: `<p><u>abc</u> def<span><b> ghi</b> jkl</span> mno<i> pqr</i></p>`,
         });
+    });
+});
+
+describe("crash fixes", () => {
+    test("inserting a br should not crash", async () => {
+        const { el, editor } = await setupEditor("<p>a[]</p>");
+        const br = document.createElement("br");
+        editor.shared.dom.insert(br);
+        expect(getContent(el)).toBe("<p>a[]</p>");
     });
 });

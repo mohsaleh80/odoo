@@ -806,12 +806,7 @@ describe("Related Model", () => {
             expect(lines[0]).toBe(line1);
 
             // Nothing changes, the same lazy result is returned
-            let sameLines = att1.backLink("<-pos.order.line.attribute_value_ids");
-            expect(sameLines).toBe(lines);
-
-            // Somthing not related is added to the store, the same lazy result
-            models["product.template.attribute.value"].create({});
-            sameLines = att1.backLink("<-pos.order.line.attribute_value_ids");
+            const sameLines = att1.backLink("<-pos.order.line.attribute_value_ids");
             expect(sameLines).toBe(lines);
 
             // Remove attributes
@@ -892,6 +887,26 @@ describe("Related Model", () => {
         p2.delete();
         records = models["product.template"].getBy("pos_categ_ids", 12);
         expect(records.length).toBe(0);
+    });
+
+    test("Store: single value index when values are swapped", async () => {
+        await makeMockServer();
+        const models = getRelatedModelsInstance(false);
+        models.loadConnectedData({
+            "product.product": [
+                { id: 191, barcode: "5901234123457" },
+                { id: 192, barcode: "4006381333931" },
+            ],
+        });
+        models.loadConnectedData({
+            "product.product": [
+                { id: 191, barcode: "4006381333931" },
+                { id: 192, barcode: "5901234123457" },
+            ],
+        });
+        const products = models["product.product"];
+        expect(products.getBy("barcode", "4006381333931")).toBe(products.get(191));
+        expect(products.getBy("barcode", "5901234123457")).toBe(products.get(192));
     });
 
     test("Store: multi value index update", async () => {

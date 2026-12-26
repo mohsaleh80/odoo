@@ -4,7 +4,7 @@ import { computeComboItems } from "@point_of_sale/app/models/utils/compute_combo
 
 export function computeTotalComboPrice(selfOrder, productTemplate, comboValues, qty) {
     if (!comboValues || !comboValues.length) {
-        return selfOrder.getProductDisplayPrice(productTemplate);
+        return selfOrder.getProductDisplayPrice(productTemplate) * qty;
     }
 
     const baseLineValues = getOrderLineValues(
@@ -34,6 +34,50 @@ export function computeTotalComboPrice(selfOrder, productTemplate, comboValues, 
     return selfOrder.isTaxesIncludedInPrice() ? taxDetails.total_amount : taxDetails.base_amount;
 }
 
+export function getProductVariantByAttributes(models, productTemplate, selectedAttributes) {
+    return productTemplate.getVariantForCombination(getAttributeValues(selectedAttributes, models));
+}
+
+export function getBestMatchingVariant(models, productTemplate, selectedAttributes) {
+    const productVariant = getProductVariantByAttributes(
+        models,
+        productTemplate,
+        selectedAttributes
+    );
+    if (productVariant) {
+        return productVariant;
+    }
+    const hasSingleCombination = productTemplate.attribute_line_ids.every(
+        (line) =>
+            line.attribute_id.create_variant === "no_variant" ||
+            line.product_template_value_ids.length === 1
+    );
+    return hasSingleCombination && productTemplate.product_variant_ids[0];
+}
+
+export function getAttributeValues(selectedValues, models) {
+    return Object.entries(selectedValues).reduce((acc, [, options]) => {
+        const optionEntries = Object.entries(
+            typeof options === "object" ? options : { [options]: true }
+        ).filter(([, isSelected]) => isSelected); // Only true values
+
+        optionEntries.forEach(([optionId]) => {
+            const attrVal = models["product.template.attribute.value"].get(Number(optionId));
+            acc.push(attrVal);
+        });
+        return acc;
+    }, []);
+}
+
+export function getAttributeValuesExtraPrice(attributeValues) {
+    return attributeValues.reduce((total, attrVal) => {
+        if (attrVal.attribute_id.create_variant !== "always") {
+            total += attrVal.price_extra;
+        }
+        return total;
+    }, 0);
+}
+
 export function getOrderLineValues(
     selfOrder,
     productTemplate,
@@ -43,14 +87,16 @@ export function getOrderLineValues(
     customValues = {},
     comboValues = {}
 ) {
-    const product = productTemplate.product_variant_ids[0];
-    const productPrice = selfOrder.getProductPriceInfo(productTemplate, product);
     const { models, currentOrder } = selfOrder;
+    const product =
+        getBestMatchingVariant(models, productTemplate, selectedValues) ||
+        productTemplate.product_variant_ids[0];
+    const productPrice = selfOrder.getProductPriceInfo(productTemplate, product);
 
     const values = {
         order_id: currentOrder,
         product_id: product,
-        tax_ids: [...productTemplate.taxes_id],
+        tax_ids: [...product.taxes_id],
         qty: qty,
         note: customer_note || "",
         price_unit: productPrice.pricelist_price,
@@ -59,41 +105,8 @@ export function getOrderLineValues(
     };
 
     if (Object.entries(selectedValues).length > 0) {
-        const productVariant = models["product.product"].find(
-            (prd) =>
-                prd.product_tmpl_id.id === productTemplate.id &&
-                prd.product_template_variant_value_ids.every((ptav) =>
-                    Object.values(selectedValues).some((value) => ptav.id == value)
-                )
-        );
-
-        if (productVariant) {
-            Object.assign(values, {
-                product_id: productVariant,
-                price_unit: productVariant.lst_price,
-                tax_ids: [...productVariant.taxes_id],
-            });
-        }
-
-        values.attribute_value_ids = Object.entries(selectedValues).reduce(
-            (acc, [attributeId, options]) => {
-                const optionEntries = Object.entries(
-                    typeof options === "object" ? options : { [options]: true }
-                ).filter(([, isSelected]) => isSelected); // Only true values
-
-                optionEntries.forEach(([optionId]) => {
-                    const attrVal = models["product.template.attribute.value"].get(
-                        Number(optionId)
-                    );
-                    if (attrVal.attribute_id.create_variant !== "always") {
-                        values.price_extra += attrVal.price_extra;
-                    }
-                    acc.push(attrVal);
-                });
-                return acc;
-            },
-            []
-        );
+        values.attribute_value_ids = getAttributeValues(selectedValues, models);
+        values.price_extra += getAttributeValuesExtraPrice(values.attribute_value_ids);
 
         if (Object.values(customValues).length > 0) {
             values.custom_attribute_value_ids = Object.values(customValues).map((c) => [

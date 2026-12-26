@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-13 15:31+0000\n"
-"PO-Revision-Date: 2025-11-13 15:31+0000\n"
+"POT-Creation-Date: 2026-12-18 18:20+0000\n"
+"PO-Revision-Date: 2026-12-18 18:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -23,11 +23,6 @@ msgid ""
 "                            .company_header {\n"
 "                                .name_container {\n"
 "                                    color:"
-msgstr ""
-
-#. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_wizard_preview
-msgid "/12345"
 msgstr ""
 
 #. module: l10n_din5008
@@ -133,6 +128,16 @@ msgstr ""
 
 #. module: l10n_din5008
 #: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
+msgid "Date"
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_wizard_preview
+msgid "Date:"
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
 msgid "Delivery Date"
 msgstr ""
 
@@ -143,6 +148,7 @@ msgstr ""
 
 #. module: l10n_din5008
 #: model:ir.model.fields,field_description:l10n_din5008.field_base_document_layout__display_name
+#: model:ir.model.fields,field_description:l10n_din5008.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:l10n_din5008.field_res_company__display_name
 #: model:ir.model.fields,field_description:l10n_din5008.field_res_config_settings__display_name
 msgid "Display Name"
@@ -151,6 +157,11 @@ msgstr ""
 #. module: l10n_din5008
 #: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
 msgid "Draft Invoice"
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
+msgid "Due Date"
 msgstr ""
 
 #. module: l10n_din5008
@@ -174,11 +185,6 @@ msgid "Footer text displayed at the bottom of all reports."
 msgstr ""
 
 #. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.external_layout_din5008
-msgid "HRB Nr:"
-msgstr ""
-
-#. module: l10n_din5008
 #: model:ir.model.fields,help:l10n_din5008.field_base_document_layout__company_details
 msgid "Header text displayed at the top of all reports."
 msgstr ""
@@ -190,6 +196,7 @@ msgstr ""
 
 #. module: l10n_din5008
 #: model:ir.model.fields,field_description:l10n_din5008.field_base_document_layout__id
+#: model:ir.model.fields,field_description:l10n_din5008.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:l10n_din5008.field_res_company__id
 #: model:ir.model.fields,field_description:l10n_din5008.field_res_config_settings__id
 msgid "ID"
@@ -208,34 +215,14 @@ msgid ""
 msgstr ""
 
 #. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
+msgid "Incoterm"
+msgstr ""
+
+#. module: l10n_din5008
 #: model_terms:ir.ui.view,arch_db:l10n_din5008.external_layout_din5008
 #: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
 msgid "Invoice"
-msgstr ""
-
-#. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
-msgid "Invoice Date"
-msgstr ""
-
-#. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
-msgid "Invoice Date Due"
-msgstr ""
-
-#. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_wizard_preview
-msgid "Invoice Date:"
-msgstr ""
-
-#. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
-msgid "Invoice No."
-msgstr ""
-
-#. module: l10n_din5008
-#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_wizard_preview
-msgid "Invoice No.:"
 msgstr ""
 
 #. module: l10n_din5008
@@ -251,6 +238,16 @@ msgstr ""
 #. module: l10n_din5008
 #: model:ir.model.fields,field_description:l10n_din5008.field_base_document_layout__l10n_din5008_invoice_date
 msgid "L10N Din5008 Invoice Date"
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
+msgid "No."
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_wizard_preview
+msgid "No.:"
 msgstr ""
 
 #. module: l10n_din5008
@@ -274,6 +271,11 @@ msgid "Reference:"
 msgstr ""
 
 #. module: l10n_din5008
+#: model:ir.model,name:l10n_din5008.model_ir_actions_report
+msgid "Report Action"
+msgstr ""
+
+#. module: l10n_din5008
 #: model:ir.model.fields,field_description:l10n_din5008.field_base_document_layout__report_footer
 msgid "Report Footer"
 msgstr ""
@@ -281,6 +283,16 @@ msgstr ""
 #. module: l10n_din5008
 #: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_wizard_preview
 msgid "SO/2021/45678"
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
+msgid "Self Billing"
+msgstr ""
+
+#. module: l10n_din5008
+#: model_terms:ir.ui.view,arch_db:l10n_din5008.report_invoice_document
+msgid "Self Billing Credit Note"
 msgstr ""
 
 #. module: l10n_din5008

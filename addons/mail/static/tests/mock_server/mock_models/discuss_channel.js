@@ -37,11 +37,9 @@ export class DiscussChannel extends models.ServerModel {
         relation: "discuss.channel.member",
         compute: "_compute_channel_name_member_ids",
     });
-    channel_type = fields.Generic({ default: "channel" });
-    group_public_id = fields.Generic({
-        default: () => serverState.groupId,
-    });
-    uuid = fields.Generic({
+    channel_type = fields.Selection({ default: "channel" });
+    group_public_id = fields.Many2one({ default: () => serverState.groupId });
+    uuid = fields.Char({
         default: () => uniqueId("discuss.channel_uuid-"),
     });
     last_interest_dt = fields.Datetime({ string: "Last Interest" });
@@ -498,7 +496,7 @@ export class DiscussChannel extends models.ServerModel {
         const memberOfCurrentUser = this._find_or_create_member_for_self(channel.id);
         if (memberOfCurrentUser && memberOfCurrentUser.is_pinned !== pinned) {
             DiscussChannelMember.write([memberOfCurrentUser.id], {
-                unpin_dt: pinned ? false : serializeDateTime(today()),
+                unpin_dt: pinned ? false : serializeDateTime(DateTime.now()),
             });
         }
         const [partner] = ResPartner.read(this.env.user.partner_id);
@@ -579,11 +577,13 @@ export class DiscussChannel extends models.ServerModel {
 
     /**
      * @param {number[]} partners_to
+     * @param {string} [default_display_mode=undefined]
      * @param {string} name
      * */
-    _create_group(partners_to, name) {
-        const kwargs = getKwArgs(arguments, "partners_to", "name");
+    _create_group(partners_to, default_display_mode, name) {
+        const kwargs = getKwArgs(arguments, "partners_to", "default_display_mode", "name");
         partners_to = kwargs.partners_to || [];
+        default_display_mode = kwargs.default_display_mode;
         name = kwargs.name || "";
 
         /** @type {import("mock_models").DiscussChannel} */
@@ -597,6 +597,7 @@ export class DiscussChannel extends models.ServerModel {
             channel_member_ids: partners.map((partner) =>
                 Command.create({ partner_id: partner.id })
             ),
+            default_display_mode: default_display_mode,
             name,
         });
         this._broadcast(
@@ -632,6 +633,7 @@ export class DiscussChannel extends models.ServerModel {
                 channel_type: "channel",
                 group_public_id: self.group_public_id,
                 from_message_id: message?.id,
+                last_interest_dt: serializeDateTime(DateTime.now().minus({ seconds: 1 })),
                 name: message
                     ? convertBrToLineBreak(markup(message.body)).substring(0, 30)
                     : name || "New Thread",
@@ -640,6 +642,32 @@ export class DiscussChannel extends models.ServerModel {
         );
         const store = new mailDataHelpers.Store(subChannels);
         BusBus._sendone(partner, "mail.record/insert", store.get_result());
+        if (message) {
+            BusBus._sendone(
+                self,
+                "mail.record/insert",
+                new mailDataHelpers.Store(
+                    MailMessage.browse(message.id),
+                    makeKwArgs({
+                        extra_fields: {
+                            linkedSubChannel: mailDataHelpers.Store.one(
+                                subChannels,
+                                [
+                                    "last_interest_dt",
+                                    "name",
+                                    mailDataHelpers.Store.one(
+                                        "parent_channel_id",
+                                        [],
+                                        makeKwArgs({ as_thread: true })
+                                    ),
+                                ],
+                                makeKwArgs({ as_thread: true })
+                            ),
+                        },
+                    })
+                ).get_result()
+            );
+        }
         this.message_post(
             self.id,
             makeKwArgs({

@@ -1,4 +1,5 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo import Command
 from odoo.tests import tagged, Form
 
 
@@ -81,3 +82,27 @@ class TestClLatamDocumentType(AccountTestInvoicingCommon):
             'partner_id': self.cl_partner_a.id,
             'l10n_latam_document_type_id': document_type_46.id,
         }])
+
+    def test_miscellaneous_journal_skip_numeric_folio_validation(self):
+        """Ensure numeric folio validation is skipped for miscellaneous entries."""
+        self.env['account.move'].create({
+            'move_type': 'entry',
+            'journal_id': self.env['account.journal'].search([('type', '=', 'general')], limit=1).id,
+            'l10n_latam_document_number': 'ABC123',
+        })
+
+    def test_invoice_report_other_currency(self):
+        """The invoice PDF of a foreign currency invoice must render without l10n_cl_edi."""
+        usd = self.setup_other_currency('USD')
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.cl_partner_a.id,
+            'journal_id': self.company_data['default_journal_sale'].id,
+            'currency_id': usd.id,
+            'invoice_date': '2024-01-01',
+            'l10n_latam_document_type_id': self.env.ref('l10n_cl.dc_a_f_dte').id,
+            'invoice_line_ids': [Command.create({'name': 'line', 'quantity': 1, 'price_unit': 100})],
+        })
+        invoice.action_post()
+        self.assertEqual(invoice._l10n_cl_get_amounts()['second_currency']['name'], 'DOLAR USA')
+        self.env['ir.actions.report']._render_qweb_html('account.account_invoices', invoice.ids)

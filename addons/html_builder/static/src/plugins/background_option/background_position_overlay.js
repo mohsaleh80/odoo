@@ -28,7 +28,7 @@ export class BackgroundPositionOverlay extends Component {
 
         this.iframe = this.props.editable.ownerDocument.defaultView.frameElement;
         this.builderOverlayContainerEl = document.querySelector(
-            "[data-oe-local-overlay-id='builder-overlay-container']:not(:empty)"
+            "[data-oe-local-overlay-id='builder-overlay-container']"
         );
         // If there is a Scroll Effect, a span.s_parallax_bg inside the section
         // contains the background. Otherwise it's the section itself.
@@ -43,6 +43,12 @@ export class BackgroundPositionOverlay extends Component {
         const editableDocument = this.props.editable.ownerDocument;
         useExternalListener(editableDocument, "pointerdown", this.discard.bind(this));
         useExternalListener(document, "pointerdown", this.discard.bind(this));
+        useExternalListener(document, "click", (ev) => {
+            // click without pointer (eg. access keys) don't trigger pointerdown
+            if (ev.detail === 0 && !this.backgroundOverlayRef.el.contains(ev.target)) {
+                this.discard();
+            }
+        });
 
         useExternalListener(window, "resize", this._dimensionOverlay);
         useExternalListener(this.iframe.contentWindow, "resize", this._dimensionOverlay);

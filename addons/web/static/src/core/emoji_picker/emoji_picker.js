@@ -5,6 +5,7 @@ import {
     Component,
     onMounted,
     onPatched,
+    onWillDestroy,
     onWillPatch,
     onWillStart,
     onWillUnmount,
@@ -125,6 +126,9 @@ export class EmojiPicker extends Component {
             this.emojiByCodepoints = Object.fromEntries(
                 this.emojis.map((emoji) => [emoji.codepoints, emoji])
             );
+            this.recentSnapshot = Object.entries(this.frequentEmojiService.all)
+                .sort(([, usage_1], [, usage_2]) => usage_2 - usage_1)
+                .map(([codepoints]) => this.emojiByCodepoints[codepoints]);
             this.recentCategory = {
                 name: "Frequently used",
                 displayName: _t("Frequently used"),
@@ -285,9 +289,7 @@ export class EmojiPicker extends Component {
     }
 
     get recentEmojis() {
-        const recent = Object.entries(this.frequentEmojiService.all)
-            .sort(([, usage_1], [, usage_2]) => usage_2 - usage_1)
-            .map(([codepoints]) => this.emojiByCodepoints[codepoints]);
+        const recent = this.recentSnapshot ?? [];
         if (this.searchTerm && recent.length > 0) {
             return fuzzyLookup(this.searchTerm, recent, (emoji) => [
                 emoji.name,
@@ -515,11 +517,12 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
     const ui = useService("ui");
     const dialog = useService("dialog");
     let remove;
+    let mobileApp;
     const newOptions = {
         ...options,
         onClose: () => {
             state.isOpen = false;
-            options.onClose?.();
+            props.onClose?.();
         },
     };
     const popover = usePopover(PickerComponent, {
@@ -575,16 +578,19 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
                     translateFn: appTranslateFn,
                 });
                 app.mount(ref.el);
+                mobileApp = app;
                 remove = () => {
                     state.isOpen = false;
                     props.onClose?.();
                     app.destroy();
+                    mobileApp = null;
                 };
             } else {
                 remove = dialog.add(PickerMobileInDialog, pickerMobileProps, {
                     context: component,
                     onClose: () => {
                         state.isOpen = false;
+                        props.onClose?.();
                         return def.resolve(false);
                     },
                 });
@@ -637,6 +643,8 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
             ref.el.addEventListener("mouseenter", loadEmoji);
         }
     });
+    // Owl keeps every app until it is destroyed
+    onWillDestroy(() => mobileApp?.destroy());
     Object.assign(state, { open, close, toggle });
     return state;
 }

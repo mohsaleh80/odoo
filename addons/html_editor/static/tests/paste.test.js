@@ -1,5 +1,5 @@
 import { CLIPBOARD_WHITELISTS } from "@html_editor/core/clipboard_plugin";
-import { beforeEach, describe, expect, test } from "@odoo/hoot";
+import { beforeEach, describe, expect, manuallyDispatchProgrammaticEvent, test } from "@odoo/hoot";
 import { manuallyDispatchProgrammaticEvent as dispatch, press, waitFor } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
 import { dataURItoBlob, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
@@ -15,6 +15,8 @@ import {
     NO_EMBEDDED_COMPONENTS_FALLBACK_PLUGINS,
 } from "@html_editor/plugin_sets";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
+import { nodeSize } from "@html_editor/utils/position";
+import { Plugin } from "@html_editor/plugin";
 
 function isInline(node) {
     return ["I", "B", "U", "S", "EM", "STRONG", "IMG", "BR", "A", "FONT"].includes(node);
@@ -25,19 +27,19 @@ function toIgnore(node) {
 }
 
 describe("Html Paste cleaning - whitelist", () => {
-    test("should keep whitelisted Tags tag", async () => {
-        const baseContainer = createBaseContainer("DIV");
-        const baseContainerString = `${baseContainer.nodeName}`;
-        const agg = [baseContainerString];
-        const baseContainerClass = baseContainer.className;
-        if (baseContainerClass) {
-            agg.push(`class="${baseContainerClass}"`);
-        }
-        const baseContainerNode = agg.join(" ");
-        for (const node of [...CLIPBOARD_WHITELISTS.nodes, baseContainerNode]) {
-            const tagDescription = node.toLowerCase();
-            const tagName = node.split(" ")[0].toLowerCase();
-            if (!toIgnore(tagName.toUpperCase())) {
+    const baseContainer = createBaseContainer("DIV");
+    const baseContainerString = `${baseContainer.nodeName}`;
+    const agg = [baseContainerString];
+    const baseContainerClass = baseContainer.className;
+    if (baseContainerClass) {
+        agg.push(`class="${baseContainerClass}"`);
+    }
+    const baseContainerNode = agg.join(" ");
+    for (const node of [...CLIPBOARD_WHITELISTS.nodes, baseContainerNode]) {
+        const tagDescription = node.toLowerCase();
+        const tagName = node.split(" ")[0].toLowerCase();
+        if (!toIgnore(tagName.toUpperCase())) {
+            test(`should keep whitelisted ${node} tag`, async () => {
                 const html = isInline(tagName.toUpperCase())
                     ? `a<${tagName}>b</${tagName}>c`
                     : `a</p><${tagName}>b</${tagName}><p>c`;
@@ -50,9 +52,9 @@ describe("Html Paste cleaning - whitelist", () => {
                     contentAfter: "<p>123" + html + "[]4</p>",
                     config: { baseContainers: ["DIV", "P"] },
                 });
-            }
+            });
         }
-    });
+    }
 
     test("should keep whitelisted Tags tag (2)", async () => {
         await testEditor({
@@ -74,7 +76,7 @@ describe("Html Paste cleaning - whitelist", () => {
                 );
             },
             contentAfter:
-                '<p>123a</p><table class="table table-bordered o_table"><tbody><tr><th>h</th></tr><tr><td>b</td></tr></tbody></table><p>d[]</p>',
+                '<p>123a</p><table class="table table-bordered o_table"><tbody><tr><th class="o_table_header">h</th></tr><tr><td>b</td></tr></tbody></table><p>d[]</p>',
         });
     });
 
@@ -103,6 +105,39 @@ describe("Html Paste cleaning - whitelist", () => {
                         <tr>
                             <td><p>[]<br></p></td>
                         </tr>
+                    </tbody>
+                </table>
+            `),
+        });
+    });
+
+    test("should convert table headers in non-first rows to normal cells on paste", async () => {
+        await testEditor({
+            contentBefore: `
+                <p>[]<br></p>
+            `,
+            stepFunction: async (editor) => {
+                pasteHtml(
+                    editor,
+                    unformat(`
+                        <table>
+                            <thead>
+                                <tr><th>Header 1</th></tr>
+                                <tr><th>Header 2</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Cell</td></tr>
+                            </tbody>
+                        </table>
+                    `)
+                );
+            },
+            contentAfter: unformat(`
+                <table class="table table-bordered o_table">
+                    <tbody>
+                        <tr><th class="o_table_header">Header 1</th></tr>
+                        <tr><td>Header 2</td></tr>
+                        <tr><td>Cell[]</td></tr>
                     </tbody>
                 </table>
             `),
@@ -215,7 +250,7 @@ describe("Simple text", () => {
             });
         });
 
-        test("should paste a text in a p", async () => {
+        test("should paste a text in a p (1)", async () => {
             await testEditor({
                 contentBefore: "<p>ab[]cd</p>",
                 stepFunction: async (editor) => {
@@ -223,6 +258,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: "<p>abx[]cd</p>",
             });
+        });
+
+        test("should paste a text in a p (2)", async () => {
             await testEditor({
                 contentBefore: "<p>ab[]cd</p>",
                 stepFunction: async (editor) => {
@@ -230,6 +268,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: "<p>abxyz 123[]cd</p>",
             });
+        });
+
+        test("should paste a text in a p", async () => {
             await testEditor({
                 contentBefore: "<p>ab[]cd</p>",
                 stepFunction: async (editor) => {
@@ -318,7 +359,7 @@ describe("Simple text", () => {
     });
 
     describe("range not collapsed", () => {
-        test("should paste a text in a p", async () => {
+        test("should paste a text in a p (1)", async () => {
             await testEditor({
                 contentBefore: "<p>a[bc]d</p>",
                 stepFunction: async (editor) => {
@@ -326,6 +367,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: "<p>ax[]d</p>",
             });
+        });
+
+        test("should paste a text in a p (2)", async () => {
             await testEditor({
                 contentBefore: "<p>a[bc]d</p>",
                 stepFunction: async (editor) => {
@@ -333,6 +377,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: "<p>axyz 123[]d</p>",
             });
+        });
+
+        test("should paste a text in a p (3)", async () => {
             await testEditor({
                 contentBefore: "<p>a[bc]d</p>",
                 stepFunction: async (editor) => {
@@ -352,7 +399,7 @@ describe("Simple text", () => {
             });
         });
 
-        test("should paste a text when selection across two span", async () => {
+        test("should paste a text when selection across two span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span><span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -360,6 +407,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: '<p>a<span class="a">bx[]e</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection across two span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span>- -<span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -377,6 +427,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: "<div>a<p>bx[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -394,6 +447,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: '<div>ab<span class="a">cx[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<div>a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -411,6 +467,9 @@ describe("Simple text", () => {
                 },
                 contentAfter: '<div>1a<p>bx[]<span class="a">e</span>f</p></div>',
             });
+        });
+
+        test("should paste a text when selection across two element (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a<span class="a">b[c</span><p>d]e</p>f</div>',
                 stepFunction: async (editor) => {
@@ -466,6 +525,16 @@ describe("Simple html span", () => {
             });
         });
 
+        test("should paste a text with whitespace textNode in a p", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    pasteHtml(editor, `<span>x</span> <span>y</span>`);
+                },
+                contentAfter: "<p>abx y[]cd</p>",
+            });
+        });
+
         test("should paste a text in a span", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[]c</span>d</p>',
@@ -498,7 +567,7 @@ describe("Simple html span", () => {
             });
         });
 
-        test("should paste a text when selection across two span", async () => {
+        test("should paste a text when selection across two span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span><span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -506,6 +575,9 @@ describe("Simple html span", () => {
                 },
                 contentAfter: '<p>a<span class="a">bx[]e</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection across two span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span>- -<span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -515,7 +587,7 @@ describe("Simple html span", () => {
             });
         });
 
-        test("should paste a text when selection across two p (2)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>1a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -523,6 +595,9 @@ describe("Simple html span", () => {
                 },
                 contentAfter: "<div>1a<p>bx[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>2a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -532,7 +607,7 @@ describe("Simple html span", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (2)", async () => {
+        test("should paste a text when selection leave a span (1)", async () => {
             await testEditor({
                 contentBefore: '<div>ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -540,6 +615,9 @@ describe("Simple html span", () => {
                 },
                 contentAfter: '<div>ab<span class="a">cx[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<div>a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -549,7 +627,7 @@ describe("Simple html span", () => {
             });
         });
 
-        test("should paste a text when selection across two element (2)", async () => {
+        test("should paste a text when selection across two element (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1a<p>b[c</p><span class="a">d]e</span>f</div>',
                 stepFunction: async (editor) => {
@@ -557,6 +635,9 @@ describe("Simple html span", () => {
                 },
                 contentAfter: '<div>1a<p>bx[]<span class="a">e</span>f</p></div>',
             });
+        });
+
+        test("should paste a text when selection across two element (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a<span class="a">b[c</span><p>d]e</p>f</div>',
                 stepFunction: async (editor) => {
@@ -564,6 +645,9 @@ describe("Simple html span", () => {
                 },
                 contentAfter: '<div>2a<span class="a">bx[]</span>e<br>f</div>',
             });
+        });
+
+        test("should paste a text when selection across two element (3)", async () => {
             await testEditor({
                 contentBefore: "<div>3a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -631,7 +715,7 @@ describe("Simple html p", () => {
             });
         });
 
-        test("should paste a text when selection across two span", async () => {
+        test("should paste a text when selection across two span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span><span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -639,6 +723,9 @@ describe("Simple html p", () => {
                 },
                 contentAfter: '<p>a<span class="a">bx[]e</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection across two span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span>- -<span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -648,7 +735,7 @@ describe("Simple html p", () => {
             });
         });
 
-        test("should paste a text when selection across two p (3)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>1a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -656,6 +743,9 @@ describe("Simple html p", () => {
                 },
                 contentAfter: "<div>1a<p>bx[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>2a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -665,7 +755,7 @@ describe("Simple html p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (3)", async () => {
+        test("should paste a text when selection leave a span (1)", async () => {
             await testEditor({
                 contentBefore: '<div>ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -673,6 +763,9 @@ describe("Simple html p", () => {
                 },
                 contentAfter: '<div>ab<span class="a">cx[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<div>a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -682,7 +775,7 @@ describe("Simple html p", () => {
             });
         });
 
-        test("should paste a text when selection across two element (3)", async () => {
+        test("should paste a text when selection across two element (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1a<p>b[c</p><span class="a">d]e</span>f</div>',
                 stepFunction: async (editor) => {
@@ -690,6 +783,9 @@ describe("Simple html p", () => {
                 },
                 contentAfter: '<div>1a<p>bx[]<span class="a">e</span>f</p></div>',
             });
+        });
+
+        test("should paste a text when selection across two element (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a<span class="a">b[c</span><p>d]e</p>f</div>',
                 stepFunction: async (editor) => {
@@ -697,6 +793,9 @@ describe("Simple html p", () => {
                 },
                 contentAfter: '<div>2a<span class="a">bx[]</span>e<br>f</div>',
             });
+        });
+
+        test("should paste a text when selection across two element (3)", async () => {
             await testEditor({
                 contentBefore: "<div>3a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -770,7 +869,7 @@ describe("Simple html elements containing <br>", () => {
             });
         });
 
-        test("should split p with <br> into seperate p elements", async () => {
+        test("should split p with <br> into seperate p elements (1)", async () => {
             await testEditor({
                 contentBefore: "<p>[]<br></p>",
                 stepFunction: async (editor) => {
@@ -778,6 +877,9 @@ describe("Simple html elements containing <br>", () => {
                 },
                 contentAfter: "<p>abc</p><p>def</p><p>ghi</p><p>jkl[]</p>",
             });
+        });
+
+        test("should split p with <br> into seperate p elements (2)", async () => {
             await testEditor({
                 contentBefore: "<p>[]<br></p>",
                 stepFunction: async (editor) => {
@@ -785,6 +887,9 @@ describe("Simple html elements containing <br>", () => {
                 },
                 contentAfter: "<p>abc</p><p>def</p><p>ghi</p><p>jkl</p><p>mno[]</p>",
             });
+        });
+
+        test("should split p with <br> into seperate p elements (3)", async () => {
             await testEditor({
                 contentBefore: "<p>[]<br></p>",
                 stepFunction: async (editor) => {
@@ -792,6 +897,9 @@ describe("Simple html elements containing <br>", () => {
                 },
                 contentAfter: "<p>abc</p><p>def</p><p>ghi</p><p>jkl</p><p><br></p><p>mno[]</p>",
             });
+        });
+
+        test("should split p with <br> into seperate p elements (4)", async () => {
             await testEditor({
                 contentBefore: "<p>[]<br></p>",
                 stepFunction: async (editor) => {
@@ -871,7 +979,7 @@ describe("Simple html elements containing <br>", () => {
 });
 
 describe("Unwrapping html element", () => {
-    test("should not unwrap a node when pasting on empty node", async () => {
+    test("should not unwrap a node when pasting on empty node (1)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -879,6 +987,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc[]</h1>",
         });
+    });
+
+    test("should not unwrap a node when pasting on empty node (2)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -886,6 +997,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h2>abc[]</h2>",
         });
+    });
+
+    test("should not unwrap a node when pasting on empty node (3)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -893,6 +1007,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h3>abc[]</h3>",
         });
+    });
+
+    test("should not unwrap a node when pasting on empty node (4)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -900,6 +1017,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc</h1><h2>def[]</h2>",
         });
+    });
+
+    test("should not unwrap a node when pasting on empty node (5)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -907,6 +1027,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc</h1><h2>def</h2><h3>ghi[]</h3>",
         });
+    });
+
+    test("should not unwrap a node when pasting on empty node (6)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p><p><br></p>",
             stepFunction: async (editor) => {
@@ -914,6 +1037,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h3>abc[]</h3><p><br></p>",
         });
+    });
+
+    test("should not unwrap a node when pasting on empty node (7)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -922,7 +1048,7 @@ describe("Unwrapping html element", () => {
             contentAfter: "<p>abc</p><p><br></p><p>[]<br></p>",
         });
     });
-    test("should not unwrap a node when pasting in between different node", async () => {
+    test("should not unwrap a node when pasting in between different node (1)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]op</p>",
             stepFunction: async (editor) => {
@@ -930,6 +1056,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p>mn</p><h1>abc[]</h1><p>op</p>",
         });
+    });
+
+    test("should not unwrap a node when pasting in between different node (2)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]op</p>",
             stepFunction: async (editor) => {
@@ -937,6 +1066,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p>mn</p><h1>abc</h1><h2>def[]</h2><p>op</p>",
         });
+    });
+
+    test("should not unwrap a node when pasting in between different node (3)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]op</p>",
             stepFunction: async (editor) => {
@@ -945,7 +1077,7 @@ describe("Unwrapping html element", () => {
             contentAfter: "<p>mn</p><h1>abc</h1><h2>def</h2><h3>ghi[]</h3><p>op</p>",
         });
     });
-    test("should unwrap a node when pasting in between same node", async () => {
+    test("should unwrap a node when pasting in between same node (1)", async () => {
         await testEditor({
             contentBefore: "<h1>mn[]op</h1>",
             stepFunction: async (editor) => {
@@ -953,6 +1085,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>mnabc[]op</h1>",
         });
+    });
+
+    test("should unwrap a node when pasting in between same node (2)", async () => {
         await testEditor({
             contentBefore: "<h1>mn[]op</h1>",
             stepFunction: async (editor) => {
@@ -960,6 +1095,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>mnabc</h1><h2>def[]</h2><h1>op</h1>",
         });
+    });
+
+    test("should unwrap a node when pasting in between same node (3)", async () => {
         await testEditor({
             contentBefore: "<h2>mn[]op</h2>",
             stepFunction: async (editor) => {
@@ -967,6 +1105,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h2>mn</h2><h1>abc</h1><h2>def[]op</h2>",
         });
+    });
+
+    test("should unwrap a node when pasting in between same node (4)", async () => {
         await testEditor({
             contentBefore: "<h1>mn[]op</h1>",
             stepFunction: async (editor) => {
@@ -974,6 +1115,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>mnabc</h1><h1>def</h1><h1>ghi[]op</h1>",
         });
+    });
+
+    test("should unwrap a node when pasting in between same node (5)", async () => {
         await testEditor({
             contentBefore: "<p><strong>test []</strong></p>",
             stepFunction: async (editor) => {
@@ -981,6 +1125,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p><strong>test paste[]</strong></p>",
         });
+    });
+
+    test("should unwrap a node when pasting in between same node (6)", async () => {
         await testEditor({
             contentBefore: '<p><font style="background-color: rgb(255, 0, 0);">[]test</font></p>',
             stepFunction: async (editor) => {
@@ -990,7 +1137,7 @@ describe("Unwrapping html element", () => {
                 '<p><font style="background-color: rgb(255, 0, 0);">nested []test</font></p>',
         });
     });
-    test("should not unwrap a node when pasting at start of different node", async () => {
+    test("should not unwrap a node when pasting at start of different node (1)", async () => {
         await testEditor({
             contentBefore: "<p>[]mn</p>",
             stepFunction: async (editor) => {
@@ -998,6 +1145,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc[]</h1><p>mn</p>",
         });
+    });
+
+    test("should not unwrap a node when pasting at start of different node (2)", async () => {
         await testEditor({
             contentBefore: "<p>[]mn</p>",
             stepFunction: async (editor) => {
@@ -1005,6 +1155,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc</h1><h2>def[]</h2><p>mn</p>",
         });
+    });
+
+    test("should not unwrap a node when pasting at start of different node (3)", async () => {
         await testEditor({
             contentBefore: "<p>[]mn</p>",
             stepFunction: async (editor) => {
@@ -1013,7 +1166,7 @@ describe("Unwrapping html element", () => {
             contentAfter: "<h1>abc</h1><h2>def</h2><h3>ghi[]</h3><p>mn</p>",
         });
     });
-    test("should unwrap a node when pasting at start of same node", async () => {
+    test("should unwrap a node when pasting at start of same node (1)", async () => {
         await testEditor({
             contentBefore: "<h1>[]mn</h1>",
             stepFunction: async (editor) => {
@@ -1021,6 +1174,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc[]mn</h1>",
         });
+    });
+
+    test("should unwrap a node when pasting at start of same node (2)", async () => {
         await testEditor({
             contentBefore: "<h1>[]mn</h1>",
             stepFunction: async (editor) => {
@@ -1028,6 +1184,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h2>abc</h2><h1>def[]mn</h1>",
         });
+    });
+
+    test("should unwrap a node when pasting at start of same node (3)", async () => {
         await testEditor({
             contentBefore: '<h1><font style="background-color: rgb(255, 0, 0);">[]mn</font></h1>',
             stepFunction: async (editor) => {
@@ -1037,7 +1196,18 @@ describe("Unwrapping html element", () => {
                 '<h1>abc</h1><h1>def</h1><h1><font style="background-color: rgb(255, 0, 0);">ghi[]mn</font></h1>',
         });
     });
-    test("should not unwrap a node when pasting at end of different node", async () => {
+
+    test("should unwrap a node when pasting at start of same node (4)", async () => {
+        await testEditor({
+            contentBefore: "<p>[]<br>mn</p>",
+            stepFunction: async (editor) => {
+                pasteHtml(editor, "<p>abc</p><p>def</p><p>ghi</p>");
+            },
+            contentAfter: "<p>abc</p><p>def</p><p>ghi[]<br>mn</p>",
+        });
+    });
+
+    test("should not unwrap a node when pasting at end of different node (1)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]</p>",
             stepFunction: async (editor) => {
@@ -1045,6 +1215,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p>mn</p><h1>abc[]</h1>",
         });
+    });
+
+    test("should not unwrap a node when pasting at end of different node (2)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]</p>",
             stepFunction: async (editor) => {
@@ -1052,6 +1225,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p>mn</p><h1>abc</h1><h2>def[]</h2>",
         });
+    });
+
+    test("should not unwrap a node when pasting at end of different node (3)", async () => {
         await testEditor({
             contentBefore: "<p>mn[]</p>",
             stepFunction: async (editor) => {
@@ -1060,7 +1236,7 @@ describe("Unwrapping html element", () => {
             contentAfter: "<p>mn</p><h1>abc</h1><h2>def</h2><h3>ghi[]</h3>",
         });
     });
-    test("should unwrap a node when pasting at end of same node", async () => {
+    test("should unwrap a node when pasting at end of same node (1)", async () => {
         await testEditor({
             contentBefore: "<h1>mn[]</h1>",
             stepFunction: async (editor) => {
@@ -1068,6 +1244,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>mnabc[]</h1>",
         });
+    });
+
+    test("should unwrap a node when pasting at end of same node (2)", async () => {
         await testEditor({
             contentBefore: "<h1>mn[]</h1>",
             stepFunction: async (editor) => {
@@ -1075,6 +1254,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>mnabc</h1><h2>def[]</h2>",
         });
+    });
+
+    test("should unwrap a node when pasting at end of same node (3)", async () => {
         await testEditor({
             contentBefore: '<h1><font style="background-color: rgb(255, 0, 0);">mn[]</font></h1>',
             stepFunction: async (editor) => {
@@ -1093,7 +1275,7 @@ describe("Unwrapping html element", () => {
             contentAfter: "<p>a</p><p><br></p><p><br></p><p>[]<br></p>",
         });
     });
-    test("should unwrap base container node when pasting on different empty node", async () => {
+    test("should unwrap base container node when pasting on different empty node (1)", async () => {
         await testEditor({
             contentBefore: "<h1>[]<br></h1>",
             stepFunction: async (editor) => {
@@ -1101,6 +1283,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc[]</h1>",
         });
+    });
+
+    test("should unwrap base container node when pasting on different empty node (2)", async () => {
         await testEditor({
             contentBefore: "<h1>[]<br></h1>",
             stepFunction: async (editor) => {
@@ -1108,6 +1293,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc[]</h1>",
         });
+    });
+
+    test("should unwrap base container node when pasting on different empty node (3)", async () => {
         await testEditor({
             contentBefore: "<h1>[]<br></h1>",
             stepFunction: async (editor) => {
@@ -1118,6 +1306,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: '<h1><font style="background-color: rgb(255, 0, 0);">abc</font>[]</h1>',
         });
+    });
+
+    test("should unwrap base container node when pasting on different empty node (4)", async () => {
         await testEditor({
             contentBefore: "<h1>[]<br></h1>",
             stepFunction: async (editor) => {
@@ -1129,7 +1320,8 @@ describe("Unwrapping html element", () => {
             contentAfter: '<h1><font style="background-color: rgb(255, 0, 0);">abc</font>[]</h1>',
         });
     });
-    test("should unwrap li elements having no ul/ol", async () => {
+
+    test("should unwrap li elements having no ul/ol (1)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1137,6 +1329,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p>abc</p><p>def[]</p>",
         });
+    });
+
+    test("should unwrap li elements having no ul/ol (2)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1144,6 +1339,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc</h1><h1>def[]</h1>",
         });
+    });
+
+    test("should unwrap li elements having no ul/ol (3)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1155,7 +1353,7 @@ describe("Unwrapping html element", () => {
             contentAfter: "<blockquote>abc</blockquote><blockquote>def[]</blockquote>",
         });
     });
-    test("should unwrap li elements with multiple blocks having no ul/ol", async () => {
+    test("should unwrap li elements with multiple blocks having no ul/ol (1)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1166,6 +1364,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<p>abc</p><p>def</p><p>abc</p><p>def[]</p>",
         });
+    });
+
+    test("should unwrap li elements with multiple blocks having no ul/ol (2)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1176,6 +1377,9 @@ describe("Unwrapping html element", () => {
             },
             contentAfter: "<h1>abc</h1><h1>def</h1><h1>abc</h1><h1>def[]</h1>",
         });
+    });
+
+    test("should unwrap li elements with multiple blocks having no ul/ol (3)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1187,6 +1391,9 @@ describe("Unwrapping html element", () => {
             contentAfter:
                 "<blockquote>abc</blockquote><blockquote>def</blockquote><blockquote>abc</blockquote><blockquote>def[]</blockquote>",
         });
+    });
+
+    test("should unwrap li elements with multiple blocks having no ul/ol (4)", async () => {
         await testEditor({
             contentBefore: "<p>[]<br></p>",
             stepFunction: async (editor) => {
@@ -1287,7 +1494,7 @@ describe("Complex html span", () => {
             });
         });
 
-        test("should paste a text when selection across two span", async () => {
+        test("should paste a text when selection across two span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span><span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -1295,6 +1502,9 @@ describe("Complex html span", () => {
                 },
                 contentAfter: '<p>a<span class="a">b1<b>23</b>&nbsp;4[]e</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection across two span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span>- -<span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -1304,7 +1514,7 @@ describe("Complex html span", () => {
             });
         });
 
-        test("should paste a text when selection across two p (4)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1312,6 +1522,9 @@ describe("Complex html span", () => {
                 },
                 contentAfter: "<div>a<p>b1<b>23</b>&nbsp;4[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1321,7 +1534,7 @@ describe("Complex html span", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (4)", async () => {
+        test("should paste a text when selection leave a span (1)", async () => {
             await testEditor({
                 contentBefore: '<div>ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -1329,6 +1542,9 @@ describe("Complex html span", () => {
                 },
                 contentAfter: '<div>ab<span class="a">c1<b>23</b>&nbsp;4[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<div>a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -1338,7 +1554,7 @@ describe("Complex html span", () => {
             });
         });
 
-        test("should paste a text when selection across two element (4)", async () => {
+        test("should paste a text when selection across two element (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1a<p>b[c</p><span class="a">d]e</span>f</div>',
                 stepFunction: async (editor) => {
@@ -1346,6 +1562,9 @@ describe("Complex html span", () => {
                 },
                 contentAfter: '<div>1a<p>b1<b>23</b>&nbsp;4[]<span class="a">e</span>f</p></div>',
             });
+        });
+
+        test("should paste a text when selection across two element (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a<span class="a">b[c</span><p>d]e</p>f</div>',
                 stepFunction: async (editor) => {
@@ -1353,6 +1572,9 @@ describe("Complex html span", () => {
                 },
                 contentAfter: '<div>2a<span class="a">b1<b>23</b>&nbsp;4[]</span>e<br>f</div>',
             });
+        });
+
+        test("should paste a text when selection across two element (3)", async () => {
             await testEditor({
                 contentBefore: "<div>3a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1445,7 +1667,7 @@ describe("Complex html p", () => {
             });
         });
 
-        test("should paste a text when selection across two p (5)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1453,6 +1675,9 @@ describe("Complex html p", () => {
                 },
                 contentAfter: "<div>a<p>b12</p><p>34[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1462,7 +1687,7 @@ describe("Complex html p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (5) baseContainer", async () => {
+        test("should paste a text when selection leave a span baseContainer (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -1470,6 +1695,9 @@ describe("Complex html p", () => {
                 },
                 contentAfter: `<div>1ab<span class="a">c12</span></div><div><span class="a">34[]</span>f</div>`,
             });
+        });
+
+        test("should paste a text when selection leave a span baseContainer (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -1479,7 +1707,7 @@ describe("Complex html p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (5) unbreakable", async () => {
+        test("should paste a text when selection leave a span unbreakable (1)", async () => {
             await testEditor({
                 contentBefore: `<div class="oe_unbreakable">1ab<span class="a">c[d</span>e]f</div>`,
                 stepFunction: async (editor) => {
@@ -1487,6 +1715,9 @@ describe("Complex html p", () => {
                 },
                 contentAfter: `<div class="oe_unbreakable">1ab<span class="a">c12<br>34[]</span>f</div>`,
             });
+        });
+
+        test("should paste a text when selection leave a span unbreakable (2)", async () => {
             await testEditor({
                 contentBefore: `<div class="oe_unbreakable">2a[b<span class="a">c]d</span>ef</div>`,
                 stepFunction: async (editor) => {
@@ -1496,7 +1727,7 @@ describe("Complex html p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (6)", async () => {
+        test("should paste a text when selection leave a span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>1ab<span class="a">c[d</span>e]f</p>',
                 stepFunction: async (editor) => {
@@ -1505,6 +1736,9 @@ describe("Complex html p", () => {
                 contentAfter:
                     '<p>1ab<span class="a">c12</span></p><p><span class="a">34[]</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>2a[b<span class="a">c]d</span>ef</p>',
                 stepFunction: async (editor) => {
@@ -1629,7 +1863,7 @@ describe("Complex html 3 p", () => {
             });
         });
 
-        test("should paste a text when selection across two p (6)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1638,6 +1872,9 @@ describe("Complex html 3 p", () => {
                 contentAfter:
                     "<div>a<p>b1<i>X</i>2</p><p>3<i>X</i>4</p><p>5<i>X</i>6[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1648,7 +1885,7 @@ describe("Complex html 3 p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (7) baseContainer", async () => {
+        test("should paste a text when selection leave a span baseContainer (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -1657,6 +1894,9 @@ describe("Complex html 3 p", () => {
                 contentAfter:
                     '<div>1ab<span class="a">c1<i>X</i>2</span></div><p>3<i>X</i>4</p><div><span class="a">5<i>X</i>6[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span baseContainer (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -1667,7 +1907,7 @@ describe("Complex html 3 p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (7) unbreakable", async () => {
+        test("should paste a text when selection leave a span unbreakable (1)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -1676,6 +1916,9 @@ describe("Complex html 3 p", () => {
                 contentAfter:
                     '<div class="oe_unbreakable">1ab<span class="a">c1<i>X</i>2</span><p>3<i>X</i>4</p><span class="a">5<i>X</i>6[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span unbreakable (2)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -1686,7 +1929,7 @@ describe("Complex html 3 p", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (8)", async () => {
+        test("should paste a text when selection leave a span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>1ab<span class="a">c[d</span>e]f</p>',
                 stepFunction: async (editor) => {
@@ -1695,6 +1938,9 @@ describe("Complex html 3 p", () => {
                 contentAfter:
                     '<p>1ab<span class="a">c1<i>X</i>2</span></p><p>3<i>X</i>4</p><p><span class="a">5<i>X</i>6[]</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>2a[b<span class="a">c]d</span>ef</p>',
                 stepFunction: async (editor) => {
@@ -1788,7 +2034,7 @@ describe("Complex html p+i", () => {
             });
         });
 
-        test("should paste a text when selection across two span", async () => {
+        test("should paste a text when selection across two span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span><span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -1797,6 +2043,9 @@ describe("Complex html p+i", () => {
                 contentAfter:
                     '<p>a<span class="a">b12</span></p><p><span class="a"><i>ii</i>[]e</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection across two span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span>x<span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -1807,7 +2056,7 @@ describe("Complex html p+i", () => {
             });
         });
 
-        test("should paste a text when selection across two p (7)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1815,6 +2064,9 @@ describe("Complex html p+i", () => {
                 },
                 contentAfter: "<div>a<p>b12</p><p><i>ii</i>[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1824,7 +2076,7 @@ describe("Complex html p+i", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (9) baseContainer", async () => {
+        test("should paste a text when selection leave a span baseContainer (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -1832,6 +2084,9 @@ describe("Complex html p+i", () => {
                 },
                 contentAfter: `<div>1ab<span class="a">c12</span></div><div><span class="a"><i>ii</i>[]</span>f</div>`,
             });
+        });
+
+        test("should paste a text when selection leave a span baseContainer (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -1841,7 +2096,7 @@ describe("Complex html p+i", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (9) unbreakable", async () => {
+        test("should paste a text when selection leave a span unbreakable (1)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -1850,6 +2105,9 @@ describe("Complex html p+i", () => {
                 contentAfter:
                     '<div class="oe_unbreakable">1ab<span class="a">c12<i><br>ii</i>[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span unbreakable (2)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -1860,7 +2118,7 @@ describe("Complex html p+i", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (10)", async () => {
+        test("should paste a text when selection leave a span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>1ab<span class="a">c[d</span>e]f</p>',
                 stepFunction: async (editor) => {
@@ -1869,6 +2127,9 @@ describe("Complex html p+i", () => {
                 contentAfter:
                     '<p>1ab<span class="a">c12</span></p><p><span class="a"><i>ii</i>[]</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection leave a span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>2a[b<span class="a">c]d</span>ef</p>',
                 stepFunction: async (editor) => {
@@ -1968,7 +2229,7 @@ describe("Complex html 3p+b", () => {
             });
         });
 
-        test("should paste a text when selection across two span", async () => {
+        test("should paste a text when selection across two span (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span><span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -1977,6 +2238,9 @@ describe("Complex html 3p+b", () => {
                 contentAfter:
                     '<p>a<span class="a">b1<b>23</b></span></p><p>zzz</p><p><span class="a">45<b>6</b>7[]e</span>f</p>',
             });
+        });
+
+        test("should paste a text when selection across two span (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<span class="a">b[c</span>- -<span class="a">d]e</span>f</p>',
                 stepFunction: async (editor) => {
@@ -1987,7 +2251,7 @@ describe("Complex html 3p+b", () => {
             });
         });
 
-        test("should paste a text when selection across two p (8)", async () => {
+        test("should paste a text when selection across two p (1)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p><p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -1995,6 +2259,9 @@ describe("Complex html 3p+b", () => {
                 },
                 contentAfter: "<div>a<p>b1<b>23</b></p><p>zzz</p><p>45<b>6</b>7[]e</p>f</div>",
             });
+        });
+
+        test("should paste a text when selection across two p (2)", async () => {
             await testEditor({
                 contentBefore: "<div>a<p>b[c</p>- -<p>d]e</p>f</div>",
                 stepFunction: async (editor) => {
@@ -2004,7 +2271,7 @@ describe("Complex html 3p+b", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (11) baseContainer", async () => {
+        test("should paste a text when selection leave a span baseContainer (1)", async () => {
             await testEditor({
                 contentBefore: '<div>1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -2012,6 +2279,9 @@ describe("Complex html 3p+b", () => {
                 },
                 contentAfter: `<div>1ab<span class="a">c1<b>23</b></span></div><p>zzz</p><div><span class="a">45<b>6</b>7[]</span>f</div>`,
             });
+        });
+
+        test("should paste a text when selection leave a span baseContainer (2)", async () => {
             await testEditor({
                 contentBefore: '<div>2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -2021,7 +2291,7 @@ describe("Complex html 3p+b", () => {
             });
         });
 
-        test("should paste a text when selection leave a span (11) unbreakable", async () => {
+        test("should paste a text when selection leave a span unbreakable (1)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">1ab<span class="a">c[d</span>e]f</div>',
                 stepFunction: async (editor) => {
@@ -2030,6 +2300,9 @@ describe("Complex html 3p+b", () => {
                 contentAfter:
                     '<div class="oe_unbreakable">1ab<span class="a">c1<b>23</b></span><p>zzz</p><span class="a">45<b>6</b>7[]</span>f</div>',
             });
+        });
+
+        test("should paste a text when selection leave a span unbreakable (2)", async () => {
             await testEditor({
                 contentBefore: '<div class="oe_unbreakable">2a[b<span class="a">c]d</span>ef</div>',
                 stepFunction: async (editor) => {
@@ -2571,7 +2844,7 @@ describe("Special cases", () => {
 });
 
 describe("pasting within blockquote", () => {
-    test("should paste paragraph related elements within blockquote", async () => {
+    test("should paste paragraph related elements within blockquote (1)", async () => {
         await testEditor({
             contentBefore: "<blockquote>[]<br></blockquote>",
             stepFunction: async (editor) => {
@@ -2579,6 +2852,9 @@ describe("pasting within blockquote", () => {
             },
             contentAfter: "<blockquote><h1>abc</h1><h2>def</h2><h3>ghi[]</h3></blockquote>",
         });
+    });
+
+    test("should paste paragraph related elements within blockquote (2)", async () => {
         await testEditor({
             contentBefore: "<blockquote>x[]</blockquote>",
             stepFunction: async (editor) => {
@@ -2586,6 +2862,9 @@ describe("pasting within blockquote", () => {
             },
             contentAfter: "<blockquote>x<h1>abc</h1><h2>def</h2><h3>ghi[]</h3></blockquote>",
         });
+    });
+
+    test("should paste paragraph related elements within blockquote (3)", async () => {
         await testEditor({
             contentBefore: "<blockquote>[]x</blockquote>",
             stepFunction: async (editor) => {
@@ -2593,6 +2872,9 @@ describe("pasting within blockquote", () => {
             },
             contentAfter: "<blockquote><h1>abc</h1><h2>def</h2><h3>ghi[]</h3>x</blockquote>",
         });
+    });
+
+    test("should paste paragraph related elements within blockquote (4)", async () => {
         await testEditor({
             contentBefore: "<blockquote>x[]y</blockquote>",
             stepFunction: async (editor) => {
@@ -2604,7 +2886,7 @@ describe("pasting within blockquote", () => {
 });
 
 describe("pasting within pre", () => {
-    test("should paste paragraph related elements within pre as plain text", async () => {
+    test("should paste paragraph related elements within pre as plain text (1)", async () => {
         await testEditor({
             contentBefore: "<pre>[]<br></pre>",
             stepFunction: async (editor) => {
@@ -2612,6 +2894,9 @@ describe("pasting within pre", () => {
             },
             contentAfter: "<pre>abc\ndef\nghi[]</pre>",
         });
+    });
+
+    test("should paste paragraph related elements within pre as plain text (2)", async () => {
         await testEditor({
             contentBefore: "<pre>x[]</pre>",
             stepFunction: async (editor) => {
@@ -2619,6 +2904,9 @@ describe("pasting within pre", () => {
             },
             contentAfter: "<pre>xabc\ndef\nghi[]</pre>",
         });
+    });
+
+    test("should paste paragraph related elements within pre as plain text (3)", async () => {
         await testEditor({
             contentBefore: "<pre>[]x</pre>",
             stepFunction: async (editor) => {
@@ -2626,6 +2914,9 @@ describe("pasting within pre", () => {
             },
             contentAfter: "<pre>abc\ndef\nghi[]x</pre>",
         });
+    });
+
+    test("should paste paragraph related elements within pre as plain text (4)", async () => {
         await testEditor({
             contentBefore: "<pre>x[]y</pre>",
             stepFunction: async (editor) => {
@@ -2646,7 +2937,7 @@ describe("pasting within pre", () => {
             contentAfter: "<pre>abcdefghijklmno[]</pre>",
         });
     });
-    test("should paste lists within pre as plain text and keep the list style and indentation", async () => {
+    test("should paste lists within pre as plain text and keep the list style and indentation (1)", async () => {
         await testEditor({
             contentBefore: "<pre>[]<br></pre>",
             stepFunction: async (editor) => {
@@ -2658,6 +2949,9 @@ describe("pasting within pre", () => {
             contentAfter:
                 "<pre>1. abc\n2. def\n    1. ghi\n        1. jkl\n    2. mno\n3. pqr[]</pre>",
         });
+    });
+
+    test("should paste lists within pre as plain text and keep the list style and indentation (2)", async () => {
         await testEditor({
             contentBefore: "<pre>[]<br></pre>",
             stepFunction: async (editor) => {
@@ -2668,6 +2962,9 @@ describe("pasting within pre", () => {
             },
             contentAfter: "<pre>* abc\n* def\n    * ghi\n        * jkl\n    * mno\n* pqr[]</pre>",
         });
+    });
+
+    test("should paste lists within pre as plain text and keep the list style and indentation (3)", async () => {
         await testEditor({
             contentBefore: "<pre>[]<br></pre>",
             stepFunction: async (editor) => {
@@ -2722,7 +3019,7 @@ describe("link", () => {
             });
         });
 
-        test("should paste and not transform an URL in a existing link (collapsed)", async () => {
+        test("should paste and not transform an URL in a existing link (collapsed) (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<a href="http://existing.com">b[]c</a>d</p>',
                 stepFunction: async (editor) => {
@@ -2730,6 +3027,9 @@ describe("link", () => {
                 },
                 contentAfter: '<p>a<a href="http://existing.com">bhttp://www.xyz.com[]c</a>d</p>',
             });
+        });
+
+        test("should paste and not transform an URL in a existing link (collapsed) (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<a href="http://existing.com">b[]c</a>d</p>',
                 stepFunction: async (editor) => {
@@ -2739,7 +3039,7 @@ describe("link", () => {
             });
         });
 
-        test("should paste and update an URL in a existing link if label and url are aligned", async () => {
+        test("should paste and update an URL in a existing link if label and url are aligned (1)", async () => {
             await testEditor({
                 contentBefore: '<p>a<a href="http://existing.com">[]c</a>d</p>',
                 stepFunction: async (editor) => {
@@ -2747,6 +3047,9 @@ describe("link", () => {
                 },
                 contentAfter: '<p>a<a href="http://existing.com">https://www.xyz.xdc[]c</a>d</p>',
             });
+        });
+
+        test("should paste and update an URL in a existing link if label and url are aligned (2)", async () => {
             await testEditor({
                 contentBefore: '<p>a<a href="http://bo.com">bo[].com</a>d</p>',
                 stepFunction: async (editor) => {
@@ -2823,22 +3126,25 @@ describe("link", () => {
             );
         });
 
-        test("should paste and transform plain text content over an empty link (collapsed)", async () => {
+        test("should paste and transform plain text content over an empty link (collapsed) (1)", async () => {
             await testEditor({
                 contentBefore: '<p><a href="http://test.test/">[]\u200B</a></p>',
                 stepFunction: async (editor) => {
                     pasteText(editor, "abc www.odoo.com xyz");
                 },
-                contentAfter: '<p>abc <a href="http://www.odoo.com">www.odoo.com</a> xyz[]</p>',
+                contentAfter: '<p>abc <a href="https://www.odoo.com">www.odoo.com</a> xyz[]</p>',
             });
+        });
+
+        test("should paste and transform plain text content over an empty link (collapsed) (2)", async () => {
             await testEditor({
                 contentBefore: '<p><a href="http://test.test/">[]\u200B</a></p>',
                 stepFunction: async (editor) => {
                     pasteText(editor, "odoo.com\ngoogle.com");
                 },
                 contentAfter:
-                    '<div><a href="http://odoo.com">odoo.com</a></div>' +
-                    '<p><a href="http://google.com">google.com</a>[]</p>',
+                    '<div><a href="https://odoo.com">odoo.com</a></div>' +
+                    '<p><a href="https://google.com">google.com</a>[]</p>',
             });
         });
 
@@ -2950,6 +3256,7 @@ describe("link", () => {
                 contentAfter: "<pre>http://www.xyz.com[]</pre>",
             });
         });
+
         test("should not merge consecutive pastes of the same URL into a single anchor", async () => {
             await testEditor({
                 contentBefore: "<p>[]</p>",
@@ -2959,6 +3266,116 @@ describe("link", () => {
                 },
                 contentAfter:
                     '<p><a href="http://www.xyz.com">http://www.xyz.com</a><a href="http://www.xyz.com">http://www.xyz.com</a>[]</p>',
+            });
+        });
+
+        test("should paste and transform an URL between backticks", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]cd</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "`http://www.xyz.com`");
+                },
+                contentAfter: '<p>ab`<a href="http://www.xyz.com">http://www.xyz.com</a>`[]cd</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as text content", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "user@domain.com");
+                },
+                contentAfter: '<p>ab<a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as text content (2)", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "mailto:user@domain.com");
+                },
+                contentAfter:
+                    '<p>ab<a href="mailto:user@domain.com">mailto:user@domain.com</a>[]</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as text content (3)", async () => {
+            await testEditor({
+                contentBefore: "<p>ab[]</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "MAILTO:user@domain.com");
+                },
+                contentAfter:
+                    '<p>ab<a href="MAILTO:user@domain.com">MAILTO:user@domain.com</a>[]</p>',
+            });
+        });
+
+        test("should transform a mail URL when pasting a mail as html content", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData(
+                "text/html",
+                '<span style="color: rgb(0, 0, 0);font-weight: normal;">user@domain.com</span>'
+            );
+            clipboardData.setData("text/plain", "user@domain.com");
+            await manuallyDispatchProgrammaticEvent(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting a mail as html content (2)", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData(
+                "text/html",
+                '<span style="color: rgb(0, 0, 0);font-weight: normal;">mailto:user@domain.com</span>'
+            );
+            clipboardData.setData("text/plain", "mailto:user@domain.com");
+            await manuallyDispatchProgrammaticEvent(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">mailto:user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting a mail as odoo html", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData("application/vnd.odoo.odoo-editor", "<p>user@domain.com</p>");
+            clipboardData.setData("text/plain", "user@domain.com");
+            await manuallyDispatchProgrammaticEvent(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting a mail as odoo html (2)", async () => {
+            const { el } = await setupEditor("<p>ab[]</p>");
+
+            const clipboardData = new DataTransfer();
+            clipboardData.setData(
+                "application/vnd.odoo.odoo-editor",
+                "<p>mailto:user@domain.com</p>"
+            );
+            clipboardData.setData("text/plain", "mailto:user@domain.com");
+            await manuallyDispatchProgrammaticEvent(el, "paste", { clipboardData });
+            expect(cleanLinkArtifacts(getContent(el))).toBe(
+                '<p>ab<a href="mailto:user@domain.com">mailto:user@domain.com</a>[]</p>'
+            );
+        });
+
+        test("should transform a mail URL when pasting multiple URLs among text", async () => {
+            await testEditor({
+                contentBefore: "<p>ab []</p>",
+                stepFunction: async (editor) => {
+                    pasteText(editor, "visit https://google.com user@domain.com");
+                },
+                contentAfter:
+                    '<p>ab visit <a href="https://google.com">https://google.com</a> <a href="mailto:user@domain.com">user@domain.com</a>[]</p>',
             });
         });
     });
@@ -3135,20 +3552,23 @@ describe("link", () => {
             });
         });
 
-        test("should paste and transform plain text content over a link if all of its contents is selected (not collapsed)", async () => {
+        test("should paste and transform plain text content over a link if all of its contents is selected (not collapsed) (1)", async () => {
             await testEditor({
                 contentBefore: '<p><a href="#">[xyz]</a></p>',
                 stepFunction: async (editor) => {
                     pasteText(editor, "www.odoo.com");
                 },
-                contentAfter: '<p><a href="http://www.odoo.com">www.odoo.com</a>[]</p>',
+                contentAfter: '<p><a href="https://www.odoo.com">www.odoo.com</a>[]</p>',
             });
+        });
+
+        test("should paste and transform plain text content over a link if all of its contents is selected (not collapsed) (2)", async () => {
             await testEditor({
                 contentBefore: '<p><a href="#">[xyz]</a></p>',
                 stepFunction: async (editor) => {
                     pasteText(editor, "abc www.odoo.com xyz");
                 },
-                contentAfter: '<p>abc <a href="http://www.odoo.com">www.odoo.com</a> xyz[]</p>',
+                contentAfter: '<p>abc <a href="https://www.odoo.com">www.odoo.com</a> xyz[]</p>',
             });
         });
 
@@ -3640,6 +4060,30 @@ describe("Odoo editor own html", () => {
             contentAfter: "<p>a[]b</p>",
         });
     });
+
+    test("should convert unsupported base containers", async () => {
+        class TestSystemPlugin extends Plugin {
+            static id = "x";
+            resources = {
+                system_classes: ["x"],
+                system_attributes: ["data-x"],
+            };
+        }
+        await testEditor({
+            contentBefore: "<p>a[]</p><p>b</p>",
+            stepFunction: async (editor) => {
+                pasteOdooEditorHtml(
+                    editor,
+                    `<div>c</div><div class="x y" data-x="system">d</div><div style="color: red">e</div>`
+                );
+            },
+            contentAfter: `<p>ac</p><p class="y">d</p><p style="color: red">e[]</p><p>b</p>`,
+            config: {
+                baseContainers: ["P"],
+                Plugins: [...MAIN_PLUGINS, TestSystemPlugin],
+            },
+        });
+    });
 });
 
 describe("editable in iframe", () => {
@@ -3647,6 +4091,42 @@ describe("editable in iframe", () => {
         const { el, editor } = await setupEditor("<p>[]</p>", { props: { iframe: true } });
         pasteOdooEditorHtml(editor, `<p>text<b>bold text</b>more text</p>`);
         expect(getContent(el)).toBe("<p>text<b>bold text</b>more text[]</p>");
+    });
+});
+
+describe("paste in contenteditable span", () => {
+    test("should unwrap block when pasting inside a contenteditable span", async () => {
+        const { el, editor } = await setupEditor(
+            `<p contenteditable="false"><span contenteditable="true">[]</span></p>`
+        );
+        pasteOdooEditorHtml(editor, `<h1>text<b>bold text</b>more text</h1>`);
+        expect(getContent(el)).toBe(
+            `<p data-selection-placeholder=""><br></p><p contenteditable="false"><span contenteditable="true">text<b>bold text</b>more text[]</span></p><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+        );
+    });
+    test("should unwrap block with br between them when pasting inside a contenteditable span", async () => {
+        const { el, editor } = await setupEditor(
+            `<p contenteditable="false"><span contenteditable="true">[]</span></p>`
+        );
+        pasteOdooEditorHtml(
+            editor,
+            `<p>a paragraph</p><h1>text<b>bold text</b>more text</h1><p>another</p>`
+        );
+        expect(getContent(el)).toBe(
+            `<p data-selection-placeholder=""><br></p><p contenteditable="false"><span contenteditable="true">a paragraph<br>text<b>bold text</b>more text<br>another[]</span></p><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+        );
+    });
+    test("should unwrap block with br between them when pasting in text inside a contenteditable span", async () => {
+        const { el, editor } = await setupEditor(
+            `<p contenteditable="false"><span contenteditable="true">ab[]cd</span></p>`
+        );
+        pasteOdooEditorHtml(
+            editor,
+            `<p>a paragraph</p><h1>text<b>bold text</b>more text</h1><p>another</p>`
+        );
+        expect(getContent(el)).toBe(
+            `<p data-selection-placeholder=""><br></p><p contenteditable="false"><span contenteditable="true">aba paragraph<br>text<b>bold text</b>more text<br>another[]cd</span></p><p data-selection-placeholder="" style="margin: -9px 0px 8px;"><br></p>`
+        );
     });
 });
 
@@ -3883,8 +4363,8 @@ ${"            "}
             </tr>
             <tr>
                 <td>14pt MONO TEXT
-                []</td>
-            </tr>
+                </td>
+            <td><p>[]<br></p></td></tr>
         </tbody></table>`,
         });
     });
@@ -3993,8 +4473,8 @@ ${"        "}
                     text on color background</td>
             </tr>
             <tr>
-                <td>14pt MONO TEXT[]</td>
-            </tr>
+                <td>14pt MONO TEXT</td>
+            <td><p>[]<br></p></td></tr>
         </tbody>
     </table>`,
         });
@@ -4122,9 +4602,9 @@ ${"        "}
         </tr>
         <tr>
             <td>
-                14pt MONO TEXT[]
+                14pt MONO TEXT
             </td>
-        </tr>
+        <td><p>[]<br></p></td></tr>
     </tbody></table>`,
         });
     });
@@ -4192,8 +4672,8 @@ ${"        "}
                         <table class="table table-bordered o_table">
                             <tbody>
                                 <tr>
-                                    <th>1</th>
-                                    <th>2</th>
+                                    <th class="o_table_header">1</th>
+                                    <th class="o_table_header">2</th>
                                 </tr>
                                 <tr>
                                     <td>1</td>
@@ -4230,8 +4710,8 @@ ${"        "}
                         <table class="table table-bordered o_table">
                             <tbody>
                                 <tr>
-                                    <th>1</th>
-                                    <th>2[]</th>
+                                    <th class="o_table_header">1</th>
+                                    <th class="o_table_header">2[]</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -4313,9 +4793,9 @@ describe("onDrop", () => {
         const dragdata = new DataTransfer();
         await dispatch(imgElement, "dragstart", { dataTransfer: dragdata });
         await animationFrame();
-        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor-node");
+        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor");
         expect(imageHTML).toBe(
-            `<img class="img-fluid" data-file-name="image.png" src="${base64Image}">`
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image}"></p>`
         );
 
         const dropData = new DataTransfer();
@@ -4323,13 +4803,248 @@ describe("onDrop", () => {
             "text/html",
             `<meta http-equiv="Content-Type" content="text/html;charset=UTF-8"><img src="${base64Image}">`
         );
-        // Simulate the application/vnd.odoo.odoo-editor-node data that the browser would do.
-        dropData.setData("application/vnd.odoo.odoo-editor-node", imageHTML);
+        // Simulate the application/vnd.odoo.odoo-editor data that the browser would do.
+        dropData.setData("application/vnd.odoo.odoo-editor", imageHTML);
         await dispatch(pElement, "drop", { dataTransfer: dropData });
         await animationFrame();
 
         expect(getContent(el)).toBe(
-            `<p>ab<img class="img-fluid" data-file-name="image.png" src="${base64Image}">[]c</p>`
+            `<p>ab<img src="${base64Image}" data-file-name="image.png" class="img-fluid">[]c</p>`
+        );
+    });
+    test("should drag and drop an image after another image", async () => {
+        const base64Image =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+        const base64Image2 =
+            "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
+
+        const { el } = await setupEditor(
+            `<p>[<img class="img-fluid" data-file-name="image.png" src="${base64Image}">]<img class="img-fluid" data-file-name="image.png" src="${base64Image2}"></p>`
+        );
+        const pElement = el.firstChild;
+        const firstImage = pElement.childNodes[0];
+
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({
+                offsetNode: pElement,
+                offset: pElement.childNodes.length,
+            }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(firstImage, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor");
+        expect(imageHTML).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image}"></p>`
+        );
+
+        const dropData = new DataTransfer();
+        dropData.setData(
+            "text/html",
+            `<meta http-equiv="Content-Type" content="text/html;charset=UTF-8"><img src="${base64Image}">`
+        );
+        // Simulate the application/vnd.odoo.odoo-editor data that the browser would do.
+        dropData.setData("application/vnd.odoo.odoo-editor", imageHTML);
+        await dispatch(pElement, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image2}"><img src="${base64Image}" data-file-name="image.png" class="img-fluid">[]</p>`
+        );
+    });
+    test("should drag and drop third image after first image", async () => {
+        const base64Image1 =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC";
+        const base64Image2 =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+        const base64Image3 =
+            "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
+
+        const { el } = await setupEditor(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image1}"><img class="img-fluid" data-file-name="image.png" src="${base64Image2}">[<img class="img-fluid" data-file-name="image.png" src="${base64Image3}">]</p>`
+        );
+        const pElement = el.firstChild;
+        const firstImage = pElement.childNodes[0];
+
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: pElement, offset: 1 }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(firstImage, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor");
+        expect(imageHTML).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image3}"></p>`
+        );
+
+        const dropData = new DataTransfer();
+        dropData.setData(
+            "text/html",
+            `<meta http-equiv="Content-Type" content="text/html;charset=UTF-8"><img src="${base64Image3}">`
+        );
+        // Simulate the application/vnd.odoo.odoo-editor data that the browser would do.
+        dropData.setData("application/vnd.odoo.odoo-editor", imageHTML);
+        await dispatch(pElement, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image1}"><img src="${base64Image3}" data-file-name="image.png" class="img-fluid">[]<img class="img-fluid" data-file-name="image.png" src="${base64Image2}"></p>`
+        );
+    });
+    test("should drag and drop multiple images after another image", async () => {
+        const base64Image1 =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mP8z8BQz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC";
+        const base64Image2 =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+        const base64Image3 =
+            "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
+
+        const { el } = await setupEditor(
+            `<p>[<img class="img-fluid" data-file-name="image.png" src="${base64Image1}"><img class="img-fluid" data-file-name="image.png" src="${base64Image2}">]<img class="img-fluid" data-file-name="image.png" src="${base64Image3}"></p>`
+        );
+        const pElement = el.firstChild;
+        const firstImage = pElement.childNodes[0];
+
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({
+                offsetNode: pElement,
+                offset: pElement.childNodes.length,
+            }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(firstImage, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor");
+        expect(imageHTML).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image1}"><img class="img-fluid" data-file-name="image.png" src="${base64Image2}"></p>`
+        );
+
+        const dropData = new DataTransfer();
+        dropData.setData(
+            "text/html",
+            `<meta http-equiv="Content-Type" content="text/html;charset=UTF-8"><img src="${base64Image1}"><img src="${base64Image2}">`
+        );
+        // Simulate the application/vnd.odoo.odoo-editor data that the browser would do.
+        dropData.setData("application/vnd.odoo.odoo-editor", imageHTML);
+        await dispatch(pElement, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image3}"><img src="${base64Image1}" data-file-name="image.png" class="img-fluid"><img src="${base64Image2}" data-file-name="image.png" class="img-fluid">[]</p>`
+        );
+    });
+    test("should drag and drop banner", async () => {
+        const { el } = await setupEditor(
+            `<p>[a</p>
+            <div class="o_editor_banner user-select-none o-contenteditable-false lh-1 d-flex align-items-center alert alert-info pb-0 pt-3" data-oe-role="status" contenteditable="false" role="status">
+                <i class="o_editor_banner_icon mb-3 fst-normal" data-oe-aria-label="Banner Info" aria-label="Banner Info">💡</i>
+                <div class="o_editor_banner_content o-contenteditable-true w-100 px-3" contenteditable="true">
+                    <p>Test</p>
+                </div>
+            </div>
+            <p>b]</p>
+            <p>c</p>`
+        );
+
+        const bannerElement = el.querySelector(".o_editor_banner");
+        const targetNodeForDrop = el.lastChild;
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({
+                offsetNode: targetNodeForDrop,
+                offset: nodeSize(targetNodeForDrop),
+            }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(bannerElement, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+        const odooEditorData = dragdata.getData("application/vnd.odoo.odoo-editor");
+        const textHtml = dragdata.getData("text/html");
+        const dropData = new DataTransfer();
+        dropData.setData("text/html", textHtml);
+        // Simulate the application/vnd.odoo.odoo-editor data that the browser would do.
+        dropData.setData("application/vnd.odoo.odoo-editor", odooEditorData);
+        await dispatch(targetNodeForDrop, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            `<p><br></p><p>ca
+            </p><div role="status" contenteditable="false" data-oe-role="status" class="o_editor_banner user-select-none o-contenteditable-false lh-1 d-flex align-items-center alert alert-info pb-0 pt-3">
+                <i aria-label="Banner Info" data-oe-aria-label="Banner Info" class="o_editor_banner_icon mb-3 fst-normal">💡</i>
+                <div contenteditable="true" class="o_editor_banner_content o-contenteditable-true w-100 px-3">
+                    <p>Test</p>
+                </div>
+            </div><p>b[]</p>`
+        );
+    });
+    test("should drag and drop icon", async () => {
+        const { el } = await setupEditor(
+            `<p>[a</p><p><span class="fa fa-heart"></span>b]</p><p>c</p>`
+        );
+        const iconElement = el.querySelector(".fa");
+        const targetNodeForDrop = el.lastChild;
+
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({
+                offsetNode: targetNodeForDrop,
+                offset: nodeSize(targetNodeForDrop),
+            }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(iconElement, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+
+        const odooEditorData = dragdata.getData("application/vnd.odoo.odoo-editor");
+        const textHtml = dragdata.getData("text/html");
+        const dropData = new DataTransfer();
+        dropData.setData("text/html", textHtml);
+        // Simulate the application/vnd.odoo.odoo-editor-node data that the browser would do.
+        dropData.setData("application/vnd.odoo.odoo-editor-node", odooEditorData);
+        await dispatch(targetNodeForDrop, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            '<p><br></p><p>ca</p><p>\ufeff<span class="fa fa-heart" contenteditable="false">\u200b</span>\ufeffb[]</p>'
+        );
+    });
+
+    test("should use a live range for the drop position from caretPositionFromPoint", async () => {
+        const base64Image =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3Y5AAAADklEQVQI12P4AIX8EAgALgAD/aNpbtEAAAAASUVORK5CYII=";
+
+        const { el } = await setupEditor(
+            `<p>a[<img class="img-fluid" data-file-name="image.png" src="${base64Image}">]</p>`
+        );
+        const pElement = el.firstChild;
+        const imgElement = pElement.lastChild;
+
+        patchWithCleanup(document, {
+            caretPositionFromPoint: () => ({ offsetNode: pElement, offset: 2 }),
+        });
+
+        const dragdata = new DataTransfer();
+        await dispatch(imgElement, "dragstart", { dataTransfer: dragdata });
+        await animationFrame();
+        const imageHTML = dragdata.getData("application/vnd.odoo.odoo-editor");
+        expect(imageHTML).toBe(
+            `<p><img class="img-fluid" data-file-name="image.png" src="${base64Image}"></p>`
+        );
+
+        const dropData = new DataTransfer();
+        dropData.setData(
+            "text/html",
+            `<meta http-equiv="Content-Type" content="text/html;charset=UTF-8"><img src="${base64Image}">`
+        );
+        dropData.setData("application/vnd.odoo.odoo-editor", imageHTML);
+        await dispatch(pElement, "drop", { dataTransfer: dropData });
+        await animationFrame();
+
+        expect(getContent(el)).toBe(
+            `<p>a<img src="${base64Image}" data-file-name="image.png" class="img-fluid">[]</p>`
         );
     });
 });

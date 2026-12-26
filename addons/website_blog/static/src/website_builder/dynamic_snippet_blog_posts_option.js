@@ -20,6 +20,9 @@ export class DynamicSnippetBlogPostsOption extends BaseOptionComponent {
             templateKey: el.dataset.templateKey,
         }));
     }
+    coverImageActiveParam() {
+        return { mainParam: "blog_posts_post_cover_active", defaultValue: true };
+    }
     showPictureSizeOption() {
         return [
             "website_blog.dynamic_filter_template_blog_post_big_picture",
@@ -64,6 +67,12 @@ export class DynamicSnippetBlogPostsOption extends BaseOptionComponent {
         return (
             this.templateKeyState.templateKey ===
             "website_blog.dynamic_filter_template_blog_post_big_picture"
+        );
+    }
+    showCoverImage() {
+        return (
+            this.templateKeyState.templateKey ===
+            "website_blog.dynamic_filter_template_blog_post_single_aside"
         );
     }
 }

@@ -19,9 +19,17 @@
         display: flex;
         flex-wrap: wrap;
         bottom: 1rem;
+        pointer-events: none;
+        left: 0;
+        right: 0;
+        justify-content: center;
 
         input[type=radio] {
-            display: none;
+            // Hide radios visually but keep them focusable for keyboard
+            // navigation.
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
         }
 
         .btn-group {
@@ -32,6 +40,7 @@
         button, label {
             cursor: pointer !important;
             padding: 0.2rem 0.3rem;
+            pointer-events: auto;
         }
 
         label {
@@ -43,7 +52,7 @@
             }
         }
 
-        button:not(.btn), label {
+        button:not(.btn), label, label:active {
             margin: 0;
             border: none;
             border-right: 1px solid $o-we-bg;
@@ -60,6 +69,12 @@
                 border-bottom-right-radius: 0.25rem;
                 border-right: none;
             }
+        }
+
+        button:focus-visible, label:focus-within {
+            box-shadow: unset;
+            outline: 1px solid $o-we-color;
+            z-index: 1;
         }
     }
 }

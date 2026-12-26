@@ -3,41 +3,58 @@
 # * pos_restaurant
 #
 # Translators:
-# Dorin Hongu <dhongu@gmail.com>, 2022, 2025.
+# Dorin Hongu <dhongu@gmail.com>, 2022, 2025, 2026.
 # Hongu Cosmin <cosmin513@gmail.com>, 2022
 # Cozmin Candea <office@terrabit.ro>, 2022
 # Foldi Robert <foldirobert@nexterp.ro>, 2022
 # Martin Trigaux, 2022
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
-# Adrian Cocos <adrian.cocos@capps.ai>, 2025.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# Adrian Cocos <adrian.cocos@capps.ai>, 2025, 2026.
+# Alin Ilie <alin.ilie@logit-solutions.com>, 2025, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-07 18:35+0000\n"
-"PO-Revision-Date: 2025-11-27 09:02+0000\n"
-"Last-Translator: Adrian Cocos <adrian.cocos@capps.ai>\n"
+"POT-Creation-Date: 2026-10-30 17:37+0000\n"
+"PO-Revision-Date: 2026-12-02 20:41+0000\n"
+"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "pos_restaurant/ro/>\n"
 "Language: ro\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=3; plural=n==1 ? 0 : "
-"(n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2;\n"
-"X-Generator: Weblate 5.14.3\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2;\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_restaurant
 #. odoo-javascript
-#: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
-msgid " and $1"
+#: code:addons/pos_restaurant/static/src/app/screens/split_bill_screen/split_bill_screen.xml:0
+msgid "% discount"
+msgstr "Reducere (%)"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/tip_screen/tip_screen.js:0
+msgid ""
+"%(amount)s is more than 25% of the order's total amount. Are you sure of "
+"this tip amount?"
 msgstr ""
+"Bacșișul de %(amount)s depășește 25% din valoarea totală a comenzii. "
+"Confirmați valoarea bacșișului?"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/tip_screen/tip_screen.js:0
+msgid "%(original)s + %(tip)s tip = %(overall)s"
+msgstr "%(original)s + bacșiș de %(tip)s = %(overall)s"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "%s, sent to the kitchen"
-msgstr ""
+msgstr "%s, trimis în bucătărie"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -160,7 +177,7 @@ msgstr "Permiteți imprimarea bonului fiscal înainte de plată"
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_pos_config__iface_printbill
 msgid "Allows to print the Bill before payment."
-msgstr "Permite să imprimați factura înainte de efectuarea plății"
+msgstr "Permite imprimarea notei de plată înainte de încasare."
 
 #. module: pos_restaurant
 #: model:product.attribute.value,name:pos_restaurant.pav_extras_pizza_anchovy
@@ -186,6 +203,7 @@ msgstr "Arhivat"
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
+#: code:addons/pos_restaurant/static/src/app/screens/tip_screen/tip_screen.js:0
 msgid "Are you sure?"
 msgstr "Sunteți sigur?"
 
@@ -330,7 +348,7 @@ msgstr "Cocktailuri"
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_table__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: pos_restaurant
 #: model:ir.model,name:pos_restaurant.model_res_config_settings
@@ -360,17 +378,17 @@ msgstr "Curs"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "Course %s fired"
-msgstr ""
+msgstr "Cursul %s a fost concediat"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_order_line__course_id
 msgid "Course Ref"
-msgstr ""
+msgstr "Referință curs"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_order_course__index
 msgid "Course index"
-msgstr ""
+msgstr "Index curs"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_order__course_ids
@@ -400,7 +418,7 @@ msgstr "Creat în"
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_config__default_screen
 #: model:ir.model.fields,field_description:pos_restaurant.field_res_config_settings__pos_default_screen
 msgid "Default Screen"
-msgstr ""
+msgstr "Ecran implicit"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -433,7 +451,7 @@ msgstr "Consumă la fața locului"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/pos_order.js:0
 msgid "Direct Sale"
-msgstr ""
+msgstr "Vânzare directă"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -468,7 +486,7 @@ msgstr "Tipărirea rapidă a bonurilor fiscale"
 #. module: pos_restaurant
 #: model:ir.model,name:pos_restaurant.model_pos_preset
 msgid "Easily load a set of configuration options"
-msgstr ""
+msgstr "Încărcați cu ușurință un set de opțiuni de configurare"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -492,7 +510,8 @@ msgstr "Activare divizare factura în punctul de vânzare."
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
 msgid "Encountered error when loading image. Please try again."
-msgstr "Eroare întâlnită la încărcarea imaginii. Vă rugăm să încercați din nou."
+msgstr ""
+"Eroare întâlnită la încărcarea imaginii. Vă rugăm să încercați din nou."
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -532,7 +551,7 @@ msgstr "Fișier"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/product_screen/actionpad_widget/actionpad_widget.js:0
 msgid "Fire %s"
-msgstr ""
+msgstr "Fire %s"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -544,7 +563,7 @@ msgstr "Concediat"
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_order_course__fired_date
 msgid "Fired Date"
-msgstr ""
+msgstr "Data declanșării"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_table__floor_id
@@ -616,6 +635,8 @@ msgstr "Pentru comoditate, oferim următoarele calcule de gratuitate:"
 #: model:ir.model.fields,help:pos_restaurant.field_pos_preset__use_guest
 msgid "Force guest selection when clicking on order button in PoS restaurant"
 msgstr ""
+"Forțează selectarea oaspetelui atunci când se face clic pe butonul de "
+"comandă în restaurantul PoS"
 
 #. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.pos_food_funghi_product_template
@@ -638,6 +659,8 @@ msgid "Grilled vegetables"
 msgstr "Legume la grătar"
 
 #. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_preset__use_guest
 msgid "Guest"
 msgstr "Oaspete"
@@ -657,7 +680,7 @@ msgstr "Înălțime"
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_table__position_h
 msgid "Horizontal Position"
-msgstr "Pozitie orizontală"
+msgstr "Poziție orizontală"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_config__id
@@ -694,6 +717,7 @@ msgid ""
 "It seems that the order has not been sent. Would you like to send it to "
 "preparation?"
 msgstr ""
+"Se pare că comanda nu a fost trimisă. Doriți să o trimiteți spre pregătire?"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -720,6 +744,18 @@ msgstr "Ultima actualizare făcută de"
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_table__write_date
 msgid "Last Updated on"
 msgstr "Ultima actualizare pe"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
+msgid "Link Table"
+msgstr "Conectează masa"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
+msgid "Link Table %(sourceTable)s with %(destinationTable)s"
+msgstr "Conectează masa %(sourceTable)s cu masa %(destinationTable)s"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -903,7 +939,7 @@ msgstr "Ref comandă"
 #. module: pos_restaurant
 #: model:ir.model,name:pos_restaurant.model_restaurant_order_course
 msgid "POS Restaurant Order Course"
-msgstr ""
+msgstr "Curs de comandă în restaurantul POS"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_restaurant_table__parent_id
@@ -980,6 +1016,9 @@ msgid ""
 "this floor.\n"
 "Open session: %(session_names)s"
 msgstr ""
+"Închide și validează următoarea sesiune POS deschisă înainte de a modifica "
+"planul sălii.\n"
+"Sesiune deschisă: %(session_names)s"
 
 #. module: pos_restaurant
 #: model:ir.model,name:pos_restaurant.model_pos_config
@@ -1035,7 +1074,7 @@ msgstr "Cartofi cu cimbru"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/receipt_screen/order_receipt/order_receipt.xml:0
 msgid "Pro forma receipt"
-msgstr ""
+msgstr "Chitanță pro forma"
 
 #. module: pos_restaurant
 #: model:product.template,description_sale:pos_restaurant.product_aperol_spritz_product_template
@@ -1063,13 +1102,20 @@ msgstr "Eliberează masa"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
 msgid "Removing a floor cannot be undone. Do you still want to remove %s?"
-msgstr "Îndepărtarea unui etaj nu poate fi anulată. Mai doriți să eliminați %s?"
+msgstr ""
+"Îndepărtarea unui etaj nu poate fi anulată. Mai doriți să eliminați %s?"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
 msgid "Removing a table cannot be undone"
 msgstr "Eliminarea unei mese nu poate fi anulată"
+
+#. module: pos_restaurant
+#. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/floor_screen/floor_screen.js:0
+msgid "Removing floor %s"
+msgstr "Se elimină etajul %s"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1169,7 +1215,7 @@ msgstr "Selectați masa pentru a transfera comanda"
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.res_config_settings_view_form
 msgid "Select the table first or after registering the order"
-msgstr ""
+msgstr "Selectați mai întâi masa sau după înregistrarea comenzii"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1187,13 +1233,13 @@ msgstr "Secvență"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/product_screen/actionpad_widget/actionpad_widget.xml:0
 msgid "Set Tab"
-msgstr ""
+msgstr "Setare filă"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/product_screen/actionpad_widget/actionpad_widget.xml:0
 msgid "Set Table"
-msgstr ""
+msgstr "Setați masa"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_config__set_tip_after_payment
@@ -1275,7 +1321,7 @@ msgstr "Subtotal"
 #. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.sushi_drink_combo_product_template
 msgid "Sushi Lunch Combo"
-msgstr ""
+msgstr "Combo prânz cu sushi"
 
 #. module: pos_restaurant
 #: model:product.attribute.value,name:pos_restaurant.pav_sides_sweet_potato
@@ -1325,7 +1371,7 @@ msgstr "Tabele"
 #. module: pos_restaurant
 #: model:pos.preset,name:pos_restaurant.pos_takeout_preset
 msgid "Takeout"
-msgstr ""
+msgstr "Mâncare la pachet"
 
 #. module: pos_restaurant
 #: model:product.template,description_sale:pos_restaurant.product_margarita_product_template
@@ -1345,7 +1391,7 @@ msgstr "Culoarea de fundal a etajului într-un format compatibil html"
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_restaurant_table__seats
 msgid "The default number of customer served at this table."
-msgstr "Numărul implicit de client servit la această masă"
+msgstr "Numărul implicit de clienți deserviți la această masă."
 
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_restaurant_table__table_number
@@ -1361,7 +1407,7 @@ msgstr "Masa părinte dacă această masă face parte dintr-un grup de mese"
 #: model:ir.model.fields,help:pos_restaurant.field_pos_config__floor_ids
 #: model:ir.model.fields,help:pos_restaurant.field_res_config_settings__pos_floor_ids
 msgid "The restaurant floors served by this point of sale."
-msgstr "Etejele restaurantului deservite de acest punct de vânzare."
+msgstr "Etajele restaurantului deservite de acest punct de vânzare."
 
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_pos_order__table_id
@@ -1455,7 +1501,7 @@ msgstr "Transfer"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "Transfer \"%s\" to:"
-msgstr ""
+msgstr "Transferă „%s” către:"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1467,13 +1513,13 @@ msgstr "Transferă / Combină"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "Transfer all products of \"%s\" into:"
-msgstr ""
+msgstr "Transferă toate produsele „%s” în:"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Transfer course"
-msgstr ""
+msgstr "Transfer curs"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1512,7 +1558,7 @@ msgstr "Vodka 42 Below, lime, zahăr, bere de ghimbir"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "Warning !"
-msgstr ""
+msgstr "Atenție!"
 
 #. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.water_product_template
@@ -1546,9 +1592,15 @@ msgstr "Lățime"
 
 #. module: pos_restaurant
 #. odoo-javascript
+#: code:addons/pos_restaurant/static/src/app/screens/split_bill_screen/split_bill_screen.xml:0
+msgid "With"
+msgstr "Cu"
+
+#. module: pos_restaurant
+#. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "You are currently transferring the order %s"
-msgstr ""
+msgstr "În prezent transferați comanda %s"
 
 #. module: pos_restaurant
 #. odoo-python
@@ -1556,8 +1608,8 @@ msgstr ""
 msgid ""
 "You cannot delete a floor when orders are still in draft for this floor."
 msgstr ""
-"Nu puteți șterge un etaj atunci când sunt încă în stare ciornă comenzi "
-"pentru acest etaj."
+"Nu puteți șterge un etaj cât timp există comenzi în starea „Ciornă” pentru "
+"acesta."
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1586,7 +1638,7 @@ msgstr "Nu puteți șterge o masă cu comenzi încă în stare de ciornă."
 #. odoo-python
 #: code:addons/pos_restaurant/models/pos_preset.py:0
 msgid "You cannot delete the master preset(s)."
-msgstr ""
+msgstr "Nu puteți șterge presetările principale."
 
 #. module: pos_restaurant
 #. odoo-python
@@ -1612,25 +1664,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "You cannot transfer an order to itself"
-msgstr ""
-
-#. module: pos_restaurant
-#. odoo-javascript
-#: code:addons/pos_restaurant/static/src/app/components/tip_receipt/tip_receipt.xml:0
-msgid "________________________"
-msgstr "________________________"
-
-#. module: pos_restaurant
-#. odoo-javascript
-#: code:addons/pos_restaurant/static/src/app/components/tip_receipt/tip_receipt.xml:0
-msgid "______________________________________________"
-msgstr "______________________________________________"
+msgstr "Nu puteți transfera o comandă către ea însăși"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/services/pos_store.js:0
 msgid "e.g. John"
-msgstr ""
+msgstr "de exemplu, John"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1642,7 +1682,16 @@ msgstr "articole"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/screens/split_bill_screen/split_bill_screen.xml:0
 msgid "product(s) selected"
-msgstr ""
+msgstr "produs(e) selectat(e)"
+
+#~ msgid " and $1"
+#~ msgstr " și 1"
+
+#~ msgid "________________________"
+#~ msgstr "________________________"
+
+#~ msgid "______________________________________________"
+#~ msgstr "______________________________________________"
 
 #~ msgid "Add"
 #~ msgstr "Adaugă"

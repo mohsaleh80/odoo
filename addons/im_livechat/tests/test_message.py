@@ -5,8 +5,9 @@ from markupsafe import Markup
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError
-from odoo.tests.common import users, tagged
-from odoo.addons.mail.tests.common import MailCommon
+from odoo.tools import mute_logger
+from odoo.tests.common import JsonRpcException, users, tagged
+from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.im_livechat.tests.chatbot_common import ChatbotCase
 
@@ -191,6 +192,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                 "mail.thread": self._filter_threads_fields(
                     {
                         "display_name": "test1 Ernest Employee",
+                        "has_mail_thread": True,
                         "id": channel_livechat_1.id,
                         "model": "discuss.channel",
                         "module_icon": "/mail/static/description/icon.png",
@@ -219,7 +221,11 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                     },
                 ),
                 "res.users": self._filter_users_fields(
-                    {"id": self.users[1].id, "share": False},
+                    {
+                        "id": self.users[1].id,
+                        "partner_id": self.users[1].partner_id.id,
+                        "share": False,
+                    },
                 ),
             },
         )
@@ -248,8 +254,6 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
             rating = self.env["rating.rating"].sudo().search([], order="id desc", limit=1)
             return (
                 [
-                    # channel last interest (not asserted below)
-                    (self.env.cr.dbname, "discuss.channel", channel.id),
                     # unread counter/new message separator (not asserted below)
                     (self.env.cr.dbname, "res.partner", self.env.user.partner_id.id),
                     # new_message
@@ -300,6 +304,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                                 "mail.thread": self._filter_threads_fields(
                                     {
                                         "display_name": "Chell Gladys Ernest Employee",
+                                        "has_mail_thread": True,
                                         "id": channel.id,
                                         "model": "discuss.channel",
                                         "module_icon": "/mail/static/description/icon.png",
@@ -329,7 +334,11 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                                     },
                                 ),
                                 "res.users": self._filter_users_fields(
-                                    {"id": self.env.user.id, "share": True},
+                                    {
+                                        "id": self.env.user.id,
+                                        "partner_id": self.env.user.partner_id.id,
+                                        "share": True,
+                                    },
                                 ),
                             },
                             "id": channel.id,
@@ -347,3 +356,135 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                     "reason": "Good service",
                 },
             )
+
+    def test_livechat_routes_only_on_own_livechat_conversation(self):
+        channel = self.env["discuss.channel"].create({"name": "General", "group_public_id": False})
+        self.assertEqual(channel.channel_type, "channel")
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": channel.id, "rate": 5},
+            ),
+        )
+        self.assertFalse(channel.rating_ids)
+        self.make_jsonrpc_request(
+            "/chatbot/restart",
+            {"channel_id": channel.id, "chatbot_script_id": self.chatbot_script.id},
+        )
+        self.make_jsonrpc_request(
+            "/chatbot/step/trigger",
+            {"channel_id": channel.id, "chatbot_script_id": self.chatbot_script.id},
+        )
+        self.assertFalse(channel.message_ids)
+        im_livechat_channel = self.env["im_livechat.channel"].create({
+            "name": "support",
+            "user_ids": [Command.link(self.users[0].id)],
+        })
+        self.env["mail.presence"]._update_presence(self.users[0])
+        livechat = self.env["discuss.channel"].browse(
+            self.make_jsonrpc_request(
+                "/im_livechat/get_session",
+                {"channel_id": im_livechat_channel.id},
+            )["channel_id"],
+        )
+        self.assertEqual(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": livechat.id, "rate": 5},
+            ),
+            livechat.rating_ids.id,
+        )
+        with (
+            self.mock_mail_gateway(),
+            mute_logger("odoo.http"),
+            self.assertRaisesRegex(JsonRpcException, "odoo.http.SessionExpiredException"),
+        ):
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": livechat.id, "email": "visitor@example.com"},
+            )
+        self.assertFalse(self._new_mails)
+        self.assertTrue(self.user_portal.share)
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        portal_livechat_id = self.make_jsonrpc_request(
+            "/im_livechat/get_session",
+            {"channel_id": im_livechat_channel.id},
+        )["channel_id"]
+        with (
+            self.mock_mail_gateway(),
+            mute_logger("odoo.http"),
+            self.assertRaisesRegex(JsonRpcException, "werkzeug.exceptions.NotFound"),
+        ):
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": portal_livechat_id, "email": "visitor@example.com"},
+            )
+        self.assertFalse(self._new_mails)
+        channel._add_members(users=self.users[0])
+        self.authenticate(self.users[0].login, self.password)
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": channel.id, "rate": 5},
+            ),
+        )
+        self.assertFalse(channel.rating_ids)
+        with self.mock_mail_gateway():
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": channel.id, "email": "visitor@example.com"},
+            )
+        self.assertFalse(self._new_mails)
+        with self.mock_mail_gateway():
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": livechat.id, "email": "visitor@example.com"},
+            )
+        self.assertEqual(len(self._new_mails), 1)
+        agent_member = livechat.channel_member_ids.filtered(lambda m: m.partner_id == self.users[0].partner_id)
+        self.assertEqual(agent_member.livechat_member_type, "agent")
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": livechat.id, "rate": 1},
+            ),
+        )
+        manager = mail_new_test_user(
+            self.env,
+            login="manager",
+            groups="base.group_user,im_livechat.im_livechat_group_manager",
+        )
+        self.assertTrue(manager.has_group("im_livechat.im_livechat_group_manager"))
+        self.authenticate(manager.login, manager.login)
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": livechat.id, "rate": 1},
+            ),
+        )
+        self.assertEqual(livechat.rating_ids.rating, 5)
+        self.make_jsonrpc_request("/im_livechat/visitor_leave_session", {"channel_id": livechat.id})
+        self.assertFalse(livechat.livechat_end_dt)
+        messages = livechat.message_ids
+        self.make_jsonrpc_request(
+            "/chatbot/restart",
+            {"channel_id": livechat.id, "chatbot_script_id": self.chatbot_script.id},
+        )
+        self.assertEqual(livechat.message_ids, messages)
+        tag = self.env["im_livechat.conversation.tag"].create({"name": "Returning"})
+        for route, params in [
+            ("/im_livechat/session/update_note", {"note": "<p>Returning customer</p>"}),
+            ("/im_livechat/session/update_status", {"livechat_status": "waiting"}),
+            ("/im_livechat/conversation/update_tags", {"tag_ids": tag.ids}),
+        ]:
+            with mute_logger("odoo.http"), self.assertRaisesRegex(JsonRpcException, "werkzeug.exceptions.NotFound"):
+                self.make_jsonrpc_request(route, {"channel_id": channel.id, **params})
+            self.make_jsonrpc_request(route, {"channel_id": livechat.id, **params})
+        self.assertEqual(self.url_open(f"/im_livechat/download_transcript/{channel.id}").status_code, 404)
+        self.assertEqual(self.url_open(f"/im_livechat/download_transcript/{livechat.id}").status_code, 200)
+        self.assertFalse(channel.livechat_note)
+        self.assertFalse(channel.livechat_status)
+        self.assertFalse(channel.livechat_conversation_tag_ids)
+        self.assertEqual(livechat.livechat_note, Markup("<p>Returning customer</p>"))
+        self.assertEqual(livechat.livechat_status, "waiting")
+        self.assertEqual(livechat.livechat_conversation_tag_ids, tag)

@@ -252,6 +252,20 @@ class TestProductPricelist(ProductCommon):
         # product price use the currency of the pricelist
         self.assertEqual(price, 10090)
 
+    def test_23_price_min_margin_without_max_margin(self):
+        pricelist = self.env['product.pricelist'].create({
+            'name': 'Min Margin Pricelist',
+            'item_ids': [Command.create({
+                'compute_price': 'formula',
+                'base': 'list_price',
+                'price_discount': 5,
+                'price_min_margin': 10,
+            })],
+        })
+        price = pricelist._get_product_price(self.monitor, quantity=1.0)
+        # 1000 - 5% = 950, raised to 1000 + 10 by the minimum margin
+        self.assertEqual(price, 1010)
+
     def test_price_without_pricelist_fallback_product_price(self):
         ProductPricelist = self.env['product.pricelist']
         spam = self.env['product.product'].create({
@@ -310,6 +324,26 @@ class TestProductPricelist(ProductCommon):
 
         # Assert: The set value is kept
         self.assertEqual(pricelist_item.min_quantity, precise_value)
+
+    def test_remove_product_on_0_product_variant_applied_on_rule(self):
+        """Test generation of applied on based on rule data"""
+        self.pricelist_item = self.env['product.pricelist.item'].create({
+             'pricelist_id': self.pricelist.id,
+             'applied_on': '0_product_variant',
+             'product_tmpl_id': self.product.product_tmpl_id.id,
+             'product_id': self.product.id,
+             'compute_price': 'fixed',
+             'fixed_price': 50,
+             'base': 'list_price',
+        })
+
+        self.assertEqual(self.pricelist_item.applied_on, '0_product_variant')
+        with Form(self.pricelist_item) as form:
+            form.product_tmpl_id = self.env['product.template']
+        # Test values after on change
+        self.assertFalse(self.pricelist_item.product_tmpl_id)
+        self.assertFalse(self.pricelist_item.product_id)
+        self.assertEqual(self.pricelist_item.applied_on, '3_global')
 
     def test_pricelist_sync_on_partners(self):
         ResPartner = self.env['res.partner']

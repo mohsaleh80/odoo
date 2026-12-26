@@ -2,14 +2,16 @@
 # This file contains the translation of the following modules:
 # * microsoft_outlook
 #
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# Alin Ilie <alin.ilie@logit-solutions.com>, 2025, 2026.
+# Dorin Hongu <dhongu@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-07 18:36+0000\n"
-"PO-Revision-Date: 2025-11-08 19:05+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"POT-Creation-Date: 2026-01-25 18:36+0000\n"
+"PO-Revision-Date: 2026-12-01 13:40+0000\n"
+"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "microsoft_outlook/ro/>\n"
 "Language: ro\n"
@@ -18,7 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 5.12.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.fetchmail_server_view_form
@@ -44,9 +46,8 @@ msgid ""
 "                        Outlook Token Valid\n"
 "                    </span>"
 msgstr ""
-"<span invisible="
-"\"server_type != 'outlook' or not microsoft_outlook_refresh_token\" class="
-"\"badge text-bg-success\">\n"
+"<span invisible=\"server_type != 'outlook' or not "
+"microsoft_outlook_refresh_token\" class=\"badge text-bg-success\">\n"
 "                        Token Outlook valid\n"
 "                    </span>"
 
@@ -58,9 +59,8 @@ msgid ""
 "                        Outlook Token Valid\n"
 "                    </span>"
 msgstr ""
-"<span invisible="
-"\"smtp_authentication != 'outlook' or not microsoft_outlook_refresh_token\" "
-"class=\"badge text-bg-success\">\n"
+"<span invisible=\"smtp_authentication != 'outlook' or not "
+"microsoft_outlook_refresh_token\" class=\"badge text-bg-success\">\n"
 "                        Token Outlook valid\n"
 "                    </span>"
 
@@ -184,6 +184,8 @@ msgstr "Numai administratorul poate conecta un server de e-mail Outlook."
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Oops, we could not authenticate you. Please try again later."
 msgstr ""
+"Ne pare rău, nu v-am putut autentifica. Vă rugăm să încercați din nou mai "
+"târziu."
 
 #. module: microsoft_outlook
 #. odoo-python
@@ -192,11 +194,14 @@ msgid ""
 "Oops, you're creating an authorization to send from %(email_login)s but your "
 "address is %(email_server)s. Make sure your addresses match!"
 msgstr ""
+"Ne pare rău, creați o autorizație de trimitere de la %(email_login)s, dar "
+"adresa dvs. este %(email_server)s. Asigurați-vă că adresele dvs. se "
+"potrivesc!"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields,field_description:microsoft_outlook.field_res_users__outgoing_mail_server_type
 msgid "Outgoing Mail Server Type"
-msgstr ""
+msgstr "Tipul serverului de e-mail de ieșire"
 
 #. module: microsoft_outlook
 #: model:ir.model.fields.selection,name:microsoft_outlook.selection__res_users__outgoing_mail_server_type__outlook
@@ -256,7 +261,7 @@ msgstr "Vă rugăm să vă conectați cu contul Outlook înainte de a-l utiliza.
 #. odoo-python
 #: code:addons/microsoft_outlook/models/microsoft_outlook_mixin.py:0
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "Vă rugăm să introduceți o adresă de e-mail validă."
 
 #. module: microsoft_outlook
 #. odoo-python
@@ -277,8 +282,8 @@ msgid ""
 "Please leave the password field empty for Outlook mail server “%s”. The "
 "OAuth process does not require it"
 msgstr ""
-"Vă rugăm să lăsați câmpul de parolă gol pentru serverul de e-mail Outlook "
-"„%s”. Procesul OAuth nu necesită acest lucru."
+"Vă rugăm să lăsați câmpul parolei gol pentru serverul de e-mail Outlook „%s"
+"”. Procesul OAuth nu necesită o parolă"
 
 #. module: microsoft_outlook
 #: model_terms:ir.ui.view,arch_db:microsoft_outlook.ir_mail_server_view_form

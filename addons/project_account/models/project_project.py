@@ -24,7 +24,7 @@ class ProjectProject(models.Model):
         return [
             ('move_type', 'in', ['in_invoice', 'in_refund']),
             ('parent_state', 'in', ['draft', 'posted']),
-            ('price_subtotal', '>', 0),
+            ('price_subtotal', '!=', 0),
             ('id', 'not in', purchase_order_line_invoice_line_ids),
         ]
 
@@ -122,7 +122,7 @@ class ProjectProject(models.Model):
     def _get_domain_aal_with_no_move_line(self):
         """ this method is used in order to overwrite the domain in sale_timesheet module. Since the field 'project_id' is added to the "analytic line" model
         in the hr_timesheet module, we can't add the condition ('project_id', '=', False) here. """
-        return [('account_id', '=', self.account_id.id), ('move_line_id', '=', False)]
+        return [('account_id', 'in', self.account_id.ids), ('move_line_id', '=', False)]
 
     def _get_items_from_aal(self, with_action=True):
         domain = Domain.AND([

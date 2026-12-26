@@ -44,6 +44,24 @@ describe("PosStore - loyalty essentials", () => {
         expect(changeList[0].product_id).toBe(line.product_id.id);
     });
 
+    test("updatePrograms keeps the gift cards when their number decreases", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        // Get loyalty program #3 with program_type = "gift_card"
+        const program = models["loyalty.program"].get(3);
+        models["loyalty.program"].getAll = () => [program];
+        order._programIsApplicable = () => true;
+
+        order.pointsForPrograms = () => ({ [program.id]: [{ points: 25 }, { points: 25 }] });
+        await store.updatePrograms();
+        expect(Object.values(order.uiState.couponPointChanges)).toHaveLength(2);
+
+        order.pointsForPrograms = () => ({ [program.id]: [{ points: 25 }] });
+        await store.updatePrograms();
+        expect(Object.values(order.uiState.couponPointChanges)).toHaveLength(1);
+    });
+
     test("activateCode", async () => {
         onRpc("loyalty.card", "get_loyalty_card_partner_by_code", () => false);
         const store = await setupPosEnv();
@@ -64,5 +82,33 @@ describe("PosStore - loyalty essentials", () => {
         const card = await store.fetchLoyaltyCard(program.id, partner.id);
 
         expect(card.id).toBe(2);
+    });
+
+    test("postProcessLoyalty with a reward line without coupon", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const card = models["loyalty.card"].get(1);
+        order.uiState.couponPointChanges = {
+            [card.id]: { coupon_id: card.id, program_id: 1, points: 100 },
+        };
+
+        // A promotion reward line of a draft loaded from the server: its
+        // temporary negative coupon id is not serialized.
+        await addProductLineToOrder(store, order, {
+            is_reward_line: true,
+            reward_id: models["loyalty.reward"].get(4),
+            points_cost: 0,
+        });
+
+        let couponData;
+        onRpc("pos.order", "confirm_coupon_programs", ({ args }) => {
+            couponData = args[1];
+            return {};
+        });
+        await store.postProcessLoyalty(order);
+
+        expect(Object.keys(couponData)).toEqual([String(card.id)]);
+        expect(couponData[card.id].points).toBe(100);
     });
 });
